@@ -12,29 +12,6 @@ const SKIP_TYPES = new Set([
   'refactor',
 ])
 
-function getCurrentBranch() {
-  try {
-    return execSync('git rev-parse --abbrev-ref HEAD', { encoding: 'utf8' }).trim()
-  } catch {
-    return 'unknown'
-  }
-}
-
-function getLastTag(branch) {
-  try {
-    const tags = execSync('git tag --sort=-v:refname', { encoding: 'utf8' })
-      .trim()
-      .split('\n')
-      .filter(Boolean)
-    const branchTag = tags.find((t) => t.startsWith(`${branch}/`))
-    if (branchTag) return branchTag
-    const untagged = tags.find((t) => !t.includes('/'))
-    return untagged || null
-  } catch {
-    return null
-  }
-}
-
 function getStagedCommitMessage() {
   const argPath = process.argv[2]
   if (argPath && fs.existsSync(argPath)) {
@@ -48,31 +25,6 @@ function getStagedCommitMessage() {
     return fs.readFileSync('.git/COMMIT_EDITMSG', 'utf8').trim()
   } catch {
     return ''
-  }
-}
-
-function getCommitsSinceTag(tag) {
-  try {
-    const range = tag ? `${tag}..HEAD` : 'HEAD'
-    const log = execSync(
-      `git log ${range} --pretty=format:"%H%x00%s%x00%b" --no-merges`,
-      { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }
-    )
-    const entries = log.split('\0').filter(Boolean)
-    const commits = []
-    for (let i = 0; i < entries.length; i += 3) {
-      const hash = entries[i]?.trim()
-      const subject = entries[i + 1]?.trim()
-      const body = entries[i + 2]?.trim() || ''
-      if (!hash || !subject) continue
-      const typeMatch = subject.match(/^(\w+)(\([^)]*\))?(!)?\s*:/)
-      const type = typeMatch ? typeMatch[1] : 'chore'
-      const hasBreaking = body.includes('BREAKING CHANGE') || subject.includes('!')
-      commits.push({ hash, subject, type, hasBreaking })
-    }
-    return commits
-  } catch {
-    return []
   }
 }
 
@@ -147,16 +99,7 @@ function main() {
     return
   }
 
-  const branch = getCurrentBranch()
-  const lastTag = getLastTag(branch)
-  const commits = getCommitsSinceTag(lastTag)
-  const relevantCommits = commits.filter((c) => !SKIP_TYPES.has(c.type))
-  if (relevantCommits.length === 0) {
-    console.log('No bump-worthy commits since last tag — skipping version bump.')
-    return
-  }
-
-  console.log(`Bumping version (${bumpType}) for branch "${branch}".`)
+  console.log(`Bumping version (${bumpType}) from the current commit message.`)
   bumpVersion(bumpType)
 }
 
