@@ -14,10 +14,9 @@
 - `NEXTAUTH_URL` — Production URL
 - `NEXTAUTH_SECRET` — Generate with `openssl rand -base64 32`
 - `RESEND_API_KEY` — For emails
-- `UPLOADTHING_TOKEN` — For file uploads
 - `CRON_SECRET` — For cron job authentication (required — all cron endpoints validate this)
 - `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` — Payments
-- `SUPABASE_DATABASE_URL` / `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` — Supabase mirror + Realtime
+- `SUPABASE_DATABASE_URL` / `NEXT_PUBLIC_SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` — Supabase mirror + Realtime
 - `UPLOADTHING_SECRET` / `UPLOADTHING_APP_ID` — UploadThing dual credentials
 
 ### Database Adapter — IMPORTANT
@@ -44,50 +43,37 @@ Optional local overrides:
 
 ## Cron Jobs (Vercel)
 
-All 17 cron endpoints are registered in `vercel.json` and require
-`Authorization: Bearer <CRON_SECRET>`. Schedules are in `vercel.json`:
+The repository currently declares 19 schedules in `vercel.json`. Cron requests require the configured `CRON_SECRET`; check the route handlers and deployment configuration before relying on a scheduled task.
 
-| Endpoint                               | Schedule (cron) | Purpose                                                    |
-| -------------------------------------- | --------------- | ---------------------------------------------------------- |
-| `/api/cron/check-events`               | `0 1 * * *`     | Daily 01:00 — Update exam event statuses                   |
-| `/api/cron/check-pools`                | `0 2 * * *`     | Daily 02:00 — Fail expired exam pools                      |
-| `/api/cron/payment-deadlines`          | `0 3 * * *`     | Daily 03:00 — Mark overdue payments                        |
-| `/api/cron/backup`                     | `0 4 * * *`     | Daily 04:00 — Trigger DB backup                            |
-| `/api/cron/sync-check`                 | `0 4 * * 1`     | Mondays 04:00 — Neon ↔ Supabase replication health         |
-| `/api/cron/supabase-mirror`            | `30 4 * * *`    | Daily 04:30 — Push pending writes to Supabase              |
-| `/api/cron/cleanup-abandoned-accounts` | `0 5 * * *`     | Daily 05:00 — GDPR-style cleanup                           |
-| `/api/cron/scheduled-reports`          | `0 8 * * 1`     | Mondays 08:00 — Scheduled analytics                        |
-| `/api/cron/milestone-reminders`        | `0 9 * * *`     | Daily 09:00 — Milestone T-7/T-1 reminders                  |
-| `/api/cron/renewal-reminders`          | `0 6 * * *`     | Daily 06:00 — Subscription & certificate renewal reminders |
-| `/api/cron/renewal-reminders`          | `0 6 * * *`     | Daily 06:00 — Subscription & certificate renewal reminders |
-| `/api/cron/send-reminders`             | `0 10 * * *`    | Daily 10:00 — Exam T-7/T-1 reminders                       |
-| `/api/cron/aptitude-reminders`         | `0 11 * * *`    | Daily 11:00 — Aptitude test reminders                      |
-| `/api/cron/interview-reminders`        | `0 12 * * *`    | Daily 12:00 — Interview reminders                          |
-| `/api/cron/modular-deadlines`          | `0 13 * * *`    | Daily 13:00 — Modular deadline checks                      |
-| `/api/cron/expire-bundles`             | `0 0 * * *`     | Daily 00:00 — Expire exam bundles                          |
-| `/api/cron/cleanup-audit-logs`         | `0 0 1 * *`     | 1st of month 00:00 — Retention sweep                       |
-| `/api/cron/gdpr-retention`             | `0 3 * * 1`     | Mondays 03:00 — Data retention sweep                       |
+| Endpoint                               | Schedule (UTC) |
+| -------------------------------------- | -------------- |
+| `/api/cron/check-events`               | `0 1 * * *`    |
+| `/api/cron/check-pools`                | `0 2 * * *`    |
+| `/api/cron/milestone-reminders`        | `0 9 * * *`    |
+| `/api/cron/send-reminders`             | `0 10 * * *`   |
+| `/api/cron/payment-deadlines`          | `0 3 * * *`    |
+| `/api/cron/backup`                     | `0 4 * * *`    |
+| `/api/cron/bek-rotation`               | `0 4 * * *`    |
+| `/api/cron/cleanup-audit-logs`         | `0 0 1 * *`    |
+| `/api/cron/expire-bundles`             | `0 0 * * *`    |
+| `/api/cron/cleanup-abandoned-accounts` | `0 5 * * *`    |
+| `/api/cron/scheduled-reports`          | `0 8 * * *`    |
+| `/api/cron/sync-check`                 | `0 4 * * 1`    |
+| `/api/cron/supabase-mirror`            | `30 4 * * *`   |
+| `/api/cron/gdpr-retention`             | `0 3 * * 1`    |
+| `/api/cron/aptitude-reminders`         | `0 11 * * *`   |
+| `/api/cron/interview-reminders`        | `0 12 * * *`   |
+| `/api/cron/modular-deadlines`          | `0 13 * * *`   |
+| `/api/cron/renewal-reminders`          | `0 6 * * *`    |
+| `/api/cron/exam-reconciliation`        | `0 4 * * *`    |
 
-## Database Migrations
+## Database Changes and Mirror
 
-```bash
-bunx prisma migrate deploy     # Apply migrations
-bunx prisma db push             # Push schema (dev)
-bunx prisma generate            # Regenerate client after schema edits
-```
+The repository provides `bun run db:push` for schema push and `bun run db:generate` for Prisma client generation. These commands have different effects: schema push changes the target database. Review the target, the schema, and any applicable change process before running it.
 
-Post-push, the `postdb:push` npm script mirrors the schema to Supabase via
-`scripts/sync-supabase-schema.mjs` (skipped automatically if
-`SUPABASE_DATABASE_URL` isn't set).
+The checkout contains SQL files under `prisma/migrations/`, but no versioned Prisma migration directories. Do not assume `prisma migrate deploy` applies those standalone SQL files.
 
-## Supabase mirror
-
-- `bunx prisma db push` (Neon) is the source of truth.
-- `scripts/sync-supabase-schema.mjs` runs as `postdb:push` and applies the
-  same Prisma schema to Supabase.
-- `scripts/sync-data-to-supabase.mjs` is the one-time data backfill.
-- Logical replication (Neon → Supabase) is documented in
-  `docs/guides/neon-supabase-logical-replication.md`.
+The package defines `db:push:supabase` and `postdb:push` scripts using `scripts/sync-supabase-schema.mjs`. `scripts/sync-data-to-supabase.mjs` is a separate data backfill script. Review their environment requirements and effects before running them. The previously referenced logical-replication guide is not present in this checkout; verify the live mirror configuration separately.
 
 ## Files / uploads
 
