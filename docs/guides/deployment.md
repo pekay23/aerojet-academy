@@ -45,27 +45,27 @@ Optional local overrides:
 
 The repository currently declares 19 schedules in `vercel.json`. Cron requests require the configured `CRON_SECRET`; check the route handlers and deployment configuration before relying on a scheduled task.
 
-| Endpoint | Schedule (UTC) |
-| --- | --- |
-| `/api/cron/check-events` | `0 1 * * *` |
-| `/api/cron/check-pools` | `0 2 * * *` |
-| `/api/cron/milestone-reminders` | `0 9 * * *` |
-| `/api/cron/send-reminders` | `0 10 * * *` |
-| `/api/cron/payment-deadlines` | `0 3 * * *` |
-| `/api/cron/backup` | `0 4 * * *` |
-| `/api/cron/bek-rotation` | `0 4 * * *` |
-| `/api/cron/cleanup-audit-logs` | `0 0 1 * *` |
-| `/api/cron/expire-bundles` | `0 0 * * *` |
-| `/api/cron/cleanup-abandoned-accounts` | `0 5 * * *` |
-| `/api/cron/scheduled-reports` | `0 8 * * *` |
-| `/api/cron/sync-check` | `0 4 * * 1` |
-| `/api/cron/supabase-mirror` | `30 4 * * *` |
-| `/api/cron/gdpr-retention` | `0 3 * * 1` |
-| `/api/cron/aptitude-reminders` | `0 11 * * *` |
-| `/api/cron/interview-reminders` | `0 12 * * *` |
-| `/api/cron/modular-deadlines` | `0 13 * * *` |
-| `/api/cron/renewal-reminders` | `0 6 * * *` |
-| `/api/cron/exam-reconciliation` | `0 4 * * *` |
+| Endpoint                               | Schedule (UTC) |
+| -------------------------------------- | -------------- |
+| `/api/cron/check-events`               | `0 1 * * *`    |
+| `/api/cron/check-pools`                | `0 2 * * *`    |
+| `/api/cron/milestone-reminders`        | `0 9 * * *`    |
+| `/api/cron/send-reminders`             | `0 10 * * *`   |
+| `/api/cron/payment-deadlines`          | `0 3 * * *`    |
+| `/api/cron/backup`                     | `0 4 * * *`    |
+| `/api/cron/bek-rotation`               | `0 4 * * *`    |
+| `/api/cron/cleanup-audit-logs`         | `0 0 1 * *`    |
+| `/api/cron/expire-bundles`             | `0 0 * * *`    |
+| `/api/cron/cleanup-abandoned-accounts` | `0 5 * * *`    |
+| `/api/cron/scheduled-reports`          | `0 8 * * *`    |
+| `/api/cron/sync-check`                 | `0 4 * * 1`    |
+| `/api/cron/supabase-mirror`            | `30 4 * * *`   |
+| `/api/cron/gdpr-retention`             | `0 3 * * 1`    |
+| `/api/cron/aptitude-reminders`         | `0 11 * * *`   |
+| `/api/cron/interview-reminders`        | `0 12 * * *`   |
+| `/api/cron/modular-deadlines`          | `0 13 * * *`   |
+| `/api/cron/renewal-reminders`          | `0 6 * * *`    |
+| `/api/cron/exam-reconciliation`        | `0 4 * * *`    |
 
 ## Database Changes and Mirror
 

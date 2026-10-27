@@ -14,6 +14,7 @@ For a general introduction, see the project README at the repository root.
 Plans, audits, and dated status notes describe the project at the time they were written. Check current source and rerun relevant checks before relying on their implementation or verification claims.
 
 New files in the audit, compliance, operations, and plan folders are ignored by Git unless they are explicitly added.
+Some additional local documentation is excluded by this repository’s Git ignore rules and may not be present in a fresh checkout.
 
 ## Regenerate the HTML
 
