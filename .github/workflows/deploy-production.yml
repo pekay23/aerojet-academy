@@ -1,78 +1,62 @@
-name: Pre-Deploy Validation
-
-# Note: Production deployment is handled by Vercel's Git integration
-# (auto-deploys on push to main). This workflow only runs validation
-# checks to gate the Vercel deployment.
-
+name: Cloudflare release
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
-
+permissions:
+  contents: read
+concurrency:
+  group: academy-production
+  cancel-in-progress: false
 jobs:
-  validate:
+  release:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      vars.CLOUDFLARE_RELEASES_ENABLED == 'true'
     runs-on: ubuntu-latest
     environment: production
-
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      NODE_OPTIONS: --max-old-space-size=6144
     steps:
+      - name: Check Cloudflare deployment credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Configure CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in GitHub before releasing."
+            exit 1
+          fi
       - uses: actions/checkout@v7
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
-
-      - name: Cache Bun dependencies
-        uses: actions/cache@v4
-        with:
-          path: ~/.bun/install/cache
-          key: ${{ runner.os }}-bun-cache-${{ hashFiles('**/bun.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-bun-cache-
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-
-      - name: Restore Next.js build cache
-        uses: actions/cache@v4
-        with:
-          path: ${{ github.workspace }}/.next/cache
-          key: ${{ runner.os }}-nextjs-${{ hashFiles('**/bun.lock') }}-${{ hashFiles('app/**', 'lib/**', 'components/**', 'hooks/**', 'public/**', 'next.config.ts') }}
-          restore-keys: |
-            ${{ runner.os }}-nextjs-${{ hashFiles('**/bun.lock') }}-
-            ${{ runner.os }}-nextjs-
-
-      - name: Type check
-        run: bun run type-check
-
-      - name: Run tests
-        run: bun run test --run
-
-      - name: Run DB migrations (before deploy)
+          bun-version: '1.5.0'
+      - run: bun install --frozen-lockfile
+      - run: bun run cf:build
+      - run: bun run cf:validate
+      - name: Verify main still points to this release
+        run: test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(git rev-parse HEAD)"
+      - name: Upload inactive Worker version for hosted startup validation
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          export DATABASE_URL="${{ secrets.PRODUCTION_DATABASE_URL }}"
-          export DIRECT_URL="${DATABASE_URL/-pooler/}"
-          cat << 'EOF' > clear-lock.js
-          const { Client } = require('pg')
-          async function main() {
-            const client = new Client({ connectionString: process.env.DIRECT_URL })
-            await client.connect()
-            const res = await client.query(`
-              SELECT pg_terminate_backend(pid)
-              FROM pg_stat_activity
-              WHERE datname = current_database() AND pid <> pg_backend_pid()
-            `)
-            console.log("Terminated backends:", res.rows)
-            await client.end()
-          }
-          main().catch(console.error)
-          EOF
-          bun run clear-lock.js
-          bunx prisma migrate deploy
-
-      - name: Build check
-        run: bun run build
+          set -euo pipefail
+          RELEASE_TAG="rel-$(git rev-parse --short=12 HEAD)-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          echo "RELEASE_TAG=$RELEASE_TAG" >> "$GITHUB_ENV"
+          bun --no-env-file x --no-install wrangler versions upload --config wrangler.jsonc --tag "$RELEASE_TAG"
+      - name: Reconfirm main before promotion
+        run: test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(git rev-parse HEAD)"
+      - name: Promote only the validated version
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: bun --no-env-file x --no-install wrangler versions deploy --config wrangler.jsonc --version-tag "$RELEASE_TAG" --percentage 100 --yes
+      - run: bun run cf:smoke https://aerojet-academy.com

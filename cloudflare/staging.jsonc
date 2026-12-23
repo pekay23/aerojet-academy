@@ -1,0 +1,68 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "aerojet-academy-staging",
+  "main": "../.open-next/staging.mjs",
+  "compatibility_date": "2026-12-05",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "minify": true,
+  "upload_source_maps": false,
+  "workers_dev": true,
+  "keep_vars": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "../.open-next/assets",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "images": {
+    "binding": "IMAGES"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "NODE_ENV": "production",
+    "NEXTAUTH_URL": "https://aerojet-academy-staging.mazisiparkes.workers.dev",
+    "NEXT_PUBLIC_APP_URL": "https://aerojet-academy-staging.mazisiparkes.workers.dev",
+    "SUPABASE_BACKUP_ENABLED": "false",
+    "GOOGLE_CLIENT_ID": "disabled",
+    "UPLOADTHING_APP_ID": "disabled"
+  },
+  "find_additional_modules": true,
+  "preserve_file_names": true,
+  "rules": [
+    {
+      "type": "ESModule",
+      "globs": [
+        "./lazy-server/handler.mjs",
+        "lazy-server/handler.mjs"
+      ],
+      "fallthrough": false
+    },
+    {
+      "type": "CompiledWasm",
+      "globs": [
+        "lazy-server/*.wasm"
+      ],
+      "fallthrough": false
+    },
+    {
+      "type": "Text",
+      "globs": [
+        "lazy-server/__no_text_modules__"
+      ],
+      "fallthrough": false
+    },
+    {
+      "type": "Data",
+      "globs": [
+        "lazy-server/__no_data_modules__"
+      ],
+      "fallthrough": false
+    }
+  ],
+  "base_dir": "../.open-next"
+}

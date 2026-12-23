@@ -22,7 +22,7 @@ export const GET = withErrorHandler(async (_req: NextRequest, _ctx: RouteContext
         },
         include: {
           documentType: { select: { id: true, name: true, slug: true } },
-          fileUpload: { select: { url: true, fileName: true } },
+          fileUpload: { select: { url: true, filename: true } },
         },
       },
     },

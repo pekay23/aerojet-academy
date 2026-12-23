@@ -3,13 +3,82 @@
   "name": "aerojet-academy",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-05",
-  "compatibility_flags": ["nodejs_compat"],
-  "upload_source_maps": true,
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "upload_source_maps": false,
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
   "observability": {
     "enabled": true
-  }
+  },
+  "vars": {
+    "NODE_ENV": "production",
+    "NEXT_PUBLIC_PORTAL_LIVE": "true",
+    "NEXTAUTH_URL": "https://aerojet-academy.com",
+    "GOOGLE_CLIENT_ID": "907567885295-7c9e4j76kdc5rqc19b16ca7vbcfo918i.apps.googleusercontent.com",
+    "UPLOADTHING_APP_ID": "gx1g03nvpo",
+    "NEXT_PUBLIC_SUPABASE_URL": "https://actbrdmjmfnhxbscuotz.supabase.co",
+    "NEXT_PUBLIC_APP_URL": "https://aerojet-academy.com"
+  },
+  "images": {
+    "binding": "IMAGES"
+  },
+  "minify": true,
+  "keep_vars": true,
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "aerojet-academy"
+    }
+  ],
+  "find_additional_modules": true,
+  "base_dir": ".open-next",
+  "preserve_file_names": true,
+  "rules": [
+    {
+      "type": "ESModule",
+      "globs": [
+        "./lazy-server/handler.mjs",
+        "lazy-server/handler.mjs"
+      ],
+      "fallthrough": false
+    },
+    {
+      "type": "CompiledWasm",
+      "globs": [
+        "lazy-server/*.wasm"
+      ],
+      "fallthrough": false
+    },
+    {
+      "type": "Text",
+      "globs": [
+        "lazy-server/__no_text_modules__"
+      ],
+      "fallthrough": false
+    },
+    {
+      "type": "Data",
+      "globs": [
+        "lazy-server/__no_data_modules__"
+      ],
+      "fallthrough": false
+    }
+  ],
+  "preview_urls": false,
+  "workers_dev": true,
+  "routes": [
+    {
+      "pattern": "aerojet-academy.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.aerojet-academy.com",
+      "custom_domain": true
+    }
+  ]
 }

@@ -160,7 +160,7 @@ export const GET = withErrorHandler(async (req: NextRequest) => {
   const cronSecret = env.CRON_SECRET
   const authHeader = req.headers.get('authorization')
 
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+  if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
     return apiError('Unauthorized', 401)
   }
 
@@ -176,7 +176,7 @@ export const POST = withErrorHandler(async (req: NextRequest) => {
   const cronSecret = env.CRON_SECRET
   const authHeader = req.headers.get('authorization')
 
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+  if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
     return apiError('Unauthorized', 401)
   }
 

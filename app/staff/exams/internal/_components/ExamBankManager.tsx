@@ -267,7 +267,7 @@ export default function ExamBankManager() {
           <div className="rounded-xl border border-slate-200 bg-white p-12 text-center dark:border-slate-800 dark:bg-slate-900">
             <BookOpen className="mx-auto mb-4 h-12 w-12 text-slate-300" />
             <p className="font-bold text-slate-500">No exam banks created yet.</p>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
               Create your first question bank to get started.
             </p>
           </div>

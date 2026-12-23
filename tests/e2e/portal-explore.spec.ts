@@ -56,7 +56,7 @@ function getPortals(): PortalConfig[] {
         '/student',
         '/student/exams',
         '/student/grades',
-        '/student/schedule',
+        '/student/academic-calendar',
         '/student/messages',
       ],
     },
@@ -71,7 +71,7 @@ function getPortals(): PortalConfig[] {
         '/instructor/classes',
         '/instructor/materials',
         '/instructor/exams',
-        '/instructor/grades',
+        '/instructor/grading',
       ],
     },
     {
@@ -82,10 +82,10 @@ function getPortals(): PortalConfig[] {
       dashboardUrl: '/applicant',
       pathsToVisit: [
         '/applicant',
-        '/applicant/applications',
-        '/applicant/documents',
-        '/applicant/status',
-        '/applicant/messages',
+        '/applicant/application/payment',
+        '/applicant/application/documents',
+        '/applicant/application/status',
+        '/applicant/notifications',
       ],
     },
     {
@@ -94,7 +94,7 @@ function getPortals(): PortalConfig[] {
       emailEnv: 'E2E_EXAMINER_EMAIL',
       passwordEnv: 'E2E_EXAMINER_PASSWORD',
       dashboardUrl: '/examiner',
-      pathsToVisit: ['/examiner', '/examiner/exams', '/examiner/schedule', '/examiner/results'],
+      pathsToVisit: ['/examiner', '/examiner/results/history', '/examiner/schedule', '/examiner/results'],
     },
   ]
 
@@ -295,6 +295,7 @@ async function explorePortal(page: Page, portal: PortalConfig) {
 
 test.describe('Portal Exploration & Issue Discovery', () => {
   test('explore all portals for issues', async ({ browser }) => {
+    test.setTimeout(120_000) // Five roles and dozens of navigations.
     const _results: Record<string, any> = {}
 
     for (const portal of PORTALS) {

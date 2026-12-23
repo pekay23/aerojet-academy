@@ -35,7 +35,8 @@ test.describe('WCAG 2.1 AA — Exam Pages', () => {
 
   test('student dashboard has no accessibility violations', async ({ page }) => {
     await login(page, studentEmail, studentPassword)
-    await page.goto('/student/dashboard')
+    await page.goto('/student')
+    await expect(page.getByRole('heading', { name: 'Flexible Courses' })).toBeVisible()
     // Wait for page to fully load
     await page.waitForLoadState('networkidle')
     const accessibilityScanResults = await new AxeBuilder({ page }).analyze()

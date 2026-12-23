@@ -17,6 +17,15 @@ const IN_PROGRESS_SESSION = {
 }
 
 async function mockInProgressSession(page: Page) {
+  await page.route('**/api/student/exams/internal/violation', route =>
+    route.fulfill({ json: { success: true } })
+  )
+  await page.route('**/api/student/exams/internal/session/test-session-id/events', route =>
+    route.fulfill({
+      contentType: 'text/event-stream',
+      body: 'event: tick\ndata: {"timeRemaining":3599}\n\n',
+    })
+  )
   await page.route('**/api/student/exams/internal/session?sessionId=*', async (route) => {
     await route.fulfill({
       status: 200,
@@ -34,7 +43,7 @@ test.describe('Anti-Cheat Security Controls', () => {
   test.describe('Access Code Entry', () => {
     test('renders the exam access code form', async ({ page }) => {
       await page.goto('/student/exams/internal/access-code')
-      await expect(page.getByText('Exam Access Code')).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Exam Access Code', exact: true })).toBeVisible()
       await expect(page.getByLabel('Access Code')).toBeVisible()
     })
 
@@ -47,14 +56,19 @@ test.describe('Anti-Cheat Security Controls', () => {
   })
 
   test.describe('Secure Exam Client', () => {
-    test('renders the security status bar', async ({ page }) => {
+    test('shows the exam status and enters fullscreen lockdown', async ({ page }) => {
+      await mockInProgressSession(page)
       await page.goto('/student/exams/internal/test-session-id')
-      await expect(page.getByText('Secure Mode')).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Exam Status' })).toBeVisible()
+      await page.getByRole('button', { name: 'Enter Fullscreen & Start' }).click()
+      await expect(page.locator('body')).toHaveClass(/exam-lockdown/)
+      await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true)
     })
 
-    test('renders the timer', async ({ page }) => {
+    test('renders the server timer tick', async ({ page }) => {
+      await mockInProgressSession(page)
       await page.goto('/student/exams/internal/test-session-id')
-      await expect(page.getByText(/\d+:\d{2}/)).toBeVisible()
+      await expect(page.getByText('59:59', { exact: true }).filter({ visible: true })).toBeVisible()
     })
   })
 
@@ -113,12 +127,16 @@ test.describe('Anti-Cheat Security Controls', () => {
       await page.goto('/student/exams/internal/test-session-id')
       await expect(page.getByText('Enter Exam Mode')).toBeVisible()
 
-      const detected = await page.evaluate(() => {
+      const violation = page.waitForRequest(request =>
+        request.url().endsWith('/api/student/exams/internal/violation') &&
+        request.postDataJSON().type === 'TAB_SWITCH'
+      )
+      await page.evaluate(() => {
         Object.defineProperty(document, 'hidden', { value: true, writable: true, configurable: true })
         document.dispatchEvent(new Event('visibilitychange'))
-        return true
       })
-      expect(detected).toBe(true)
+      expect((await violation).postDataJSON().sessionId).toBe('test-session-id')
+      await expect(page.getByText(/Tab switches detected: 1/)).toBeVisible()
     })
   })
 

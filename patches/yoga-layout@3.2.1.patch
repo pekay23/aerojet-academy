@@ -1,0 +1,27 @@
+diff --git a/dist/src/load.workerd.js b/dist/src/load.workerd.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..e776c620be98f20cfb45464818c98839bfd43245
+--- /dev/null
++++ b/dist/src/load.workerd.js
+@@ -0,0 +1,5 @@
++import loadYogaImpl from "../binaries/yoga-wasm-base64-esm.js";
++import wasm from "../binaries/yoga.wasm";
++import wrapAssembly from "./wrapAssembly.js";
++export async function loadYoga(){return wrapAssembly(await loadYogaImpl({instantiateWasm(imports,receiveInstance){const instance=new WebAssembly.Instance(wasm,imports);receiveInstance(instance,wasm);return instance.exports;}}));}
++export * from "./generated/YGEnums.js";
+diff --git a/package.json b/package.json
+index 1fb0482c9451d745ca010f9c1ad58f5d0f74a559..eb87721ade4d11726e02d4e90bfe0024f54b6edc 100644
+--- a/package.json
++++ b/package.json
+@@ -14,7 +14,10 @@
+   "types": "./dist/src/index.d.ts",
+   "exports": {
+     ".": "./dist/src/index.js",
+-    "./load": "./dist/src/load.js"
++    "./load": {
++      "workerd": "./dist/src/load.workerd.js",
++      "default": "./dist/src/load.js"
++    }
+   },
+   "files": [
+     "dist/binaries/**",

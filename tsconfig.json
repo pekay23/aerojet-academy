@@ -39,6 +39,7 @@
     "node_modules",
     ".next",
     "scratch",
-    "scripts"
+    "scripts",
+    "tmp"
   ]
 }

@@ -1,0 +1,22 @@
+{
+  "name": "aerojet-academy-preview",
+  "main": "preview-front.mjs",
+  "compatibility_date": "2026-12-05",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
+  "minify": true,
+  "upload_source_maps": false,
+  "observability": {
+    "enabled": true
+  },
+  "services": [
+    {
+      "binding": "STAGING",
+      "service": "aerojet-academy-staging"
+    }
+  ],
+  "keep_vars": true
+}

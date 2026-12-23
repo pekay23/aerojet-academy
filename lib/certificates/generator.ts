@@ -323,21 +323,7 @@ export async function createCertificate(params: CreateCertificateParams): Promis
   }
 }
 
-export async function getCertificateByNumber(certificateId: string) {
-  return prismaUnfiltered.certificate.findUnique({
-    where: { certificateId },
-    include: {
-      student: {
-        select: {
-          id: true,
-          email: true,
-          profile: { select: { firstName: true, lastName: true } },
-          studentProfile: { select: { studentId: true } },
-        },
-      },
-    },
-  })
-}
+export { getCertificateByNumber } from './queries'
 
 export async function getCertificateDownloadSession(certificateId: string) {
   return prismaUnfiltered.certificate.findUnique({

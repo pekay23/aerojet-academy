@@ -6,6 +6,15 @@ import { InvoiceTemplate, InvoiceItem } from '@/components/pdf/templates/Invoice
 import { FinancialReportTemplate } from '@/components/pdf/templates/FinancialReportTemplate'
 import { getPDFSettings } from '@/lib/pdf-settings'
 import React from 'react'
+import { getAuthSession } from '@/lib/auth/helpers'
+
+async function authorizePreview() {
+  const session = await getAuthSession()
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!["SUPER_ADMIN", "ADMIN", "STAFF"].includes(session.user.role))
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+  return null
+}
 
 async function generatePDFResponse(
   req: NextRequest,
@@ -213,6 +222,8 @@ async function generatePDFResponse(
 }
 
 export async function GET(req: NextRequest) {
+  const denied = await authorizePreview()
+  if (denied) return denied
   const params = {
     type: req.nextUrl.searchParams.get('type') || undefined,
     logoUrl: req.nextUrl.searchParams.get('logoUrl') || undefined,
@@ -224,6 +235,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const denied = await authorizePreview()
+  if (denied) return denied
   let params = {}
   try {
     params = await req.json()

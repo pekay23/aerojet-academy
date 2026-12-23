@@ -1,4 +1,5 @@
-import { requireExaminer } from '@/lib/auth/helpers'
+import { getAuthSession } from '@/lib/auth/helpers'
+import { redirect } from 'next/navigation'
 import { prismaUnfiltered } from '@/lib/prisma/client'
 import ExaminerSidebar from './_components/ExaminerSidebar'
 import Heartbeat from '@/components/shared/Heartbeat'
@@ -10,8 +11,9 @@ import { Toaster } from 'sonner'
 export const dynamic = 'force-dynamic'
 
 export default async function ExaminerLayout({ children }: { children: React.ReactNode }) {
-  // Enforce security at the layout level — throws if not an examiner
-  const session = await requireExaminer()
+  const auth = await getAuthSession()
+  if (auth?.user.role !== 'EXAMINER') redirect('/login')
+  const session = auth.user
 
   const [dbUser, pendingExamReports, unreadNotifications] = await Promise.all([
     prismaUnfiltered.user.findUnique({

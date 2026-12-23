@@ -305,7 +305,7 @@ export default function StaffTopBar({
             <button
               data-tour-id="topbar-notifications"
               className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-slate-400 transition-all duration-150 ease-out hover:border-slate-200 hover:bg-white hover:text-slate-600 hover:shadow-sm dark:hover:border-slate-700 dark:hover:bg-slate-800/80 dark:hover:text-slate-300"
-              aria-label="Pending actions"
+              aria-label={notifCount > 0 ? `Pending actions ${formatBadge(notifCount)}` : 'Pending actions'}
             >
               <Bell className="h-4 w-4" />
               {notifCount > 0 && (

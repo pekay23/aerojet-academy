@@ -1,23 +1,27 @@
 import 'server-only'
-import { Prisma } from '@prisma/client'
-import { isBackupEnabled } from '@/lib/supabase/client'
-import { transformForSupabase, BACKUP_MODELS } from '@/lib/supabase/dual-write'
-import { getSupabasePrismaClient } from '@/lib/supabase/dual-write'
+import { createRequire } from 'module'
+
+const require = createRequire(import.meta.url)
+const PrismaRuntime = require('@prisma/client').Prisma as { defineExtension: (config: unknown) => unknown }
 
 interface SupabaseModelLike {
   upsert(args: { where: { id: string }; create: Record<string, unknown>; update: Record<string, unknown> }): Promise<unknown>
   delete(args: { where: { id: string } }): Promise<unknown>
 }
 
-export const supabaseSyncExtension = () => Prisma.defineExtension({
+export const supabaseSyncExtension = () => PrismaRuntime.defineExtension({
   name: 'supabaseSyncExtension',
   query: {
     $allModels: {
-      async $allOperations({ model, operation, args, query }) {
+      async $allOperations({ model, operation, args, query }: { model: string; operation: string; args: unknown; query: (a: unknown) => Promise<unknown> }) {
         const result = await query(args)
 
+        const { isBackupEnabled } = require('@/lib/supabase/client')
         if (model && isBackupEnabled()) {
           const modelKey = ((model as string).charAt(0).toLowerCase() + (model as string).slice(1)) as string
+
+          const { transformForSupabase, BACKUP_MODELS } = require('@/lib/supabase/dual-write')
+          const { getSupabasePrismaClient } = require('@/lib/supabase/dual-write')
 
           if ((BACKUP_MODELS as readonly string[]).includes(modelKey)) {
             setTimeout(async () => {

@@ -1,0 +1,12 @@
+diff --git a/package.json b/package.json
+index d3a316a46acd1c5c56c26f96a30ace8c29a0a2d3..8363dc0c9912ec72a3e992d5f1862e23c3ea2742 100644
+--- a/package.json
++++ b/package.json
+@@ -39,6 +39,7 @@
+   ],
+   "imports": {
+     "#binary-trie": {
++      "workerd": "./binaryTrie.browser.js",
+       "browser": "./binaryTrie.browser.js",
+       "node": "./binaryTrie.node.js",
+       "default": "./binaryTrie.browser.js"

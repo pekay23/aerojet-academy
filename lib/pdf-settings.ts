@@ -1,3 +1,4 @@
+import { getCloudflareContext } from '@opennextjs/cloudflare'
 import { getSystemSettings } from '@/lib/system-settings'
 import fs from 'fs'
 import path from 'path'
@@ -16,26 +17,31 @@ export interface PDFSettings {
  *
  * @react-pdf/renderer does NOT support .webp — only PNG and JPG.
  */
-function readImageAsDataUri(filePath: string): string | null {
+async function readImageAsDataUri(filePath: string): Promise<string | null> {
   try {
     // Normalize: strip any leading /public or public prefix to avoid double public/public/
     const normalized = filePath.replace(/^\/?(public)\//i, '/')
-    const absolutePath = normalized.startsWith('/')
-      ? path.join(/*turbopackIgnore: true*/ process.cwd(), 'public', normalized)
-      : normalized
-
-    if (!fs.existsSync(absolutePath)) {
-      console.warn(`[PDF] Image not found: ${absolutePath}`)
-      return null
+    const assetPath = new URL('https://assets.local')
+    assetPath.pathname = normalized
+    let env: CloudflareEnv | undefined
+    try {
+      env = getCloudflareContext().env
+    } catch {
+      // Local Next dev and standalone Node use the public directory.
     }
-
-    const stats = fs.statSync(absolutePath)
-    if (stats.size === 0) {
-      console.warn(`[PDF] Image is empty (0 bytes): ${absolutePath}`)
-      return null
+    let buffer: Buffer
+    if (env) {
+      const response = await env.ASSETS?.fetch(assetPath.href)
+      if (!response?.ok) return null
+      buffer = Buffer.from(await response.arrayBuffer())
+    } else {
+      const localPath = path.join(
+        /*turbopackIgnore: true*/ process.cwd(),
+        'public',
+        assetPath.pathname
+      )
+      buffer = await fs.promises.readFile(localPath)
     }
-
-    const buffer = fs.readFileSync(absolutePath)
 
     // Detect actual format from magic bytes (don't trust the file extension!)
     // PNG: 89 50 4E 47 (‰PNG)
@@ -48,7 +54,7 @@ function readImageAsDataUri(filePath: string): string | null {
     }
 
     if (!mime) {
-      console.warn(`[PDF] Unsupported image format (not PNG/JPG by magic bytes): ${absolutePath}`)
+      console.warn(`[PDF] Unsupported image format (not PNG/JPG by magic bytes): ${filePath}`)
       return null
     }
 
@@ -64,7 +70,7 @@ function readImageAsDataUri(filePath: string): string | null {
  * For remote (non-localhost) HTTPS URLs, returns the URL as-is.
  * For local files, reads and base64-encodes them.
  */
-function resolveImageForPdf(rawUrl: string): string | null {
+async function resolveImageForPdf(rawUrl: string): Promise<string | null> {
   // Remote production URLs — react-pdf can fetch these directly
   if (rawUrl.startsWith('https://') && !rawUrl.includes('localhost')) {
     return rawUrl
@@ -103,8 +109,8 @@ export async function getPDFSettings(_hostOrigin: string): Promise<PDFSettings> 
     settings['pdf_footer_text'] || 'Small Engines Dept., ATTC\nKokomlemle, Accra — Ghana'
   const watermarkOpacity = parseFloat(settings['pdf_watermark_opacity'] || '0.15')
 
-  const logoUrl = resolveImageForPdf(logoRaw) || ''
-  const watermarkUrl = resolveImageForPdf(watermarkRaw) || ''
+  const logoUrl = (await resolveImageForPdf(logoRaw)) || ''
+  const watermarkUrl = (await resolveImageForPdf(watermarkRaw)) || ''
 
   return {
     logoUrl,

@@ -23,7 +23,7 @@ async function processRecoveryJobs() {
     include: {
       answers: { include: { question: true } },
       bank: { select: { id: true, name: true } },
-      student: { select: { id: true, email: true, firstName: true, lastName: true } },
+      student: { select: { id: true, profile: { select: { firstName: true, lastName: true } } } },
     },
   })
 
@@ -54,12 +54,15 @@ async function processRecoveryJobs() {
       { autoSubmitted: true, score, totalPoints, percentage, passed }
     )
 
+    const studentName = [session.student.profile?.firstName, session.student.profile?.lastName]
+      .filter(Boolean).join(' ') || `student ${session.student.id}`
+
     await createAuditLog({
       action: AuditAction.EXAM_SESSION_SUBMITTED,
       userId: session.student.id,
       entity: 'InternalExamSession',
       entityId: session.id,
-      description: `Auto-submitted expired exam session for ${session.student.firstName} ${session.student.lastName}`,
+      description: `Auto-submitted expired exam session for ${studentName}`,
       details: {
         bankId: session.bankId,
         bankName: session.bank.name,

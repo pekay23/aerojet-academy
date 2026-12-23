@@ -1,11 +1,5 @@
 import 'server-only'
-import { Prisma } from '@prisma/client'
-
-/**
- * Prisma Extension for automated soft-delete handling.
- * Only applies to models that have a `deletedAt` column.
- * Automatically filters out records where deletedAt is not null for read operations.
- */
+import { runtime } from './runtime'
 
 const SOFT_DELETE_MODELS = new Set([
   'User',
@@ -20,7 +14,7 @@ const SOFT_DELETE_MODELS = new Set([
 ])
 
 export const softDeleteExtension = () =>
-  Prisma.defineExtension({
+  runtime.Prisma.defineExtension({
     name: 'softDeleteExtension',
     query: {
       $allModels: {
@@ -33,7 +27,10 @@ export const softDeleteExtension = () =>
               operation === 'findMany' ||
               operation === 'count')
           ) {
-            args.where = { ...args.where, deletedAt: null }
+            ;(args as Record<string, unknown>).where = {
+              ...(((args as Record<string, unknown>).where || {}) as Record<string, unknown>),
+              deletedAt: null,
+            }
           }
           return query(args)
         },
