@@ -17,7 +17,7 @@ jobs:
       github.event.workflow_run.head_repository.full_name == github.repository &&
       vars.CLOUDFLARE_RELEASES_ENABLED == 'true'
     runs-on: ubuntu-latest
-    environment: production
+    environment: "Production – aerojet-academy"
     env:
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
