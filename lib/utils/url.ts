@@ -2,7 +2,7 @@ import { headers } from 'next/headers'
 
 /**
  * Utility to get the base URL of the application.
- * Handles local development, Vercel preview environments, and production.
+ * Handles local development, preview environments, and production.
  */
 export async function getBaseUrl(): Promise<string> {
   // 1. Try to get from request headers (server-side only)
@@ -24,15 +24,6 @@ export async function getBaseUrl(): Promise<string> {
     return process.env.NEXT_PUBLIC_APP_URL.replace(/\/$/, '')
   }
 
-  // 3. Vercel automatically sets VERCEL_URL in its environments
-  if (process.env.NEXT_PUBLIC_VERCEL_URL) {
-    return `https://${process.env.NEXT_PUBLIC_VERCEL_URL}`
-  }
-
-  if (process.env.VERCEL_URL) {
-    return `https://${process.env.VERCEL_URL}`
-  }
-
-  // 4. Fallback for local development
+  // 3. Fallback for local development
   return 'http://localhost:3000'
 }

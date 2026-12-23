@@ -1,73 +1,12 @@
-# GitHub Actions scheduler for exam cron jobs.
-#
-# Vercel Hobby plan limits cron jobs to once per day, so these high-frequency
-# exam processing jobs are moved here. The API routes remain protected by
-# CRON_SECRET (Authorization: Bearer header) and are idempotent.
-name: Process exam cron jobs
-
+# Retired on the Cloudflare scheduler handoff. Never invoke production jobs here.
+name: Process exam cron jobs (retired)
 on:
-  schedule:
-    # Runs every 5 minutes to match the previous Vercel schedule
-    - cron: "*/5 * * * *"
   workflow_dispatch:
-
+permissions:
+  contents: read
 jobs:
-  process-exams:
+  retired:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Validate secrets and trigger cron jobs
-        env:
-          BASE_URL: ${{ secrets.PRODUCTION_URL }}
-          CRON_SECRET: ${{ secrets.CRON_SECRET }}
-        run: |
-          set -euo pipefail
-
-          if [ -z "${BASE_URL}" ]; then
-            echo "::error::Secret PRODUCTION_URL is missing or empty."
-            exit 1
-          fi
-
-          if [ -z "${CRON_SECRET}" ]; then
-            echo "::error::Secret CRON_SECRET is missing or empty."
-            exit 1
-          fi
-
-          # Ensure URL starts with protocol
-          if [[ "${BASE_URL}" != http://* && "${BASE_URL}" != https://* ]]; then
-            BASE_URL="https://${BASE_URL}"
-          fi
-
-          # Strip trailing slash if present
-          CLEAN_BASE_URL="${BASE_URL%/}"
-
-          echo "Targeting base URL: ${CLEAN_BASE_URL}"
-
-          echo "::group::Executing exam-timeout cron"
-          curl --fail-with-body \
-            --show-error \
-            --location \
-            --connect-timeout 15 \
-            --max-time 60 \
-            --retry 3 \
-            --retry-delay 5 \
-            -X POST \
-            -H "Authorization: Bearer ${CRON_SECRET}" \
-            "${CLEAN_BASE_URL}/api/cron/exam-timeout"
-          echo -e "\nExam timeout job completed successfully."
-          echo "::endgroup::"
-
-          echo "::group::Executing recover-exams cron"
-          curl --fail-with-body \
-            --show-error \
-            --location \
-            --connect-timeout 15 \
-            --max-time 60 \
-            --retry 3 \
-            --retry-delay 5 \
-            -X POST \
-            -H "Authorization: Bearer ${CRON_SECRET}" \
-            "${CLEAN_BASE_URL}/api/cron/recover-exams"
-          echo -e "\nExam recovery job completed successfully."
-          echo "::endgroup::"
-
+      - name: Cloudflare owns all scheduled work
+        run: echo "Retired. The Cloudflare scheduler is the only authorized scheduled job dispatcher."

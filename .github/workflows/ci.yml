@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main, dev]
 
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
   lint-and-test:
     runs-on: ubuntu-latest
@@ -23,7 +27,7 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version: "1.5.0"
 
       - name: Cache Bun dependencies
         uses: actions/cache@v4
@@ -53,6 +57,7 @@ jobs:
         uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: false
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false
 
       - name: Run tests
@@ -74,6 +79,15 @@ jobs:
   build:
     runs-on: ubuntu-latest
     needs: lint-and-test
+    services:
+      postgres:
+        image: postgres:17
+        ports: ["55482:5432"]
+        env:
+          POSTGRES_DB: academy_e2e
+          POSTGRES_USER: academy_e2e
+          POSTGRES_PASSWORD: local-only
+        options: --health-cmd "pg_isready -U academy_e2e" --health-interval 5s --health-timeout 5s --health-retries 10
 
     steps:
       - uses: actions/checkout@v7
@@ -86,7 +100,7 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version: "1.5.0"
 
       - name: Cache Bun dependencies
         uses: actions/cache@v4
@@ -112,18 +126,15 @@ jobs:
         run: bun run db:generate
 
       - name: Build
-        run: bun run build
+        run: bun run cf:build
         env:
-          # Raise Node's heap ceiling for this CI runner only — ubuntu-latest caps
-          # the default heap at ~2GB and doesn't auto-size, OOMing next build's TS
-          # phase. Vercel sizes its own heap, so this is intentionally NOT in the
-          # build script (kept CI-machine-specific).
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
           NODE_OPTIONS: --max_old_space_size=4096
           # Required by lib/env.ts Zod schema at runtime (partial parse at build time)
           DATABASE_URL: postgresql://postgres:password@localhost:5432/aerojet
           NEXTAUTH_SECRET: ci-test-secret
-          NEXTAUTH_URL: http://localhost:3000
-          NEXT_PUBLIC_APP_URL: http://localhost:3000
+          NEXTAUTH_URL: https://www.aerojet-academy.com/
+          NEXT_PUBLIC_APP_URL: https://www.aerojet-academy.com/
           CRON_SECRET: ci-cron-secret
           RESEND_API_KEY: re_ci_placeholder
           UPLOADTHING_SECRET: sk_ci_placeholder
@@ -131,4 +142,8 @@ jobs:
           GOOGLE_CLIENT_ID: ci_placeholder
           GOOGLE_CLIENT_SECRET: ci_placeholder
           NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci_placeholder
+
+      - run: bun run cf:validate
+      - run: bun test scheduler/schedule.test.mjs
+      - run: bunx --no-install wrangler deploy --config scheduler/wrangler.jsonc --dry-run
+      - run: bun --no-env-file scripts/cloudflare-test.mjs

@@ -1,10 +1,11 @@
 import 'server-only'
-import { Prisma, PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { runtime } from './runtime'
 import { AsyncLocalStorage } from 'async_hooks'
 
 const rlsBypassStorage = new AsyncLocalStorage<boolean>()
 
-type RlsModelKey = string
+const rlsBatchStorage = new AsyncLocalStorage<boolean>()
 
 // Prisma's dynamic transaction argument shapes are intentionally loose; the real type
 // guarantees come from the model/operation pair at runtime. Using `unknown` here forces
@@ -57,22 +58,20 @@ async function getSession() {
   }
 }
 
-async function applyRlsContext(
+function applyRlsContext(
   client: Prisma.TransactionClient,
   userId: string,
   userRole?: string
 ) {
-  // Combine into a single transaction-local setup to prevent pg concurrent query warnings
-  // and reduce round-trips. We use a single $executeRaw with multiple set_config calls.
   if (userRole) {
-    await client.$executeRaw(Prisma.sql`
+    return client.$executeRaw(runtime.Prisma.sql`
       SELECT
         set_config('role', 'app_user', true),
         set_config('aerojet.user_id', ${userId}, true),
         set_config('aerojet.user_role', ${userRole}, true)
     `)
   } else {
-    await client.$executeRaw(Prisma.sql`
+    return client.$executeRaw(runtime.Prisma.sql`
       SELECT
         set_config('role', 'app_user', true),
         set_config('aerojet.user_id', ${userId}, true)
@@ -81,7 +80,7 @@ async function applyRlsContext(
 }
 
 export const rlsExtension = (baseClient: PrismaClient) =>
-  Prisma.defineExtension({
+  runtime.Prisma.defineExtension({
     name: 'rlsExtensionHardened',
 
     client: {
@@ -100,18 +99,13 @@ export const rlsExtension = (baseClient: PrismaClient) =>
           }, options) as unknown as T
         }
 
-        // For array-based transactions, we must wrap them in a callback-based transaction
-        // to ensure RLS context is applied to the same connection before any other queries run.
-        const arrayArgs = args as Array<{ model: string; operation: string; args: unknown }>
-        return baseClient.$transaction(async (tx) => {
-          await applyRlsContext(tx, userId, userRole)
-          const results: unknown[] = []
-          for (const query of arrayArgs) {
-            const modelAccessor = (tx as unknown as Record<RlsModelKey, Record<string, (a: unknown) => Promise<unknown>>>)[query.model]
-            results.push(await modelAccessor[query.operation](query.args))
-          }
-          return results as unknown as T
-        }, options) as unknown as T
+        // Prisma promises are opaque. Prepend the transaction-local role and
+        // let Prisma execute the original promises in order on one connection.
+        const batch = args as Prisma.PrismaPromise<unknown>[]
+        const [, ...results] = await rlsBatchStorage.run(true, () =>
+          baseClient.$transaction([applyRlsContext(baseClient, userId, userRole), ...batch], options)
+        )
+        return results as T
       },
     },
 
@@ -119,6 +113,7 @@ export const rlsExtension = (baseClient: PrismaClient) =>
       $allModels: {
         async $allOperations({ model, operation, args, query }) {
           const sanitizedArgs = stripInternalPrismaArgs(args)
+          if (rlsBatchStorage.getStore()) return query(sanitizedArgs)
 
           const rlsModels = new Set([
             'User',
@@ -175,7 +170,6 @@ export const rlsExtension = (baseClient: PrismaClient) =>
 
           const modelKey = model.charAt(0).toLowerCase() + model.slice(1)
 
-          // Reuse an existing request-scoped RLS transaction if available
           const existingCtx = rlsTxStorage.getStore()
           if (existingCtx) {
             const existingTx = existingCtx.tx as unknown as Record<string, Record<string, (a: unknown) => Promise<unknown>>>
@@ -198,6 +192,7 @@ export const rlsExtension = (baseClient: PrismaClient) =>
         },
       },
       async $queryRaw({ args, query }) {
+        if (rlsBatchStorage.getStore()) return query(args)
         const sanitizedArgs = stripInternalPrismaArgs(args)
 
         const session = await getSession()
@@ -225,19 +220,6 @@ export const rlsExtension = (baseClient: PrismaClient) =>
     },
   })
 
-/**
- * Run multiple RLS-protected queries in a single transaction.
- * `set_config()` is called once, and all queries inside `fn` reuse that connection.
- * Use this in student/applicant pages to avoid per-query transaction overhead.
- *
- * @example
- * const [enrollments, grades] = await withRlsBatch(async () => {
- *   return Promise.all([
- *     prisma.enrollment.findMany({ where: { userId } }),
- *     prisma.grade.findMany({ where: { userId } }),
- *   ])
- * })
- */
 export async function withRlsBatch<T>(fn: () => Promise<T>): Promise<T> {
   const session = await getSession()
   const userId = session?.user?.id

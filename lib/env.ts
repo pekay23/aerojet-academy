@@ -8,7 +8,7 @@
 //    The processEnv object was missing several env vars that were defined
 //    in the schema (STRIPE_WEBHOOK_SECRET, UPSTASH_REDIS_REST_URL,
 //    UPSTASH_REDIS_REST_TOKEN, RECAPTCHA_SECRET_KEY, ADMIN_EMAIL,
-//    ADMIN_PASSWORD, VERCEL, VERCEL_ENV, VERCEL_URL). This meant they
+//    ADMIN_PASSWORD). This meant they
 //    were always undefined at runtime, creating a false sense of validation.
 //
 // ✅ FIX: Every env var in the schema must also be in processEnv.
@@ -26,7 +26,7 @@
 //    1. ALWAYS add new env vars to BOTH the schema AND processEnv
 //    2. NEVER remove `import 'server-only'` from this file
 //    3. NEVER commit .env files with secrets to git
-//    4. Set all production secrets in Vercel Dashboard, never in .env files
+//    4. Set all production secrets in Cloudflare Worker bindings, never in .env files
 //    5. NEXT_PUBLIC_* vars are safe for client — everything else is server-only
 // ═══════════════════════════════════════════════════════════════════════════
 
@@ -63,7 +63,8 @@ const envSchema = z.object({
   // Application
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   NEXT_PUBLIC_APP_URL: z.string().url(),
-  CRON_SECRET: z.string().min(1),
+  // Cron handlers fail closed if the binding is absent; do not break unrelated portals.
+  CRON_SECRET: z.string().min(1).optional(),
   FROM_EMAIL: z.string().email().optional().default('admissions@mail.aerojet-academy.com'),
 
   // Optional Stripe
@@ -85,10 +86,6 @@ const envSchema = z.object({
   ADMIN_EMAIL: z.string().email().optional(),
   ADMIN_PASSWORD: z.string().min(8).optional(),
 
-  // Vercel-specific
-  VERCEL: z.string().optional(),
-  VERCEL_ENV: z.string().optional(),
-  VERCEL_URL: z.string().optional(),
 })
 
 // Build-time safe-checks
@@ -126,9 +123,6 @@ const processEnv = {
   RECAPTCHA_SECRET_KEY: process.env.RECAPTCHA_SECRET_KEY,
   ADMIN_EMAIL: process.env.ADMIN_EMAIL,
   ADMIN_PASSWORD: process.env.ADMIN_PASSWORD,
-  VERCEL: process.env.VERCEL,
-  VERCEL_ENV: process.env.VERCEL_ENV,
-  VERCEL_URL: process.env.VERCEL_URL,
 }
 
 const parsed = isBuildTime

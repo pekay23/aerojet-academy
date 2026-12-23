@@ -1,3 +1,4 @@
+import { transformImage } from '@/lib/storage/image-transform'
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth-options'
@@ -28,6 +29,13 @@ export async function GET(request: NextRequest) {
       status: 400,
       headers: { 'Content-Type': 'application/json' },
     })
+  }
+
+  if (
+    !Number.isFinite(quality) ||
+    (width && (!Number.isInteger(Number(width)) || Number(width) < 1 || Number(width) > 12000))
+  ) {
+    return NextResponse.json({ error: 'Invalid image parameters' }, { status: 400 })
   }
 
   // ── 1. Authenticate ──
@@ -87,12 +95,7 @@ export async function GET(request: NextRequest) {
   }
 
   // ── 3. Validate URL against allowed domains before fetching ──
-  const allowedHosts = [
-    'utfs.io',
-    'www.utfs.io',
-    'ufs.sh',
-    'uploadthing.com',
-  ]
+  const allowedHosts = ['utfs.io', 'www.utfs.io', 'ufs.sh', 'gx1g03nvpo.ufs.sh', 'uploadthing.com']
 
   let parsedUrl: URL
   try {
@@ -128,17 +131,12 @@ export async function GET(request: NextRequest) {
     })
   }
 
-  // ── 5. Optionally resize using sharp (if width param provided) ──
+  // ── 5. Optionally resize (if width param provided) ──
   if (width) {
     try {
-      const sharp = (await import('sharp')).default
-      const buffer = Buffer.from(data)
-      const resized = await sharp(buffer)
-        .resize({ width: parseInt(width, 10), withoutEnlargement: true })
-        .webp({ quality })
-        .toBuffer()
+      const resized = await transformImage(data, { width: Number(width), format: 'webp', quality })
 
-      return new NextResponse(new Uint8Array(resized), {
+      return new NextResponse(resized, {
         headers: {
           'Content-Type': 'image/webp',
           'Cache-Control': 'private, max-age=3600',
@@ -146,7 +144,7 @@ export async function GET(request: NextRequest) {
         },
       })
     } catch {
-      // Fall through to return original if sharp fails
+      // Fall through to return original if resizing fails
     }
   }
 

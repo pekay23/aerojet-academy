@@ -1,8 +1,8 @@
+import { transformImage } from '@/lib/storage/image-transform'
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth-options'
 import { getStorageAdapter } from '@/lib/storage/proxy'
-import sharp from 'sharp'
 
 /**
  * Image transformation API route.
@@ -35,6 +35,13 @@ export async function GET(request: NextRequest) {
     })
   }
 
+  if (
+    !Number.isFinite(quality) ||
+    (width && (!Number.isInteger(Number(width)) || Number(width) < 1 || Number(width) > 12000))
+  ) {
+    return NextResponse.json({ error: 'Invalid image parameters' }, { status: 400 })
+  }
+
   // ── 1. Authenticate (staff only) ──
   const session = await getServerSession(authOptions)
   if (!session?.user) {
@@ -53,6 +60,10 @@ export async function GET(request: NextRequest) {
     })
   }
 
+  if (!['jpeg', 'png', 'webp', 'avif'].includes(format)) {
+    return NextResponse.json({ error: 'Invalid image format' }, { status: 400 })
+  }
+
   // ── 2. Fetch the image via the active storage adapter ──
   const adapter = getStorageAdapter()
   let data: ArrayBuffer
@@ -61,73 +72,37 @@ export async function GET(request: NextRequest) {
     const result = await adapter.fetch(imageUrl)
     data = result.data
   } catch (err: unknown) {
-    console.error('[image-transform] fetch error:', err instanceof Error ? err.message : String(err))
+    console.error(
+      '[image-transform] fetch error:',
+      err instanceof Error ? err.message : String(err)
+    )
     return new NextResponse(JSON.stringify({ error: 'Image not found' }), {
       status: 404,
       headers: { 'Content-Type': 'application/json' },
     })
   }
 
-  // ── 3. Transform with sharp ──
   try {
-    const buffer = Buffer.from(data)
-    let pipeline = sharp(buffer)
-
-    // Strip EXIF metadata
-    if (stripMetadata) {
-      pipeline = pipeline.withMetadata({ exif: {} })
-    }
-
-    // Resize if width specified (maintain aspect ratio, no upscaling)
-    if (width) {
-      pipeline = pipeline.resize({
-        width: parseInt(width, 10),
-        withoutEnlargement: true,
-        fit: 'inside',
-      })
-    }
-
-    // Add watermark SVG overlay
-    if (addWatermark) {
-      const watermarkSvg = Buffer.from(`
-        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-          <style>
-            .watermark { font-family: Arial, sans-serif; font-size: 16px; fill: rgba(255,255,255,0.4); }
-          </style>
-          <text x="10" y="30" class="watermark">© Aerojet Academy</text>
-          <text x="10" y="50" class="watermark" font-size="12">${new Date().toISOString().split('T')[0]}</text>
-        </svg>
-      `)
-      pipeline = pipeline.composite([{ input: watermarkSvg, top: 0, left: 0 }])
-    }
-
-    // Convert to requested format
-    const formatOptions: Record<string, { quality: number }> = {
-      webp: { quality },
-      jpeg: { quality },
-      png: { quality },
-      avif: { quality },
-    }
-
-    const output = await pipeline[format](formatOptions[format]).toBuffer()
-
-    const mimeTypes: Record<string, string> = {
-      webp: 'image/webp',
-      jpeg: 'image/jpeg',
-      png: 'image/png',
-      avif: 'image/avif',
-    }
-
-    return new NextResponse(new Uint8Array(output), {
+    const output = await transformImage(data, {
+      width: width ? Number(width) : undefined,
+      format,
+      quality,
+      watermark: addWatermark,
+      stripMetadata,
+    })
+    return new NextResponse(output, {
       headers: {
-        'Content-Type': mimeTypes[format] || 'image/webp',
+        'Content-Type': `image/${format}`,
         'Cache-Control': 'private, max-age=3600',
         'X-Content-Type-Options': 'nosniff',
         'X-Image-Transformed': 'true',
       },
     })
   } catch (err: unknown) {
-    console.error('[image-transform] sharp processing error:', err instanceof Error ? err.message : String(err))
+    console.error(
+      '[image-transform] processing error:',
+      err instanceof Error ? err.message : String(err)
+    )
     return new NextResponse(JSON.stringify({ error: 'Image processing failed' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },

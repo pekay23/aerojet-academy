@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prismaUnfiltered } from '@/lib/prisma/client'
+import { env } from '@/lib/env'
 import { sendInterviewReminderEmail } from '@/lib/email/admissions'
 
 /**
@@ -9,7 +10,8 @@ import { sendInterviewReminderEmail } from '@/lib/email/admissions'
  */
 export async function GET(req: NextRequest) {
   const secret = req.headers.get('authorization')
-  if (secret !== `Bearer ${process.env.CRON_SECRET}`) {
+  const cronSecret = env.CRON_SECRET
+  if (!cronSecret || secret !== `Bearer ${cronSecret}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

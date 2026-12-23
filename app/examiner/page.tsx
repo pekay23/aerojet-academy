@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
+import { redirect } from 'next/navigation'
 import { unstable_cache } from 'next/cache'
-import { requireExaminer } from '@/lib/auth/helpers'
+import { getAuthSession } from '@/lib/auth/helpers'
 import { prismaUnfiltered } from '@/lib/prisma/client'
 import { serializePrisma } from '@/lib/utils/serialization'
 import type { ExamSitting } from '@prisma/client'
@@ -28,7 +29,9 @@ const getExaminerDashboardSittings = (userId: string) =>
   )()
 
 export default async function ExaminerDashboardPage() {
-  const user = await requireExaminer()
+  const auth = await getAuthSession()
+  if (auth?.user.role !== 'EXAMINER') redirect('/login')
+  const user = auth.user
 
   const sittings = (await getExaminerDashboardSittings(user.id)) as ExamSitting[]
   const nextSitting = sittings.find((s) => new Date(s.startTime) >= new Date())

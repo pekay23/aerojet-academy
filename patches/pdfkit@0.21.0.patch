@@ -1,0 +1,36 @@
+diff --git a/js/pdfkit.workerd.mjs b/js/pdfkit.workerd.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..960ebca6345889521450e88b9797340d45eab26c
+--- /dev/null
++++ b/js/pdfkit.workerd.mjs
+@@ -0,0 +1,18 @@
++import PDFDocument, { registerStdFonts } from "./pdfkit.node.mjs";
++import Courier from "./standard-fonts/Courier.mjs";
++import CourierBold from "./standard-fonts/CourierBold.mjs";
++import CourierBoldOblique from "./standard-fonts/CourierBoldOblique.mjs";
++import CourierOblique from "./standard-fonts/CourierOblique.mjs";
++import Helvetica from "./standard-fonts/Helvetica.mjs";
++import HelveticaBold from "./standard-fonts/HelveticaBold.mjs";
++import HelveticaBoldOblique from "./standard-fonts/HelveticaBoldOblique.mjs";
++import HelveticaOblique from "./standard-fonts/HelveticaOblique.mjs";
++import Symbol from "./standard-fonts/Symbol.mjs";
++import TimesBold from "./standard-fonts/TimesBold.mjs";
++import TimesBoldItalic from "./standard-fonts/TimesBoldItalic.mjs";
++import TimesItalic from "./standard-fonts/TimesItalic.mjs";
++import TimesRoman from "./standard-fonts/TimesRoman.mjs";
++import ZapfDingbats from "./standard-fonts/ZapfDingbats.mjs";
++registerStdFonts(Courier, CourierBold, CourierBoldOblique, CourierOblique, Helvetica, HelveticaBold, HelveticaBoldOblique, HelveticaOblique, Symbol, TimesBold, TimesBoldItalic, TimesItalic, TimesRoman, ZapfDingbats);
++export * from "./pdfkit.node.mjs";
++export default PDFDocument;
+diff --git a/package.json b/package.json
+index b697d35dae77d18bd7ea7399c9d2498c23ab849e..9b0f620202cdaa33f7d8f08d7527f3a57ebe353f 100644
+--- a/package.json
++++ b/package.json
+@@ -75,6 +75,7 @@
+   },
+   "exports": {
+     ".": {
++      "workerd": "./js/pdfkit.workerd.mjs",
+       "node": {
+         "import": "./js/pdfkit.node.mjs",
+         "require": "./js/pdfkit.js"

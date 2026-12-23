@@ -43,13 +43,13 @@ describe('getBaseUrl', () => {
     expect(url).toBe('https://env-defined.com')
   })
 
-  it('falls back to VERCEL_URL if NEXT_PUBLIC_APP_URL missing', async () => {
+  it('ignores legacy provider URLs when the app URL is missing', async () => {
     vi.mocked(headers).mockRejectedValue(new Error('Outside request context'))
     delete process.env.NEXT_PUBLIC_APP_URL
     process.env.NEXT_PUBLIC_VERCEL_URL = 'project.vercel.app'
 
     const url = await getBaseUrl()
-    expect(url).toBe('https://project.vercel.app')
+    expect(url).toBe('http://localhost:3000')
   })
 
   it('defaults to localhost:3000 as absolute fallback', async () => {

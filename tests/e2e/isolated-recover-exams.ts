@@ -1,0 +1,121 @@
+import assert from 'node:assert/strict'
+import { PrismaClient } from '@prisma/client'
+import { PrismaPg } from '@prisma/adapter-pg'
+
+// This integration test deliberately ignores all database/host environment
+// variables. It is safe only for the dedicated loopback synthetic fixture.
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({
+    connectionString: 'postgresql://academy_e2e:local-only@127.0.0.1:55482/academy_e2e?sslmode=disable',
+  }),
+})
+const origin = 'http://127.0.0.1:8787'
+const secret = process.env.LOCAL_CRON_SECRET
+assert(secret, 'LOCAL_CRON_SECRET must be the fixture Worker cron secret')
+const sessionIds: string[] = []
+const userIds: string[] = []
+let courseId: string | undefined
+let bankId: string | undefined
+const nonce = crypto.randomUUID()
+const endpoint = origin + '/api/cron/recover-exams'
+
+async function recovery(method: 'GET' | 'POST', authorized = true) {
+  return fetch(endpoint, {
+    method, headers: authorized ? { Authorization: 'Bearer ' + secret } : {},
+    redirect: 'manual', signal: AbortSignal.timeout(15_000),
+  })
+}
+
+try {
+  // Never run the recovery job if any other fixture session could be affected.
+  assert.equal(await prisma.internalExamSession.count({
+    where: { status: 'IN_PROGRESS', expiresAt: { lte: new Date() }, submittedAt: null },
+  }), 0, 'Isolate the recovery fixture before running this test')
+  assert.equal((await recovery('POST', false)).status, 401)
+  const empty = await recovery('POST')
+  assert.equal(empty.status, 200)
+  assert.equal((await empty.json()).recovered, 0)
+
+  const course = await prisma.course.create({
+    data: {
+      code: 'RECOVERY-FIXTURE-' + nonce, name: 'Recovery Fixture Course',
+      price: 0, prerequisites: [], applicableCategories: [], topics: [],
+    },
+  })
+  courseId = course.id
+  const bank = await prisma.internalExamBank.create({
+    data: {
+      courseId, name: 'Recovery Fixture Bank', ruleSet: 'EASA',
+      questions: { create: [
+        { text: 'Fixture correct question', options: ['A', 'B'], correctAnswer: 'A', points: 4 },
+        { text: 'Fixture incorrect question', options: ['A', 'B'], correctAnswer: 'B', points: 1 },
+      ] },
+    },
+    include: { questions: true },
+  })
+  bankId = bank.id
+  const named = await prisma.user.create({
+    data: {
+      email: 'recovery-named-' + nonce + '@example.invalid', role: 'STUDENT', status: 'ACTIVE',
+      profile: { create: { firstName: 'Recovery', lastName: 'Fixture' } },
+    },
+  })
+  userIds.push(named.id)
+  const nameless = await prisma.user.create({
+    data: { email: 'recovery-no-profile-' + nonce + '@example.invalid', role: 'STUDENT', status: 'ACTIVE' },
+  })
+  userIds.push(nameless.id)
+  const expired = new Date(Date.now() - 60_000)
+  const future = new Date(Date.now() + 60 * 60_000)
+  const createSession = async (studentId: string, expiresAt: Date) => {
+    const s = await prisma.internalExamSession.create({
+      data: {
+        studentId, bankId: bank.id, ruleSet: 'EASA', status: 'IN_PROGRESS',
+        startedAt: new Date(Date.now() - 120_000), expiresAt,
+        answers: { create: bank.questions.map(q => ({ questionId: q.id, selectedAnswer: 'A' })) },
+      },
+    })
+    sessionIds.push(s.id)
+    return s
+  }
+  const withProfile = await createSession(named.id, expired)
+  const withoutProfile = await createSession(nameless.id, expired)
+  const notExpired = await createSession(named.id, future)
+
+  const response = await recovery('POST')
+  assert.equal(response.status, 200)
+  const result = await response.json()
+  assert.equal(result.ok, true)
+  assert.equal(result.recovered, 2)
+  for (const s of [withProfile, withoutProfile]) {
+    const actual = await prisma.internalExamSession.findUniqueOrThrow({ where: { id: s.id } })
+    assert.equal(actual.status, 'TIMED_OUT')
+    assert.equal(actual.autoSubmitted, true)
+    assert.equal(actual.score, 4)
+    assert.equal(actual.totalPoints, 5)
+    assert.equal(actual.percentage, 80)
+    assert.equal(actual.passed, true)
+  }
+  assert.equal((await prisma.internalExamSession.findUniqueOrThrow({ where: { id: notExpired.id } })).status, 'IN_PROGRESS')
+  const audits = await prisma.auditLog.findMany({
+    where: { entityId: { in: [withProfile.id, withoutProfile.id] }, action: 'EXAM_SESSION_SUBMITTED' },
+    select: { entityId: true, description: true },
+  })
+  assert.equal(audits.length, 2)
+  assert.equal(audits.find(a => a.entityId === withProfile.id)?.description, 'Auto-submitted expired exam session for Recovery Fixture')
+  assert.equal(audits.find(a => a.entityId === withoutProfile.id)?.description, 'Auto-submitted expired exam session for student ' + nameless.id)
+  const repeat = await recovery('GET')
+  assert.equal(repeat.status, 200)
+  assert.equal((await repeat.json()).recovered, 0)
+  console.log('Recovery fixture passed: unauthorized denied, empty scan, two expired scores/audits, missing profile, future session untouched, repeat no-op.')
+} finally {
+  // Cleanup only records generated by this test in the isolated fixture.
+  if (sessionIds.length) {
+    await prisma.auditLog.deleteMany({ where: { entityId: { in: sessionIds } } })
+    await prisma.internalExamSession.deleteMany({ where: { id: { in: sessionIds } } })
+  }
+  if (bankId) await prisma.internalExamBank.delete({ where: { id: bankId } })
+  if (courseId) await prisma.course.delete({ where: { id: courseId } })
+  if (userIds.length) await prisma.user.deleteMany({ where: { id: { in: userIds } } })
+  await prisma.$disconnect()
+}

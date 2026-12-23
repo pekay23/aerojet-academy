@@ -428,7 +428,7 @@ export default async function StudentDashboard() {
           )}
         </div>
         <div>
-          <p className="text-xs font-bold tracking-widest text-slate-400 uppercase">
+          <p className="text-xs font-bold tracking-widest text-slate-600 uppercase dark:text-slate-400">
             Latest Result
           </p>
           <p className="text-xl font-black text-slate-900 dark:text-slate-100">
@@ -446,7 +446,7 @@ export default async function StudentDashboard() {
           <TrendingUp className="h-6 w-6" />
         </div>
         <div>
-          <p className="text-xs font-bold tracking-widest text-slate-400 uppercase">Attendance</p>
+          <p className="text-xs font-bold tracking-widest text-slate-600 uppercase dark:text-slate-400">Attendance</p>
           <p className="text-xl font-black text-slate-900 dark:text-slate-100">Not Tracked Yet</p>
         </div>
       </div>
@@ -457,6 +457,7 @@ export default async function StudentDashboard() {
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 space-y-8 duration-700">
+      <h1 className="sr-only">Student Dashboard</h1>
       <WelcomeBanner messages={welcomeMessages} userName={session.user.name?.split(' ')[0]} />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
@@ -494,7 +495,7 @@ export default async function StudentDashboard() {
               <Wallet className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-xs font-bold tracking-widest text-slate-400 uppercase">
+              <p className="text-xs font-bold tracking-widest text-slate-600 uppercase dark:text-slate-400">
                 Available Balance
               </p>
               <CurrencyDisplay
@@ -514,7 +515,7 @@ export default async function StudentDashboard() {
               <Calendar className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-xs font-bold tracking-widest text-slate-400 uppercase">
+              <p className="text-xs font-bold tracking-widest text-slate-600 uppercase dark:text-slate-400">
                 Upcoming Exams
               </p>
               <p className="text-xl font-black text-slate-900 dark:text-slate-100">

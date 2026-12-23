@@ -1,21 +1,10 @@
+import { lookupCertificate } from "@/lib/certificates/verification"
 import { Metadata } from 'next'
 
 import { notFound } from 'next/navigation'
 import { CheckCircle, XCircle, Calendar, Shield } from 'lucide-react'
 
 export const metadata: Metadata = { title: 'Verify Certificate | Aerojet Academy' }
-
-interface VerificationData {
-  certificateId: string
-  studentName: string
-  studentId: string | null
-  moduleCode: string | null
-  score: number | null
-  percentage: number | null
-  issuedAt: string
-  template: string
-  verified: boolean
-}
 
 export default async function VerifyCertificatePage({
   params,
@@ -24,21 +13,14 @@ export default async function VerifyCertificatePage({
 }) {
   const { certificateId } = await params
 
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_SITE_URL || ''}/api/certificates/verify/${certificateId}`,
-    { next: { revalidate: 60 } }
-  )
-
-  if (res.status === 404) notFound()
-
-  let data: VerificationData | null = null
-  if (res.ok) {
-    const json = await res.json()
-    data = json.data
-  }
-
-  if (!data) {
-    notFound()
+  const result = await lookupCertificate(certificateId)
+  if (result.status !== 200) notFound()
+  const { certificate } = result
+  const profile = certificate.student?.profile
+  const data = {
+    ...certificate,
+    studentName: profile ? profile.firstName + " " + profile.lastName : certificate.student?.email || "Student",
+    studentId: certificate.student?.studentProfile?.studentId,
   }
 
   const issuedDate = new Date(data.issuedAt).toLocaleDateString('en-GB', {

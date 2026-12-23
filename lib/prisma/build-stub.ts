@@ -1,5 +1,5 @@
 import 'server-only'
-import { PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 
 /**
  * Shared build-time PrismaClient stub factory.

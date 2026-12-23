@@ -73,6 +73,10 @@ test.describe('Staff Portal E2E', () => {
   test('login fails with empty credentials', async ({ page }) => {
     await page.goto('/login')
     await page.click('button[type="submit"]')
-    await expect(page.locator('body')).toContainText(/Invalid email or password/i, { timeout: 5000 })
+    await expect(page.locator("#email:invalid")).toBeVisible()
+    await expect(page.locator("#password:invalid")).toBeVisible()
+    await expect(page).toHaveURL(/\/login$/)
+    const session = await page.request.get("/api/auth/session")
+    expect(await session.json()).not.toHaveProperty("user")
   })
 })

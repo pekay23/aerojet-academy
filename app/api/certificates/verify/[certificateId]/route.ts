@@ -1,7 +1,6 @@
 import { NextRequest } from 'next/server'
-import { apiSuccess, apiNotFound, apiError, withErrorHandler, RouteContext } from '@/lib/api/response'
-import { getCertificateByNumber } from '@/lib/certificates/generator'
-import { verifyDocument } from '@/lib/document-verification'
+import { apiSuccess, apiError, withErrorHandler, RouteContext } from '@/lib/api/response'
+import { lookupCertificate } from "@/lib/certificates/verification"
 
 /**
  * GET /api/certificates/verify/[certificateId]
@@ -14,21 +13,9 @@ export const GET = withErrorHandler(async (
 
   if (!certificateId) return apiError('certificateId is required', 400)
 
-  const certificate = await getCertificateByNumber(certificateId)
-
-  if (!certificate) return apiNotFound('Certificate not found')
-
-  if (!certificate.verified) {
-    return apiError('This certificate has not been verified', 404)
-  }
-
-  // Check DocumentVerification for revocation/expiry.
-  // QR codes in PDFs point to /verify/{certificateId}, so we look up by
-  // certificateNo (which stores the certificateId) as well as by code.
-  const verification = await verifyDocument(undefined, certificateId)
-  if (!verification) {
-    return apiError('This certificate has been revoked or expired', 410)
-  }
+  const result = await lookupCertificate(certificateId)
+  if (result.status !== 200) return apiError(result.error, result.status)
+  const { certificate, verification } = result
 
   const studentName = certificate.student?.profile
     ? `${certificate.student.profile.firstName} ${certificate.student.profile.lastName}`

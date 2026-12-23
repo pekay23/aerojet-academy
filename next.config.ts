@@ -1,10 +1,12 @@
 import type { NextConfig } from 'next'
 
-const isVercel = process.env.VERCEL === '1' || process.env.NEXT_PUBLIC_VERCEL_ENV !== undefined
 
 const nextConfig: NextConfig = {
-  ...(isVercel ? {} : { output: 'standalone' }),
+  output: 'standalone',
+  env: { BUILD_FOR_CLOUDFLARE: process.env.BUILD_FOR_CLOUDFLARE ?? '0' },
+  serverExternalPackages: ['@prisma/client', '@prisma/adapter-pg', '@prisma/adapter-neon', 'pg'],
   images: {
+    unoptimized: true,
     formats: ['image/avif', 'image/webp'],
     qualities: [75, 80, 90],
     minimumCacheTTL: 3600,
@@ -78,18 +80,18 @@ const nextConfig: NextConfig = {
         key: 'Content-Security-Policy',
         value: [
           "default-src 'self'",
-          "script-src 'self' 'unsafe-inline' https://js.stripe.com https://uploadthing.com https://www.google.com https://www.gstatic.com https://va.vercel-scripts.com",
+          "script-src 'self' 'unsafe-inline' https://js.stripe.com https://uploadthing.com https://www.google.com https://www.gstatic.com",
           "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
           "img-src 'self' data: blob: https://utfs.io https://*.ufs.sh https://uploadthing.com https://lh3.googleusercontent.com https://flagcdn.com https://api.dicebear.com https://www.gstatic.com",
           "font-src 'self' data: https://fonts.gstatic.com",
-          "connect-src 'self' https://uploadthing.com https://*.uploadthing.com https://*.ufs.sh https://api.stripe.com https://www.google.com https://va.vercel-scripts.com https://vitals.vercel-insights.com https://*.supabase.co wss://*.supabase.co https://*.supabase.in",
+          "connect-src 'self' https://uploadthing.com https://*.uploadthing.com https://*.ufs.sh https://api.stripe.com https://www.google.com https://*.supabase.co wss://*.supabase.co https://*.supabase.in",
           "frame-src 'self' blob: https://js.stripe.com https://hooks.stripe.com https://www.google.com",
           "frame-ancestors 'self'",
           "worker-src 'self' blob:",
           "object-src 'none'",
           "base-uri 'self'",
           "form-action 'self'",
-          "manifest-src 'self' blob: https://*.vercel.com https://vercel.com",
+          "manifest-src 'self' blob:",
           'upgrade-insecure-requests',
         ].join('; '),
       })

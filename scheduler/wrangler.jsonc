@@ -1,0 +1,43 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "aerojet-academy-scheduler",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-05",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true
+  },
+  "services": [
+    {
+      "binding": "APP",
+      "service": "aerojet-academy"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "CLAIMS",
+        "class_name": "JobClaims"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "JobClaims"
+      ]
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "*/5 * * * *"
+    ]
+  },
+  "vars": {
+    "DAILY_ENABLED": "true",
+    "EXAMS_ENABLED": "true"
+  },
+  "keep_vars": true
+}
