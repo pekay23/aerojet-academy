@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 
 const base = new URL(process.argv[2] || 'http://127.0.0.1:8787')
-const headers = {}
+const headers = { 'User-Agent': 'AerojetAcademyReleaseSmoke/1.0' }
 if (base.hostname === 'aerojet-academy-staging.mazisiparkes.workers.dev') {
   assert.equal(base.protocol, 'https:')
   assert(process.env.STAGING_TOKEN, 'Missing staging token')
@@ -11,6 +11,9 @@ if (base.hostname === 'aerojet-academy-staging.mazisiparkes.workers.dev') {
 }
 async function get(path, status = 200) {
   const res = await fetch(new URL(path, base), { headers, redirect: 'manual', signal: AbortSignal.timeout(20000) })
+  if (res.status !== status) {
+    console.error('Smoke response', { path, status: res.status, server: res.headers.get('server'), ray: res.headers.get('cf-ray'), contentType: res.headers.get('content-type') })
+  }
   assert.equal(res.status, status, path + ' returned ' + res.status)
   console.log(status, path)
   return res.text()
