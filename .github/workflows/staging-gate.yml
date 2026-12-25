@@ -11,7 +11,7 @@ permissions:
 jobs:
   staging:
     # Never expose the Cloudflare token or staging credential to fork code.
-    if: github.event.pull_request.head_repository.full_name == github.repository
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     environment: "Preview – aerojet-academy"
     env:
