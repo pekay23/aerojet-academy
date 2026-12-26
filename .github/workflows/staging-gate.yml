@@ -17,7 +17,6 @@ jobs:
     env:
       STAGING_URL: https://aerojet-academy-staging.mazisiparkes.workers.dev
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
       NODE_OPTIONS: --max-old-space-size=6144
     steps:
       - uses: actions/checkout@v7
@@ -44,8 +43,9 @@ jobs:
         with:
           bun-version: '1.5.0'
       - run: bun install --frozen-lockfile
-      - run: bun run cf:build
-      - run: bun run cf:validate
+      - name: Test staging build environment isolation
+        run: bun --no-env-file test scripts/cloudflare-staging-build-env.test.mjs
+      - run: bun --no-env-file run cf:build --staging
       - name: Validate staging packaging without deploying
         run: bun --no-env-file x --no-install wrangler deploy --config cloudflare/staging.jsonc --dry-run
       - name: Test fail-closed staging Access smoke checks
