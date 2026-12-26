@@ -49,10 +49,12 @@ jobs:
       - name: Validate staging packaging without deploying
         run: bun --no-env-file x --no-install wrangler deploy --config cloudflare/staging.jsonc --dry-run
       - name: Test fail-closed staging Access smoke checks
-        run: bun test scripts/cloudflare-smoke-access.test.mjs
-      - name: Smoke test the existing isolated staging Worker
+        run: bun --no-env-file test scripts/cloudflare-smoke-access.test.mjs scripts/cloudflare-stage-public-smoke.test.mjs
+      - name: Verify only the protected staging public site and exact candidate proof when supplied
         env:
           STAGING_TOKEN: ${{ secrets.STAGING_TOKEN }}
           CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
           CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
-        run: bun run cf:smoke "$STAGING_URL"
+          ACADEMY_STAGE_EXPECTED_PROOF: ${{ vars.ACADEMY_STAGE_EXPECTED_PROOF }}
+          ACADEMY_STAGE_PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: bun --no-env-file scripts/cloudflare-stage-public-smoke.mjs
