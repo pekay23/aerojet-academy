@@ -17,6 +17,24 @@ export function validateProof(value, head) {
   assert(/^[0-9a-f]{64}$/.test(p.asset_sha256) && /^[0-9a-f]{64}$/.test(p.hero_sha256),'Invalid asset hash')
   return p
 }
+export function homepageDiagnostics(html, status, contentType) {
+  const slides = [1,2,3].map(i=>`hero-slide${i}.webp`)
+  const imgTags = html.match(/<img\b[^>]*>/gi) ?? []
+  const h1 = (html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? '')
+    .replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()
+  return {
+    status, htmlType: /^text\/html(?:;|$)/i.test(contentType ?? ''),
+    aerojetTitle: /<title>[^<]*Aerojet/i.test(html),
+    heroHeading: h1.includes('Your Journey to Becoming a Certified Aircraft Technician Starts Here.'),
+    carousel: /aria-label=["']Hero image slideshow["']/i.test(html),
+    imageTagCount: imgTags.length,
+    heroReferences: slides.map(name=>html.includes(name)),
+    plainImageReferences: slides.map(name=>imgTags.some(tag=>tag.includes('/images/hero/'+name))),
+    encodedImageReferences: slides.map(name=>imgTags.some(tag=>tag.toLowerCase().includes('%2fimages%2fhero%2f'+name))),
+    errorPlaceholder: />(?:\s*)(?:Application error:|Something went wrong|ERROR: Failed to load news)/i.test(html),
+    productionSupabasePresent: html.includes('actbrdmjmfnhxbscuotz.supabase.co'),
+  }
+}
 export async function publicSmoke({env=process.env, request=fetch}={}) {
   const base=new URL(STAGING_ORIGIN)
   const proof=validateProof(env.ACADEMY_STAGE_EXPECTED_PROOF,env.ACADEMY_STAGE_PR_HEAD)
@@ -38,11 +56,21 @@ export async function publicSmoke({env=process.env, request=fetch}={}) {
     assert.equal(sha(Buffer.from(await asset.arrayBuffer())),proof.asset_sha256,'Candidate JavaScript bytes did not match reviewed artifact')
   }
   // Dynamic homepage performs only required public settings/news reads. Never retain or print returned HTML.
-  const home=await (await get('/')).text()
-  assert(/<title>[^<]*Aerojet/i.test(home),'Missing Aerojet title')
-  assert(home.includes('hero-slide1.webp')&&home.includes('hero-slide2.webp')&&home.includes('hero-slide3.webp'),'Missing homepage hero references')
-  assert(!home.includes('actbrdmjmfnhxbscuotz.supabase.co'),'Unexpected production Supabase origin in staged HTML')
-  console.log('Authorized public staging health, exact static assets and homepage markup passed; no login or portal/provider requests')
+  const response=await get('/')
+  const home=await response.text()
+  const diagnostic=homepageDiagnostics(home,response.status,response.headers.get('content-type'))
+  // Only an allowlisted collection of booleans/counts; never log HTML, returned records or arbitrary headers.
+  console.log(JSON.stringify({mode:proof?'candidate':'existing-stage-baseline',homepage:diagnostic}))
+  assert(diagnostic.htmlType,'Homepage did not return HTML')
+  assert(diagnostic.aerojetTitle,'Missing Aerojet title')
+  assert(diagnostic.heroReferences.every(Boolean),'Missing homepage hero references')
+  assert(!diagnostic.productionSupabasePresent,'Unexpected production Supabase origin in staged HTML')
+  if(proof){
+    assert(diagnostic.heroHeading&&diagnostic.carousel,'Candidate homepage lacks reviewed hero heading/carousel')
+    assert(diagnostic.plainImageReferences.every((present,i)=>present||diagnostic.encodedImageReferences[i]),'Candidate carousel lacks actual hero image elements')
+    assert(!diagnostic.errorPlaceholder,'Candidate homepage includes an error placeholder')
+  }
+  console.log(proof?'Candidate public staging health, exact static assets and homepage markup passed; no login or portal/provider requests':'Existing-stage baseline public smoke passed; not candidate deployment proof')
   if(proof)console.log(JSON.stringify({candidateVersion:proof.version_id,source:proof.source_sha,artifact:proof.artifact_sha256,verifiedAsset:proof.asset_path}))
 }
 if(import.meta.main)await publicSmoke()
