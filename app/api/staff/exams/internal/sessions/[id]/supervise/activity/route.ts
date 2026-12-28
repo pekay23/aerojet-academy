@@ -1,11 +1,12 @@
+import { requirePermission } from '@/lib/auth/permissions'
+import { ADDITIONAL_PERMISSION_KEYS } from '@/lib/auth/permission-registry'
 import { NextRequest } from 'next/server'
-import { requireStaff } from '@/lib/auth/helpers'
 import { apiSuccess, apiError, withErrorHandler, RouteContext } from '@/lib/api/response'
 import { createAuditLog, AuditAction } from '@/lib/audit/logger'
 import { getRequestContext } from '@/lib/server/request-context'
 
 export const POST = withErrorHandler(async (req: NextRequest, ctx: RouteContext<{ id: string }>) => {
-  const staff = await requireStaff()
+  const staff = await requirePermission(ADDITIONAL_PERMISSION_KEYS.EXAM_SESSION_MONITOR)
   const { id } = (await ctx!.params) as { id: string }
   const body = await req.json()
   const { type, description, studentName, studentEmail, bankName, className } = body || {}

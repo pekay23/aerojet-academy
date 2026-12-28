@@ -1,5 +1,6 @@
+import { requirePermission } from '@/lib/auth/permissions'
+import { ADDITIONAL_PERMISSION_KEYS } from '@/lib/auth/permission-registry'
 import { NextRequest } from 'next/server'
-import { requireStaff } from '@/lib/auth/helpers'
 import {
   apiSuccess,
   apiError,
@@ -25,7 +26,7 @@ const patchSchema = z.object({
 
 export const GET = withErrorHandler(
   async (req: NextRequest, ctx?: RouteContext) => {
-    await requireStaff()
+    await requirePermission(ADDITIONAL_PERMISSION_KEYS.EXAM_SESSION_MONITOR)
     const { id: sessionId } = (await ctx!.params) as { id: string }
 
     const searchParams = new URL(req.url).searchParams
@@ -95,7 +96,7 @@ export const GET = withErrorHandler(
 
 export const PATCH = withErrorHandler(
   async (req: NextRequest, ctx?: RouteContext) => {
-    const staff = await requireStaff()
+    const staff = await requirePermission(ADDITIONAL_PERMISSION_KEYS.EXAM_SESSION_MONITOR)
     const { id: sessionId } = (await ctx!.params) as { id: string }
 
     const body = await req.json()

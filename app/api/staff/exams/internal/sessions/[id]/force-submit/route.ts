@@ -1,5 +1,6 @@
+import { requirePermission } from '@/lib/auth/permissions'
+import { ADDITIONAL_PERMISSION_KEYS } from '@/lib/auth/permission-registry'
 import { NextRequest } from 'next/server'
-import { requireStaff } from '@/lib/auth/helpers'
 import { apiSuccess, apiError, withErrorHandler, RouteContext } from '@/lib/api/response'
 import { prismaUnfiltered } from '@/lib/prisma/client'
 import { AuditAction, createAuditLog } from '@/lib/audit/logger'
@@ -7,7 +8,7 @@ import { getBankRules } from '@/lib/internal-exam/engine'
 import { validateSessionTransition } from '@/lib/internal-exam/state-machine'
 
 export const POST = withErrorHandler(async (req: NextRequest, ctx?: RouteContext) => {
-  const staff = await requireStaff()
+  const staff = await requirePermission(ADDITIONAL_PERMISSION_KEYS.EXAM_SESSION_EXTEND)
   const { id } = (await ctx!.params) as { id: string }
 
   const examSession = await prismaUnfiltered.internalExamSession.findUnique({

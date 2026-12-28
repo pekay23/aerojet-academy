@@ -1,6 +1,7 @@
+import { requirePermission, PERMISSIONS, canManageAccount } from '@/lib/auth/permissions'
 import { NextRequest } from 'next/server'
 import { prismaUnfiltered } from '@/lib/prisma/client'
-import { requireStaff, hashPassword, generateToken, generateTempPassword } from '@/lib/auth/helpers'
+import { hashPassword, generateToken, generateTempPassword } from '@/lib/auth/helpers'
 import { sendActivationEmail, sendStudentPromotionEmail } from '@/lib/email/service'
 import { createAuditLog } from '@/lib/audit/logger'
 import { apiSuccess, apiError, apiNotFound, withErrorHandler } from '@/lib/api/response'
@@ -12,7 +13,7 @@ import { apiSuccess, apiError, apiNotFound, withErrorHandler } from '@/lib/api/r
  */
 export const POST = withErrorHandler(
   async (req: NextRequest, context?: { params: Record<string, string> }) => {
-    const staff = await requireStaff()
+    const staff = await requirePermission(PERMISSIONS.MANAGE_USERS)
     const id = context?.params?.id
     if (!id) return apiError('User ID required')
 
@@ -22,6 +23,7 @@ export const POST = withErrorHandler(
     })
 
     if (!user) return apiNotFound('User not found')
+    if (!canManageAccount(staff.role, user.role)) return apiError('Forbidden', 403)
     if (!user.profile) return apiError('User profile not found')
 
     // 1. Generate new temporary credentials

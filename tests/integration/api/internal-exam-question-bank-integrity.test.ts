@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   isExamEnabled: vi.fn(),
 }))
 
+vi.mock('@/lib/auth/auth-options', () => ({ getAuthSession: mocks.getAuthSession }))
 vi.mock('@/lib/auth/helpers', () => ({
   getAuthSession: mocks.getAuthSession,
   requireInstructor: mocks.requireInstructor,
@@ -62,7 +63,7 @@ const validQuestion = (text: string, options = ['A', 'B', 'C'], correctAnswer = 
 describe('internal exam question bank integrity routes', () => {
   beforeEach(() => {
     vi.resetAllMocks()
-    mocks.getAuthSession.mockResolvedValue({ user: { id: 'staff-1', role: 'STAFF' } })
+    mocks.getAuthSession.mockResolvedValue({ user: { id: 'staff-1', role: 'ADMIN' } })
     mocks.requireInstructor.mockResolvedValue({ id: 'instructor-1' })
     mocks.requireStaff.mockResolvedValue({ id: 'staff-1' })
     mocks.getInstructorProfile.mockResolvedValue({ id: 'profile-1' })

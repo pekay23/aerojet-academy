@@ -1,5 +1,5 @@
+import { requirePermission, requireStaffAccess, PERMISSIONS } from '@/lib/auth/permissions'
 import { NextRequest } from 'next/server'
-import { requireStaff } from '@/lib/auth/helpers'
 import {
   apiSuccess,
   apiError,
@@ -17,7 +17,7 @@ import { z } from 'zod'
 
 // GET — list all exam banks with pool health
 export const GET = withErrorHandler(async (req: NextRequest) => {
-  await requireStaff()
+  await requireStaffAccess()
   if (!(await isInternalExamSystemEnabled())) {
     return apiError('Internal exams are not currently available', 403)
   }
@@ -94,7 +94,7 @@ const createSchema = z.object({
 })
 
 export const POST = withErrorHandler(async (req: NextRequest) => {
-  await requireStaff()
+  await requirePermission(PERMISSIONS.MANAGE_EXAMS)
   if (!(await isInternalExamSystemEnabled())) {
     return apiError('Internal exams are not currently available', 403)
   }

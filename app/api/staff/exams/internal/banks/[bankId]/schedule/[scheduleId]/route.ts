@@ -1,5 +1,5 @@
+import { requirePermission, PERMISSIONS } from '@/lib/auth/permissions'
 import { NextRequest, NextResponse } from 'next/server'
-import { requireStaff } from '@/lib/auth/helpers'
 import { apiSuccess, apiError, withErrorHandler, RouteContext } from '@/lib/api/response'
 import { prismaUnfiltered } from '@/lib/prisma/client'
 import { isInternalExamSystemEnabled } from '@/lib/internal-exam/engine'
@@ -15,7 +15,7 @@ const updateSchema = z.object({
 
 export const PATCH = withErrorHandler(
   async (req: NextRequest, ctx: { params: Promise<{ bankId: string; scheduleId: string }> }) => {
-    const staff = await requireStaff()
+    const staff = await requirePermission(PERMISSIONS.MANAGE_EXAMS)
     if (!(await isInternalExamSystemEnabled())) {
       return apiError('Internal exams are not currently available', 403)
     }
@@ -72,7 +72,7 @@ export const PATCH = withErrorHandler(
 )
 
 export const DELETE = withErrorHandler(async (req: NextRequest, ctx: RouteContext) => {
-  const staff = await requireStaff()
+  const staff = await requirePermission(PERMISSIONS.MANAGE_EXAMS)
   if (!(await isInternalExamSystemEnabled())) {
     return apiError('Internal exams are not currently available', 403)
   }

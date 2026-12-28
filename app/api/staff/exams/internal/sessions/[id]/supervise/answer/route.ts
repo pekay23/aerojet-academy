@@ -1,11 +1,12 @@
+import { requirePermission } from '@/lib/auth/permissions'
+import { ADDITIONAL_PERMISSION_KEYS } from '@/lib/auth/permission-registry'
 import { NextRequest } from 'next/server'
-import { requireStaff } from '@/lib/auth/helpers'
 import { apiSuccess, apiError, withErrorHandler , RouteContext } from '@/lib/api/response'
 import { prismaUnfiltered } from '@/lib/prisma/client'
 import { createAuditLog, AuditAction } from '@/lib/audit/logger'
 
 export const POST = withErrorHandler(async (req: NextRequest, ctx?: RouteContext) => {
-  const staff = await requireStaff()
+  const staff = await requirePermission(ADDITIONAL_PERMISSION_KEYS.EXAM_SESSION_MONITOR)
   const { id: sessionId } = (await ctx!.params) as { id: string }
   const body = await req.json().catch(() => ({}))
   const { questionId, selectedAnswer } = body as { questionId?: string; selectedAnswer?: string }

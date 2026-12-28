@@ -1,5 +1,5 @@
+import { requirePermission, PERMISSIONS } from '@/lib/auth/permissions'
 import { NextRequest } from 'next/server'
-import { requireStaff } from '@/lib/auth/helpers'
 import { apiSuccess, apiError, withErrorHandler } from '@/lib/api/response'
 import { isInternalExamSystemEnabled } from '@/lib/internal-exam/engine'
 import { createAuditLog, AuditAction } from '@/lib/audit/logger'
@@ -30,7 +30,7 @@ const violationSchema = z.object({
  * review the lockdown behaviour the preview exhibits.
  */
 export const POST = withErrorHandler(async (req: NextRequest) => {
-  const staff = await requireStaff()
+  const staff = await requirePermission(PERMISSIONS.MANAGE_EXAMS)
   if (!(await isInternalExamSystemEnabled())) {
     return apiError('Internal exams are not currently available', 403)
   }

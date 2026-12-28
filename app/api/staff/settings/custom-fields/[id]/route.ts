@@ -1,5 +1,5 @@
+import { requirePermission, PERMISSIONS } from '@/lib/auth/permissions'
 import { NextRequest } from 'next/server'
-import { requireStaff } from '@/lib/auth/helpers'
 import { apiSuccess, apiError, withErrorHandler, RouteContext } from '@/lib/api/response'
 import { prismaUnfiltered } from '@/lib/prisma/client'
 import { z } from 'zod'
@@ -17,31 +17,31 @@ const schema = z.object({
   isRequired: z.boolean().optional(),
   applicableProgrammes: z.array(z.string()).optional(),
   sortOrder: z.number().optional(),
-  isActive: z.boolean().optional()
+  isActive: z.boolean().optional(),
 })
 
 export const PUT = withErrorHandler(async (req: NextRequest, ctx: RouteContext) => {
-  await requireStaff()
+  await requirePermission(PERMISSIONS.MANAGE_SETTINGS)
   const { id } = await ctx.params
-  
+
   const body = await req.json()
   const result = schema.safeParse(body)
   if (!result.success) return apiError('Invalid input')
 
   const field = await prismaUnfiltered.customFieldDefinition.update({
     where: { id },
-    data: result.data as Prisma.CustomFieldDefinitionUpdateInput
+    data: result.data as Prisma.CustomFieldDefinitionUpdateInput,
   })
 
   return apiSuccess({ field })
 })
 
 export const DELETE = withErrorHandler(async (_req: NextRequest, ctx: RouteContext) => {
-  await requireStaff()
+  await requirePermission(PERMISSIONS.MANAGE_SETTINGS)
   const { id } = await ctx.params
 
   await prismaUnfiltered.customFieldDefinition.delete({
-    where: { id }
+    where: { id },
   })
 
   return apiSuccess({ success: true })

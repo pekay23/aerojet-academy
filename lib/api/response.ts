@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { serializePrisma } from '@/lib/utils/serialization'
 
-
 // ---------------------------------------------------------------------------
 // ROUTE CONTEXT TYPE
 // ---------------------------------------------------------------------------
@@ -133,15 +132,19 @@ export function withErrorHandler<TParams extends Record<string, string> = Record
         params: Object.assign(Promise.resolve(normalizedParams), normalizedParams),
       })
     } catch (error: unknown) {
+      if (error instanceof Error) {
+        if (error.message === 'Unauthorized') return apiUnauthorized()
+        if (
+          error.message === 'Forbidden' ||
+          error.message === 'Staff access required' ||
+          error.message.startsWith('Permission denied:')
+        )
+          return apiForbidden()
+      }
+
       console.error('API Error:', error)
 
       if (error instanceof Error) {
-        if (error.message === 'Unauthorized') {
-          return apiUnauthorized()
-        }
-        if (error.message === 'Forbidden') {
-          return apiForbidden()
-        }
         if (error.message.includes('not found')) {
           return apiNotFound(error.message)
         }

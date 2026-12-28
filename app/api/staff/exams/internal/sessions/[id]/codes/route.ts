@@ -1,5 +1,7 @@
+import { requirePermission } from '@/lib/auth/permissions'
+import { ADDITIONAL_PERMISSION_KEYS } from '@/lib/auth/permission-registry'
 import { NextRequest } from 'next/server'
-import { getAuthSession, requireStaff } from '@/lib/auth/helpers'
+import { getAuthSession } from '@/lib/auth/helpers'
 import { apiSuccess, apiError, withErrorHandler } from '@/lib/api/response'
 import { prismaUnfiltered } from '@/lib/prisma/client'
 import { isInternalExamSystemEnabled } from '@/lib/internal-exam/engine'
@@ -25,7 +27,7 @@ function generateAccessCode(): string {
 }
 
 export const POST = withErrorHandler(async (req: NextRequest, context: { params: { id: string } }) => {
-  await requireStaff()
+  await requirePermission(ADDITIONAL_PERMISSION_KEYS.EXAM_SESSION_MONITOR)
   if (!(await isInternalExamSystemEnabled())) {
     return apiError('Internal exams are not currently available', 403)
   }

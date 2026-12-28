@@ -1,5 +1,5 @@
+import { requirePermission, PERMISSIONS } from '@/lib/auth/permissions'
 import { NextRequest } from 'next/server'
-import { requireStaff } from '@/lib/auth/helpers'
 import { apiSuccess, apiNotFound, withErrorHandler, RouteContext } from '@/lib/api/response'
 import { prismaUnfiltered } from '@/lib/prisma/client'
 
@@ -10,7 +10,7 @@ import { prismaUnfiltered } from '@/lib/prisma/client'
  * when the admin actually drills into a row.
  */
 export const GET = withErrorHandler(async (_req: NextRequest, ctx?: RouteContext) => {
-  await requireStaff()
+  await requirePermission(PERMISSIONS.MANAGE_EXAMS)
   const { id } = (await ctx!.params) as { id: string }
 
   const s = await prismaUnfiltered.internalExamSession.findUnique({

@@ -1,11 +1,12 @@
+import { requirePermission, PERMISSIONS } from '@/lib/auth/permissions'
 import { NextRequest } from 'next/server'
 import { prismaUnfiltered } from '@/lib/prisma/client'
-import { requireStaff, rateLimitByUser, rateLimitByIP } from '@/lib/auth/helpers'
+import { rateLimitByUser, rateLimitByIP } from '@/lib/auth/helpers'
 import { apiSuccess, apiError, withErrorHandler } from '@/lib/api/response'
 import { createAuditLog, AuditAction } from '@/lib/audit/logger'
 
 export const POST = withErrorHandler(async (req: NextRequest) => {
-  const staff = await requireStaff()
+  const staff = await requirePermission(PERMISSIONS.APPROVE_PAYMENTS)
 
   // Rate limiting: 10 requests/min per user (bulk operations are heavier), 10 requests/min per IP
   const userLimit = rateLimitByUser(staff.id, 10, 60000)

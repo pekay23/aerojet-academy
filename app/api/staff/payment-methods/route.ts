@@ -1,10 +1,10 @@
+import { requirePermission, PERMISSIONS } from '@/lib/auth/permissions'
 import { NextRequest } from 'next/server'
 import { prismaUnfiltered } from '@/lib/prisma/client'
-import { requireStaff } from '@/lib/auth/helpers'
 import { apiSuccess, apiCreated, apiError, withErrorHandler } from '@/lib/api/response'
 
 export const GET = withErrorHandler(async () => {
-  await requireStaff()
+  await requirePermission(PERMISSIONS.MANAGE_SETTINGS)
   const methods = await prismaUnfiltered.paymentMethod.findMany({
     orderBy: { sortOrder: 'asc' },
   })
@@ -12,10 +12,25 @@ export const GET = withErrorHandler(async () => {
 })
 
 export const POST = withErrorHandler(async (req: NextRequest) => {
-  await requireStaff()
+  await requirePermission(PERMISSIONS.MANAGE_SETTINGS)
   const body = await req.json()
 
-  const { type, label, currency, isActive, bankName, bankAccountName, bankAccountNumber, bankSwiftCode, bankBranch, momoProvider, momoNumber, momoMerchantCode, momoAccountName, stripeAccountId } = body
+  const {
+    type,
+    label,
+    currency,
+    isActive,
+    bankName,
+    bankAccountName,
+    bankAccountNumber,
+    bankSwiftCode,
+    bankBranch,
+    momoProvider,
+    momoNumber,
+    momoMerchantCode,
+    momoAccountName,
+    stripeAccountId,
+  } = body
 
   if (!type || !label || !currency) {
     return apiError('type, label, and currency are required')

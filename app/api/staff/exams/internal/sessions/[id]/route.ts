@@ -1,5 +1,5 @@
+import { requirePermission, PERMISSIONS } from '@/lib/auth/permissions'
 import { NextRequest } from 'next/server'
-import { requireStaff } from '@/lib/auth/helpers'
 import { apiSuccess, apiError, withErrorHandler, RouteContext } from '@/lib/api/response'
 import { prismaUnfiltered } from '@/lib/prisma/client'
 import { createAuditLog } from '@/lib/audit/logger'
@@ -12,7 +12,7 @@ const editGradeSchema = z.object({
 })
 
 export const PATCH = withErrorHandler(async (req: NextRequest, ctx?: RouteContext) => {
-  const staff = await requireStaff()
+  const staff = await requirePermission(PERMISSIONS.MANAGE_EXAMS)
   const { id } = (await ctx!.params) as { id: string }
 
   const body = await req.json()

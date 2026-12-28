@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { getAuthSession } from '@/lib/auth/helpers'
+import { requirePermission, PERMISSIONS } from '@/lib/auth/permissions'
+import { withErrorHandler } from '@/lib/api/response'
+import { NextResponse } from 'next/server'
 import { prismaUnfiltered } from '@/lib/prisma/client'
 import {
   hashPassword,
@@ -26,12 +27,10 @@ import { ApplicationStage } from '@prisma/client'
  *  - Approves the REGISTRATION payment record
  *  - Sends activation email with credentials
  */
-export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const session = await getAuthSession()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
+export const POST = withErrorHandler<{ id: string }>(async (_req, { params }) => {
+  const actor = await requirePermission(PERMISSIONS.APPROVE_PAYMENTS)
   const { id } = await params
-  const actorId = session.user.id
+  const actorId = actor.id
 
   const user = await prismaUnfiltered.user.findUnique({
     where: { id },
@@ -154,14 +153,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       ApplicationStage.PAYMENT_SUBMITTED,
     ]
     if (advanceableStages.includes(application.stage)) {
-      await transitionApplication(
-        application.id,
-        ApplicationStage.PAYMENT_VERIFIED,
-        actorId,
-        { metadata: { trigger: 'registration_fee_approved' } }
-      ).catch(console.error)
+      await transitionApplication(application.id, ApplicationStage.PAYMENT_VERIFIED, actorId, {
+        metadata: { trigger: 'registration_fee_approved' },
+      }).catch(console.error)
     }
   }
 
   return NextResponse.json({ success: true })
-}
+})

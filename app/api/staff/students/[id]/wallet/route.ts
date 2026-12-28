@@ -1,6 +1,6 @@
+import { requirePermission, PERMISSIONS } from '@/lib/auth/permissions'
 import { NextRequest } from 'next/server'
 import { prismaUnfiltered } from '@/lib/prisma/client'
-import { requireStaff } from '@/lib/auth/helpers'
 import { apiSuccess, apiError, apiNotFound, withErrorHandler } from '@/lib/api/response'
 import { topUpWallet, adjustWallet, setWalletBalance, getOrCreateWallet } from '@/lib/wallet/operations'
 import { createAuditLog, AuditAction } from '@/lib/audit/logger'
@@ -10,7 +10,7 @@ import { serializePrisma } from '@/lib/utils/serialization'
 // GET /api/staff/students/[id]/wallet — View student wallet with full history
 export const GET = withErrorHandler(
   async (req: NextRequest, context?: { params: Record<string, string> }) => {
-    await requireStaff()
+    await requirePermission(PERMISSIONS.APPROVE_PAYMENTS)
     const id = context?.params?.id
     if (!id) return apiError('Student ID required')
 
@@ -117,7 +117,7 @@ export const GET = withErrorHandler(
 // Supports: top_up, credit, debit, adjustment, set_balance
 export const POST = withErrorHandler(
   async (req: NextRequest, context?: { params: Record<string, string> }) => {
-    const staff = await requireStaff()
+    const staff = await requirePermission(PERMISSIONS.APPROVE_PAYMENTS)
     const id = context?.params?.id
     if (!id) return apiError('Student ID required')
 

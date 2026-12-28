@@ -1,10 +1,10 @@
+import { requirePermission, PERMISSIONS } from '@/lib/auth/permissions'
 import { NextRequest } from 'next/server'
 import { prismaUnfiltered } from '@/lib/prisma/client'
-import { requireStaff } from '@/lib/auth/helpers'
 import { apiSuccess, apiError, apiNotFound, withErrorHandler } from '@/lib/api/response'
 
 export const PUT = withErrorHandler(async (req: NextRequest, ctx) => {
-  await requireStaff()
+  await requirePermission(PERMISSIONS.MANAGE_SETTINGS)
   const id = (await ctx!.params).id
   if (!id) return apiError('Missing payment method ID')
 
@@ -12,7 +12,22 @@ export const PUT = withErrorHandler(async (req: NextRequest, ctx) => {
   if (!existing) return apiNotFound('Payment method not found')
 
   const body = await req.json()
-  const { type, label, currency, isActive, bankName, bankAccountName, bankAccountNumber, bankSwiftCode, bankBranch, momoProvider, momoNumber, momoMerchantCode, momoAccountName, stripeAccountId } = body
+  const {
+    type,
+    label,
+    currency,
+    isActive,
+    bankName,
+    bankAccountName,
+    bankAccountNumber,
+    bankSwiftCode,
+    bankBranch,
+    momoProvider,
+    momoNumber,
+    momoMerchantCode,
+    momoAccountName,
+    stripeAccountId,
+  } = body
 
   const method = await prismaUnfiltered.paymentMethod.update({
     where: { id },
@@ -23,12 +38,14 @@ export const PUT = withErrorHandler(async (req: NextRequest, ctx) => {
       isActive: isActive ?? existing.isActive,
       bankName: bankName !== undefined ? bankName : existing.bankName,
       bankAccountName: bankAccountName !== undefined ? bankAccountName : existing.bankAccountName,
-      bankAccountNumber: bankAccountNumber !== undefined ? bankAccountNumber : existing.bankAccountNumber,
+      bankAccountNumber:
+        bankAccountNumber !== undefined ? bankAccountNumber : existing.bankAccountNumber,
       bankSwiftCode: bankSwiftCode !== undefined ? bankSwiftCode : existing.bankSwiftCode,
       bankBranch: bankBranch !== undefined ? bankBranch : existing.bankBranch,
       momoProvider: momoProvider !== undefined ? momoProvider : existing.momoProvider,
       momoNumber: momoNumber !== undefined ? momoNumber : existing.momoNumber,
-      momoMerchantCode: momoMerchantCode !== undefined ? momoMerchantCode : existing.momoMerchantCode,
+      momoMerchantCode:
+        momoMerchantCode !== undefined ? momoMerchantCode : existing.momoMerchantCode,
       momoAccountName: momoAccountName !== undefined ? momoAccountName : existing.momoAccountName,
       stripeAccountId: stripeAccountId !== undefined ? stripeAccountId : existing.stripeAccountId,
     },
@@ -38,7 +55,7 @@ export const PUT = withErrorHandler(async (req: NextRequest, ctx) => {
 })
 
 export const DELETE = withErrorHandler(async (_req: NextRequest, ctx) => {
-  await requireStaff()
+  await requirePermission(PERMISSIONS.MANAGE_SETTINGS)
   const id = (await ctx!.params).id
   if (!id) return apiError('Missing payment method ID')
 

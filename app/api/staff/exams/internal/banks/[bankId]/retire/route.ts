@@ -1,5 +1,5 @@
+import { requirePermission, PERMISSIONS } from '@/lib/auth/permissions'
 import { NextRequest } from 'next/server'
-import { requireStaff } from '@/lib/auth/helpers'
 import {
   apiSuccess,
   apiNotFound,
@@ -15,7 +15,7 @@ const TERMINAL_SESSION_STATUSES: TestSessionStatus[] = ['COMPLETED', 'TIMED_OUT'
 
 export const POST = withErrorHandler(
   async (_req: NextRequest, ctx: RouteContext<{ bankId: string }>) => {
-    const staff = await requireStaff()
+    const staff = await requirePermission(PERMISSIONS.MANAGE_EXAMS)
     const { bankId } = await ctx.params
 
     const result = await prismaUnfiltered.$transaction(async (tx) => {

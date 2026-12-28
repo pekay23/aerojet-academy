@@ -1,25 +1,23 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { getAuthSession } from '@/lib/auth/helpers'
+import { requirePermission, PERMISSIONS } from '@/lib/auth/permissions'
+import { withErrorHandler } from '@/lib/api/response'
+import { NextResponse } from 'next/server'
 import { prismaUnfiltered } from '@/lib/prisma/client'
 import { createAuditLog } from '@/lib/audit/logger'
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  const session = await getAuthSession()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
+export const POST = withErrorHandler<{ id: string }>(async (req, { params }) => {
+  const actor = await requirePermission(PERMISSIONS.APPROVE_PAYMENTS)
   const { id } = await params
-  const actorId = session.user.id
+  const actorId = actor.id
   const { reason } = await req.json()
 
-  if (!reason?.trim()) {
+  if (typeof reason !== 'string' || !reason.trim()) {
     return NextResponse.json({ error: 'Rejection reason is required' }, { status: 400 })
   }
 
   const user = await prismaUnfiltered.user.findUnique({ where: { id } })
   if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 })
+  if (user.role !== 'APPLICANT')
+    return NextResponse.json({ error: 'User is not an applicant' }, { status: 400 })
 
   await prismaUnfiltered.user.update({
     where: { id },
@@ -46,4 +44,4 @@ export async function POST(
   })
 
   return NextResponse.json({ success: true })
-}
+})
