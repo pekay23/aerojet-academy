@@ -28,7 +28,6 @@
     "NEXTAUTH_URL": "https://aerojet-academy-staging.mazisiparkes.workers.dev",
     "NEXT_PUBLIC_APP_URL": "https://aerojet-academy-staging.mazisiparkes.workers.dev",
     "SUPABASE_BACKUP_ENABLED": "false",
-    "GOOGLE_CLIENT_ID": "disabled",
     "UPLOADTHING_APP_ID": "disabled"
   },
   "find_additional_modules": true,
