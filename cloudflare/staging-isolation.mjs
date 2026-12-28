@@ -3,16 +3,21 @@
 const host = 'ep-lively-hall-bmns3op3.c-18.us-east-1.aws.neon.tech'
 const poolHost = host.replace('.c-18.', '-pooler.c-18.')
 const allowedQuery = new Set(['sslmode', 'channel_binding'])
+const secureTlsModes = new Set(['require', 'verify-ca', 'verify-full'])
 
 export function isIsolatedStagingDatabase(env) {
   if (env.STAGING_FIXTURE_VERIFIED !== 'true' || typeof env.DATABASE_URL !== 'string') return false
   try {
     const url = new URL(env.DATABASE_URL)
+    const keys = [...url.searchParams.keys()]
     return ['postgres:', 'postgresql:'].includes(url.protocol) &&
       [host, poolHost].includes(url.hostname) &&
       (!url.port || url.port === '5432') &&
       url.pathname === '/academy_staging' && !url.hash &&
-      [...url.searchParams.keys()].every(key => allowedQuery.has(key))
+      keys.every(key => allowedQuery.has(key)) && new Set(keys).size === keys.length &&
+      secureTlsModes.has(url.searchParams.get('sslmode')) &&
+      (!url.searchParams.has('channel_binding') ||
+        ['require', 'prefer', 'disable'].includes(url.searchParams.get('channel_binding')))
   } catch { return false }
 }
 

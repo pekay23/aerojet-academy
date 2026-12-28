@@ -13,6 +13,10 @@ test('requires verified fixture provenance and the exact Neon destination', () =
     'postgresql://fixture:synthetic@production.example/academy_staging',
     'postgresql://fixture:synthetic@ep-lively-hall-bmns3op3-pooler.c-18.us-east-1.aws.neon.tech/production',
     valid.DATABASE_URL + '&host=production.example',
+    valid.DATABASE_URL.replace('sslmode=require', 'sslmode=disable'),
+    valid.DATABASE_URL.replace('?sslmode=require', ''),
+    valid.DATABASE_URL + '&sslmode=disable',
+    valid.DATABASE_URL + '&channel_binding=invalid',
     valid.DATABASE_URL.replace('.tech/', '.tech:6543/'),
     'not a URL',
   ]) expect(isIsolatedStagingDatabase({ ...valid, DATABASE_URL: url })).toBe(false)
