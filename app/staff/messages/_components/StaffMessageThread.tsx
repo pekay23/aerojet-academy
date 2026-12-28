@@ -92,7 +92,7 @@ function MessageBubble({
         {userName(message.sender).charAt(0).toUpperCase()}
       </div>
       <div
-        className={`group max-w-[80%] ${isOwn ? 'items-end' : 'items-start'} flex flex-col gap-1.5`}
+        className={`group max-w-[80%] min-w-0 ${isOwn ? 'items-end' : 'items-start'} flex flex-col gap-1.5`}
       >
         <p
           className={`text-[10px] font-black tracking-widest text-slate-400 uppercase ${isOwn ? 'text-right' : 'text-left'}`}
@@ -100,7 +100,7 @@ function MessageBubble({
           {displayName} · {formatTime(message.createdAt)}
         </p>
         <div
-          className={`rounded-2xl px-5 py-3 text-sm leading-relaxed shadow-sm ${
+          className={`max-w-full rounded-2xl px-4 py-3 text-sm leading-relaxed break-words whitespace-pre-wrap shadow-sm sm:px-5 ${
             isOwn
               ? 'bg-aerojet-blue rounded-tr-sm font-medium text-white shadow-blue-500/10'
               : 'rounded-tl-sm bg-slate-100 font-medium text-slate-800 dark:bg-slate-800 dark:text-slate-100'
@@ -193,21 +193,28 @@ export default function StaffMessageThread({
       {/* Header */}
       <button
         onClick={handleExpand}
-        className="group flex w-full items-center gap-5 px-6 py-5 text-left"
+        aria-expanded={expanded}
+        aria-controls={expanded ? `conversation-${thread.root.id}` : undefined}
+        className="group grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 rounded-3xl px-4 py-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:items-center sm:gap-5 sm:px-6 sm:py-5"
       >
         <div
-          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-base font-black text-white shadow-xl transition-transform group-hover:scale-110 ${
+          aria-hidden="true"
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-base font-black text-white shadow-sm sm:h-12 sm:w-12 sm:rounded-2xl ${
             thread.root.senderId === currentUserId ? 'bg-aerojet-blue' : 'bg-slate-500'
           }`}
         >
           {userName(otherParticipant).charAt(0).toUpperCase()}
         </div>
-        <div className="flex-1 space-y-1 overflow-hidden">
-          <div className="flex items-center gap-2">
-            <p className="text-aerojet-blue truncate text-base font-black dark:text-slate-100">
-              {userName(otherParticipant)}
-            </p>
-            {otherParticipant && <PresencePill peerId={otherParticipant.id} />}
+        <div className="min-w-0 space-y-1">
+          <p className="text-aerojet-blue text-base leading-snug font-black break-words dark:text-slate-100">
+            {userName(otherParticipant)}
+          </p>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            {otherParticipant && (
+              <span className="shrink-0 whitespace-nowrap">
+                <PresencePill peerId={otherParticipant.id} />
+              </span>
+            )}
             {otherInactive && (
               <span className="shrink-0 rounded-full bg-slate-400 px-2 py-0.5 text-[9px] font-black tracking-widest text-white uppercase shadow-lg">
                 Inactive
@@ -226,16 +233,32 @@ export default function StaffMessageThread({
                 New
               </span>
             )}
+            <span className="flex items-center gap-1 text-xs text-slate-500 sm:hidden dark:text-slate-400">
+              <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
+              {formatTime(allMessages[allMessages.length - 1].createdAt)}
+            </span>
+            {allMessages.length > 1 && (
+              <span className="text-xs text-slate-500 sm:hidden dark:text-slate-400">
+                {allMessages.length} messages
+              </span>
+            )}
           </div>
           <p className="truncate text-sm font-bold text-slate-700 dark:text-slate-300">
             {subjectDisplay}
           </p>
-          <p className="truncate text-xs font-medium text-slate-400">
+          <p className="line-clamp-2 text-sm font-medium break-words text-slate-500 sm:line-clamp-1 dark:text-slate-400">
             {allMessages[allMessages.length - 1].body}
           </p>
         </div>
-        <div className="flex shrink-0 flex-col items-end gap-2.5">
-          <span className="flex items-center gap-1.5 font-mono text-[10px] font-black tracking-widest text-slate-400 uppercase">
+        <div className="flex flex-col items-end gap-2 sm:hidden" aria-hidden="true">
+          {expanded ? (
+            <ChevronDown className="h-5 w-5 text-slate-400" />
+          ) : (
+            <ChevronRight className="h-5 w-5 text-slate-400" />
+          )}
+        </div>
+        <div className="hidden shrink-0 flex-col items-end gap-2.5 sm:flex">
+          <span className="flex items-center gap-1.5 font-mono text-[10px] font-black tracking-widest whitespace-nowrap text-slate-400 uppercase">
             <Clock className="h-3 w-3" />
             {formatTime(allMessages[allMessages.length - 1].createdAt)}
           </span>
@@ -254,7 +277,10 @@ export default function StaffMessageThread({
 
       {/* Expanded conversation */}
       {expanded && (
-        <div className="border-t border-slate-100 bg-slate-50/30 px-6 py-6 dark:border-slate-800 dark:bg-slate-800/20">
+        <div
+          id={`conversation-${thread.root.id}`}
+          className="border-t border-slate-100 bg-slate-50/30 px-4 py-5 sm:px-6 sm:py-6 dark:border-slate-800 dark:bg-slate-800/20"
+        >
           <div className="space-y-6">
             {allMessages.map((msg) => (
               <MessageBubble
@@ -269,7 +295,7 @@ export default function StaffMessageThread({
           {/* Reply box */}
           {!otherInactive && otherParticipant && (
             <div className="mt-8 flex gap-3">
-              <div className="relative flex-1">
+              <div className="relative min-w-0 flex-1">
                 <input
                   type="text"
                   value={replyText}
@@ -283,8 +309,9 @@ export default function StaffMessageThread({
               </div>
               <button
                 onClick={handleSendReply}
+                aria-label="Send reply"
                 disabled={sending || !replyText.trim()}
-                className="group bg-aerojet-blue flex items-center justify-center rounded-2xl px-6 text-white shadow-xl transition-all hover:scale-105 hover:bg-[#003875] disabled:scale-100 disabled:opacity-50"
+                className="group bg-aerojet-blue flex shrink-0 items-center justify-center rounded-2xl px-4 text-white shadow-xl transition-all hover:bg-[#003875] disabled:opacity-50 sm:px-6"
               >
                 {sending ? (
                   <Loader2 className="h-5 w-5 animate-spin" />

@@ -2,14 +2,7 @@
 
 import { useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
-import {
-  User,
-  ClipboardCheck,
-  Wallet,
-  BookOpen,
-  FileText,
-  Route,
-} from 'lucide-react'
+import { User, ClipboardCheck, Wallet, BookOpen, FileText, Route } from 'lucide-react'
 import MotionTabs from '@/components/ui/MotionTabs'
 
 import ProfileTab from './ProfileTab'
@@ -79,28 +72,23 @@ export default function StudentDetailTabs({
   }, [router])
 
   return (
-    <div className="-mx-4 md:-mx-6 lg:-mx-8">
+    <div className="min-w-0">
       {/* Tab Navigation */}
-      <div className="mb-6 overflow-hidden border-x-0 border-t-0 border-slate-100 bg-white px-4 md:border-x md:border-t md:px-6 dark:border-slate-800 dark:bg-slate-900">
-        <div className="px-2 py-4">
+      <div className="rounded-2xl border border-slate-100 bg-white p-3 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+        <div>
           <MotionTabs
             tabs={TABS}
             activeTab={activeTab}
             onChange={handleTabChange}
             layoutId="student-detail-tab"
             ariaLabel="Student detail sections"
-            className="flex-wrap"
+            className="grid w-full grid-cols-2 min-[400px]:grid-cols-3 sm:flex sm:flex-wrap sm:rounded-2xl"
           />
         </div>
 
         {/* Tab Content */}
-        <div className="p-4 md:p-6">
-          {activeTab === 'profile' && (
-            <ProfileTab
-              student={student}
-              onRefresh={handleRefresh}
-            />
-          )}
+        <div className="min-w-0 pt-4 sm:pt-6">
+          {activeTab === 'profile' && <ProfileTab student={student} onRefresh={handleRefresh} />}
           {activeTab === 'journey' && <JourneyTab student={student} />}
           {activeTab === 'exams' && (
             <ExamsTab
