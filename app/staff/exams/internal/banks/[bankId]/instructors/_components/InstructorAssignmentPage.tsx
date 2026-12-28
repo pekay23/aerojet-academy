@@ -41,14 +41,24 @@ interface InstructorAssignmentPageProps {
   courseId: string
 }
 
-export default function InstructorAssignmentPage({ bankId, bankName, courseCode, courseId: _courseId }: InstructorAssignmentPageProps) {
+export default function InstructorAssignmentPage({
+  bankId,
+  bankName,
+  courseCode,
+  courseId: _courseId,
+}: InstructorAssignmentPageProps) {
   const [assignments, setAssignments] = useState<InstructorAssignment[]>([])
   const [availableInstructors, setAvailableInstructors] = useState<InstructorOption[]>([])
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const [showAssignModal, setShowAssignModal] = useState(false)
   const [selectedInstructor, setSelectedInstructor] = useState<string | null>(null)
-  const [permissions, setPermissions] = useState({ canEdit: false, canReview: false, canMonitor: true, canPublish: false })
+  const [permissions, setPermissions] = useState({
+    canEdit: false,
+    canReview: false,
+    canMonitor: true,
+    canPublish: false,
+  })
   const [submitting, setSubmitting] = useState(false)
   const [auditLog, setAuditLog] = useState<{ description: string; createdAt: string }[]>([])
   const [bulkAssigning, setBulkAssigning] = useState(false)
@@ -71,8 +81,14 @@ export default function InstructorAssignmentPage({ bankId, bankName, courseCode,
     const res = await fetch(`/api/staff/audit-logs?action=EXAM_BANK_INSTRUCTOR_ASSIGNED&limit=10`)
     const json = await res.json()
     if (json.success) {
-      const logs = (json.data || []) as Array<{ description: string; createdAt: string; changes?: Record<string, unknown> }>
-      const relevant = logs.filter((l) => l.description?.includes(bankId) || l.changes?.bankId === bankId)
+      const logs = (json.data || []) as Array<{
+        description: string
+        createdAt: string
+        changes?: Record<string, unknown>
+      }>
+      const relevant = logs.filter(
+        (l) => l.description?.includes(bankId) || l.changes?.bankId === bankId
+      )
       setAuditLog(relevant.map((l) => ({ description: l.description, createdAt: l.createdAt })))
     }
   }, [bankId])
@@ -85,7 +101,9 @@ export default function InstructorAssignmentPage({ bankId, bankName, courseCode,
       if (!cancelled) setLoading(false)
     }
     load()
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+    }
   }, [fetchAssignments, fetchAvailableInstructors, fetchAuditLog])
 
   const handleAssign = async () => {
@@ -95,7 +113,12 @@ export default function InstructorAssignmentPage({ bankId, bankName, courseCode,
       const res = await fetch(`/api/staff/exams/internal/banks/${bankId}/instructors`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ instructorId: selectedInstructor, canEdit: permissions.canEdit, canReview: permissions.canReview, canMonitor: permissions.canMonitor }),
+        body: JSON.stringify({
+          instructorId: selectedInstructor,
+          canEdit: permissions.canEdit,
+          canReview: permissions.canReview,
+          canMonitor: permissions.canMonitor,
+        }),
       })
       if (res.ok) {
         setShowAssignModal(false)
@@ -148,9 +171,12 @@ export default function InstructorAssignmentPage({ bankId, bankName, courseCode,
   const handleRevoke = async (assignmentId: string) => {
     confirmDialog.confirm({
       title: 'Revoke Instructor Access',
-      description: 'Are you sure you want to revoke this instructor\'s access? This action cannot be undone.',
+      description:
+        "Are you sure you want to revoke this instructor's access? This action cannot be undone.",
       onConfirm: async () => {
-        await fetch(`/api/staff/exams/internal/banks/${bankId}/instructors/${assignmentId}`, { method: 'DELETE' })
+        await fetch(`/api/staff/exams/internal/banks/${bankId}/instructors/${assignmentId}`, {
+          method: 'DELETE',
+        })
         toast.success('Access revoked')
         fetchAssignments()
         fetchAuditLog()
@@ -177,7 +203,10 @@ export default function InstructorAssignmentPage({ bankId, bankName, courseCode,
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white" data-tour-id="instructor-assignment-title">
+          <h2
+            className="text-lg font-bold text-slate-900 dark:text-white"
+            data-tour-id="instructor-assignment-title"
+          >
             Instructor Access
           </h2>
           <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -193,12 +222,16 @@ export default function InstructorAssignmentPage({ bankId, bankName, courseCode,
               bulkAssigning ? 'bg-slate-400' : 'bg-slate-700 hover:bg-slate-800'
             )}
           >
-            {bulkAssigning ? <Users className="h-4 w-4 animate-pulse" /> : <Users className="h-4 w-4" />}
+            {bulkAssigning ? (
+              <Users className="h-4 w-4 animate-pulse" />
+            ) : (
+              <Users className="h-4 w-4" />
+            )}
             {bulkAssigning ? 'Assigning...' : 'Assign All Course Instructors'}
           </button>
           <button
             onClick={() => setShowAssignModal(true)}
-            className="flex items-center gap-2 rounded-xl bg-aerojet-blue px-4 py-2 text-sm font-bold text-white hover:bg-aerojet-blue/90"
+            className="bg-aerojet-blue hover:bg-aerojet-blue/90 flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold text-white"
             data-tour-id="assign-instructor-button"
           >
             <UserPlus className="h-4 w-4" />
@@ -208,61 +241,86 @@ export default function InstructorAssignmentPage({ bankId, bankName, courseCode,
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700">
-        <table className="w-full text-left text-sm">
+        <table data-responsive-table="cards" className="w-full text-left text-sm">
           <thead className="bg-slate-50 dark:bg-slate-800">
             <tr>
-              <th className="px-4 py-3 font-semibold text-slate-600 dark:text-slate-300">Instructor</th>
-              <th className="px-4 py-3 font-semibold text-slate-600 dark:text-slate-300">Employee ID</th>
-              <th className="px-4 py-3 font-semibold text-slate-600 dark:text-slate-300">Can Edit</th>
-              <th className="px-4 py-3 font-semibold text-slate-600 dark:text-slate-300">Can Review</th>
-              <th className="px-4 py-3 font-semibold text-slate-600 dark:text-slate-300">Can Monitor</th>
-              <th className="px-4 py-3 font-semibold text-slate-600 dark:text-slate-300">Assigned</th>
-              <th className="px-4 py-3 font-semibold text-slate-600 dark:text-slate-300">Actions</th>
+              <th className="px-4 py-3 font-semibold text-slate-600 dark:text-slate-300">
+                Instructor
+              </th>
+              <th className="px-4 py-3 font-semibold text-slate-600 dark:text-slate-300">
+                Employee ID
+              </th>
+              <th className="px-4 py-3 font-semibold text-slate-600 dark:text-slate-300">
+                Can Edit
+              </th>
+              <th className="px-4 py-3 font-semibold text-slate-600 dark:text-slate-300">
+                Can Review
+              </th>
+              <th className="px-4 py-3 font-semibold text-slate-600 dark:text-slate-300">
+                Can Monitor
+              </th>
+              <th className="px-4 py-3 font-semibold text-slate-600 dark:text-slate-300">
+                Assigned
+              </th>
+              <th className="px-4 py-3 font-semibold text-slate-600 dark:text-slate-300">
+                Actions
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
             {assignments.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-slate-500 dark:text-slate-400">
+                <td
+                  colSpan={7}
+                  className="px-4 py-8 text-center text-slate-500 dark:text-slate-400"
+                >
                   No instructors assigned yet. Click "Assign Instructor" to add one.
                 </td>
               </tr>
             ) : (
               assignments.map((assignment) => (
                 <tr key={assignment.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                  <td className="px-4 py-3">
+                  <td data-cell-label="Instructor" className="px-4 py-3">
                     <div className="font-medium text-slate-900 dark:text-white">
                       {assignment.user.profile
                         ? `${assignment.user.profile.firstName} ${assignment.user.profile.lastName}`
                         : assignment.user.email}
                     </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">{assignment.user.email}</div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                      {assignment.user.email}
+                    </div>
                   </td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                  <td
+                    data-cell-label="Employee ID"
+                    className="px-4 py-3 text-slate-600 dark:text-slate-300"
+                  >
                     {assignment.user.instructorProfile?.employeeId || '—'}
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-cell-label="Can Edit" className="px-4 py-3">
                     <PermissionToggle
                       enabled={assignment.canEdit}
                       onChange={(val) => handleUpdate(assignment.id, { canEdit: val })}
                     />
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-cell-label="Can Review" className="px-4 py-3">
                     <PermissionToggle
                       enabled={assignment.canReview}
                       onChange={(val) => handleUpdate(assignment.id, { canReview: val })}
                     />
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-cell-label="Can Monitor" className="px-4 py-3">
                     <PermissionToggle
                       enabled={assignment.canMonitor}
                       onChange={(val) => handleUpdate(assignment.id, { canMonitor: val })}
                     />
                   </td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                  <td
+                    data-cell-label="Assigned"
+                    className="px-4 py-3 text-slate-600 dark:text-slate-300"
+                  >
                     {formatDate(assignment.assignedAt)}
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-cell-label="Actions" className="px-4 py-3">
                     <button
                       onClick={() => handleRevoke(assignment.id)}
                       className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
@@ -278,7 +336,10 @@ export default function InstructorAssignmentPage({ bankId, bankName, courseCode,
         </table>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/50" data-tour-id="assignment-audit-log">
+      <div
+        className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/50"
+        data-tour-id="assignment-audit-log"
+      >
         <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-700 dark:text-slate-300">
           <Shield className="h-4 w-4" />
           Recent Assignment Changes
@@ -319,13 +380,13 @@ export default function InstructorAssignmentPage({ bankId, bankName, courseCode,
                   Search Instructors
                 </label>
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Name, email, or employee ID..."
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-10 pr-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-4 pl-10 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                   />
                 </div>
               </div>
@@ -347,13 +408,19 @@ export default function InstructorAssignmentPage({ bankId, bankName, courseCode,
                     >
                       <div>
                         <div className="text-sm font-medium text-slate-900 dark:text-white">
-                          {inst.profile ? `${inst.profile.firstName} ${inst.profile.lastName}` : inst.email}
+                          {inst.profile
+                            ? `${inst.profile.firstName} ${inst.profile.lastName}`
+                            : inst.email}
                         </div>
                         <div className="text-xs text-slate-500 dark:text-slate-400">
-                          {inst.email} {inst.instructorProfile?.employeeId && `• ${inst.instructorProfile.employeeId}`}
+                          {inst.email}{' '}
+                          {inst.instructorProfile?.employeeId &&
+                            `• ${inst.instructorProfile.employeeId}`}
                         </div>
                       </div>
-                      {selectedInstructor === inst.id && <UserCheck className="h-4 w-4 text-blue-600" />}
+                      {selectedInstructor === inst.id && (
+                        <UserCheck className="h-4 w-4 text-blue-600" />
+                      )}
                     </button>
                   ))
                 )}
@@ -361,7 +428,9 @@ export default function InstructorAssignmentPage({ bankId, bankName, courseCode,
 
               {selectedInstructor && (
                 <div className="space-y-2 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
-                  <p className="text-sm font-medium text-slate-700 dark:text-slate-300">Permissions</p>
+                  <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                    Permissions
+                  </p>
                   <PermissionCheckboxes permissions={permissions} onChange={setPermissions} />
                 </div>
               )}
@@ -376,7 +445,7 @@ export default function InstructorAssignmentPage({ bankId, bankName, courseCode,
                 <button
                   onClick={handleAssign}
                   disabled={!selectedInstructor || submitting}
-                  className="flex-1 rounded-xl bg-aerojet-blue px-4 py-2.5 text-sm font-bold text-white hover:bg-aerojet-blue/90 disabled:opacity-50"
+                  className="bg-aerojet-blue hover:bg-aerojet-blue/90 flex-1 rounded-xl px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
                 >
                   {submitting ? 'Assigning...' : 'Assign'}
                 </button>
@@ -389,7 +458,13 @@ export default function InstructorAssignmentPage({ bankId, bankName, courseCode,
   )
 }
 
-function PermissionToggle({ enabled, onChange }: { enabled: boolean; onChange: (val: boolean) => void }) {
+function PermissionToggle({
+  enabled,
+  onChange,
+}: {
+  enabled: boolean
+  onChange: (val: boolean) => void
+}) {
   return (
     <button
       onClick={() => onChange(!enabled)}
@@ -413,7 +488,12 @@ function PermissionCheckboxes({
   onChange,
 }: {
   permissions: { canEdit: boolean; canReview: boolean; canMonitor: boolean; canPublish: boolean }
-  onChange: (val: { canEdit: boolean; canReview: boolean; canMonitor: boolean; canPublish: boolean }) => void
+  onChange: (val: {
+    canEdit: boolean
+    canReview: boolean
+    canMonitor: boolean
+    canPublish: boolean
+  }) => void
 }) {
   const toggle = (key: keyof typeof permissions) => {
     onChange({ ...permissions, [key]: !permissions[key] })
@@ -421,17 +501,22 @@ function PermissionCheckboxes({
 
   return (
     <div className="space-y-2">
-      {([
-        ['canEdit', 'Can Edit Questions'],
-        ['canReview', 'Can Review/Approve'],
-        ['canMonitor', 'Can Monitor Sessions'],
-      ] as const).map(([key, label]) => (
-        <label key={key} className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+      {(
+        [
+          ['canEdit', 'Can Edit Questions'],
+          ['canReview', 'Can Review/Approve'],
+          ['canMonitor', 'Can Monitor Sessions'],
+        ] as const
+      ).map(([key, label]) => (
+        <label
+          key={key}
+          className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400"
+        >
           <input
             type="checkbox"
             checked={permissions[key]}
             onChange={() => toggle(key)}
-            className="h-4 w-4 rounded border-slate-300 text-aerojet-blue focus:ring-aerojet-blue"
+            className="text-aerojet-blue focus:ring-aerojet-blue h-4 w-4 rounded border-slate-300"
           />
           {label}
         </label>
@@ -441,7 +526,7 @@ function PermissionCheckboxes({
           type="checkbox"
           checked={permissions.canPublish}
           disabled
-          className="h-4 w-4 rounded border-slate-300 text-aerojet-blue focus:ring-aerojet-blue disabled:opacity-50"
+          className="text-aerojet-blue focus:ring-aerojet-blue h-4 w-4 rounded border-slate-300 disabled:opacity-50"
         />
         Can Publish Results (admin only)
         <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-500 dark:bg-slate-700 dark:text-slate-400">

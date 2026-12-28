@@ -347,7 +347,7 @@ export default function ApplicantsQueue({ initialCounts }: { initialCounts: Coun
 
           {/* Table */}
           <div className="overflow-x-auto">
-            <table className="w-full text-left">
+            <table data-responsive-table="cards" className="w-full text-left">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/50">
                   <th className="w-12 px-6 py-3">
@@ -424,7 +424,7 @@ export default function ApplicantsQueue({ initialCounts }: { initialCounts: Coun
                         key={applicant.id}
                         className={`cursor-pointer transition-all duration-150 ease-out hover:bg-white/80 hover:shadow-[0_1px_4px_rgba(0,0,0,0.06)] dark:hover:bg-slate-800/60 ${selectedIds.includes(applicant.id) ? 'bg-aerojet-blue/5' : ''}`}
                       >
-                        <td className="px-6 py-4">
+                        <td data-cell-label="Select" className="px-6 py-4">
                           <button
                             onClick={(e) => {
                               e.stopPropagation()
@@ -444,7 +444,11 @@ export default function ApplicantsQueue({ initialCounts }: { initialCounts: Coun
                             )}
                           </button>
                         </td>
-                        <td className="px-6 py-4" onClick={() => setSelected(applicant)}>
+                        <td
+                          data-cell-label="Applicant"
+                          className="px-6 py-4"
+                          onClick={() => setSelected(applicant)}
+                        >
                           <div className="flex items-center gap-3">
                             <div className="bg-aerojet-blue/10 text-aerojet-blue relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-black">
                               {applicant.profile?.profilePhotoUrl ? (
@@ -469,15 +473,18 @@ export default function ApplicantsQueue({ initialCounts }: { initialCounts: Coun
                             </div>
                           </div>
                         </td>
-                        <td className="px-6 py-4">
+                        <td data-cell-label="Registration Code" className="px-6 py-4">
                           <span className="rounded-lg bg-slate-100 px-2 py-1 font-mono text-xs text-slate-600 dark:text-slate-400">
                             {applicant.registrationCode ?? '—'}
                           </span>
                         </td>
-                        <td className="px-6 py-4 text-sm text-slate-500 dark:text-slate-400">
+                        <td
+                          data-cell-label="Date Applied"
+                          className="px-6 py-4 text-sm text-slate-500 dark:text-slate-400"
+                        >
                           {dateApplied}
                         </td>
-                        <td className="px-6 py-4">
+                        <td data-cell-label="Fee Status" className="px-6 py-4">
                           <span
                             className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase ${
                               applicant.registrationPaid
@@ -488,7 +495,7 @@ export default function ApplicantsQueue({ initialCounts }: { initialCounts: Coun
                             {applicant.registrationPaid ? 'Paid' : 'Pending'}
                           </span>
                         </td>
-                        <td className="px-6 py-4">
+                        <td data-cell-label="Action" className="px-6 py-4">
                           <button
                             onClick={(e) => {
                               e.stopPropagation()

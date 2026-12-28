@@ -151,7 +151,7 @@ export default function ExamOnlyPage() {
             </div>
 
             <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm sm:rounded-3xl">
-              <table className="w-full min-w-100">
+              <table data-responsive-table="cards" className="w-full min-w-100">
                 <thead>
                   <tr className="bg-aerojet-blue text-white">
                     <th className="px-6 py-5 text-left text-sm font-bold tracking-wider uppercase">
@@ -193,7 +193,7 @@ export default function ExamOnlyPage() {
                     },
                   ].map((row) => (
                     <tr key={row.type} className="transition-colors hover:bg-slate-50/50">
-                      <td className="px-6 py-5">
+                      <td data-cell-label="Booking Type" className="px-6 py-5">
                         <span className="text-base font-bold text-slate-900">{row.type}</span>
                         {row.tag && (
                           <span
@@ -203,7 +203,9 @@ export default function ExamOnlyPage() {
                           </span>
                         )}
                       </td>
-                      <td className="px-6 py-5 text-sm text-slate-600">{row.notes}</td>
+                      <td data-cell-label="Details" className="px-6 py-5 text-sm text-slate-600">
+                        {row.notes}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

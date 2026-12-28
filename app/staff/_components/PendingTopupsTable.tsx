@@ -111,7 +111,7 @@ export default function PendingTopupsTable({ requests }: PendingTopupsTableProps
         />
       </div>
       <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <Table>
+        <Table data-responsive-table="cards">
           <TableHeader className="bg-slate-50 dark:bg-slate-800/50">
             <TableRow>
               <TableHead className="w-12 px-6">
@@ -169,7 +169,7 @@ export default function PendingTopupsTable({ requests }: PendingTopupsTableProps
                     key={req.id}
                     className={selectedIds.includes(req.id) ? 'bg-aerojet-blue/5' : ''}
                   >
-                    <TableCell className="px-6">
+                    <TableCell data-cell-label="Select" className="px-6">
                       <button
                         onClick={() => toggleOne(req.id)}
                         className="hover:text-aerojet-blue text-slate-300 transition-colors"
@@ -181,7 +181,7 @@ export default function PendingTopupsTable({ requests }: PendingTopupsTableProps
                         )}
                       </button>
                     </TableCell>
-                    <TableCell>
+                    <TableCell data-cell-label="Student">
                       <div className="flex flex-col">
                         <span className="font-bold text-slate-900 dark:text-slate-100">
                           {userName}
@@ -189,7 +189,7 @@ export default function PendingTopupsTable({ requests }: PendingTopupsTableProps
                         <span className="text-xs text-slate-500">{req.user.email}</span>
                       </div>
                     </TableCell>
-                    <TableCell>
+                    <TableCell data-cell-label="Amount">
                       <div className="flex flex-col">
                         <span className="font-bold text-slate-900 dark:text-slate-100">
                           {req.currency} {Number(req.amount).toFixed(2)}
@@ -202,7 +202,7 @@ export default function PendingTopupsTable({ requests }: PendingTopupsTableProps
                         )}
                       </div>
                     </TableCell>
-                    <TableCell>
+                    <TableCell data-cell-label="Proof">
                       {req.proofUrl ? (
                         <Link
                           href={req.proofUrl}
@@ -215,7 +215,7 @@ export default function PendingTopupsTable({ requests }: PendingTopupsTableProps
                         <span className="text-xs text-slate-400">No proof</span>
                       )}
                     </TableCell>
-                    <TableCell className="text-xs text-slate-500">
+                    <TableCell data-cell-label="Requested" className="text-xs text-slate-500">
                       {format(new Date(req.createdAt), 'MMM d, yyyy HH:mm')}
                     </TableCell>
                   </TableRow>

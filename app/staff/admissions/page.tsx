@@ -292,7 +292,7 @@ export default async function AdmissionsPipelinePage({
             </Link>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table data-responsive-table="cards" className="w-full text-left text-sm">
               <thead className="bg-slate-50/50 text-[10px] font-black tracking-widest text-slate-400 uppercase dark:bg-slate-800/20">
                 <tr>
                   <th className="px-6 py-4">Applicant</th>
@@ -323,7 +323,7 @@ export default async function AdmissionsPipelinePage({
                         key={app.id}
                         className="group transition-all duration-150 ease-out hover:bg-slate-50/50 dark:hover:bg-slate-800/40"
                       >
-                        <td className="px-6 py-4">
+                        <td data-cell-label="Applicant" className="px-6 py-4">
                           <div className="flex flex-col">
                             <span className="text-aerojet-blue font-black dark:text-slate-100">
                               {name}
@@ -333,19 +333,22 @@ export default async function AdmissionsPipelinePage({
                             </span>
                           </div>
                         </td>
-                        <td className="px-6 py-4">
+                        <td data-cell-label="Programme" className="px-6 py-4">
                           <span className="rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-black text-slate-600 uppercase dark:bg-slate-800 dark:text-slate-400">
                             {PROGRAMME_LABELS[app.programmeChoice]}
                           </span>
                         </td>
-                        <td className="px-6 py-4">
+                        <td data-cell-label="Stage" className="px-6 py-4">
                           <span
                             className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold ${info.color} ${info.textColor}`}
                           >
                             {info.shortLabel}
                           </span>
                         </td>
-                        <td className="px-6 py-4 text-right font-mono text-xs font-bold text-slate-400">
+                        <td
+                          data-cell-label="Applied"
+                          className="px-6 py-4 text-right font-mono text-xs font-bold text-slate-400"
+                        >
                           {format(new Date(app.createdAt), 'MMM d, yyyy')}
                         </td>
                       </tr>

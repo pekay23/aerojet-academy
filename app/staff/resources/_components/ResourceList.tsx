@@ -122,32 +122,36 @@ export default function ResourceList({ resources: initialResources }: ResourceLi
   return (
     <>
       <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <Table>
+        <Table data-responsive-table="cards">
           <TableHeader>
             <TableRow className="bg-slate-50/50 dark:bg-slate-800/50">
               <TableHead
-                onClick={() => toggleSort('name')}
                 className="group cursor-pointer text-[10px] font-bold tracking-wider uppercase select-none hover:text-slate-900 dark:hover:text-white"
                 aria-label="Sort by Name"
                 aria-sort={
                   sortField === 'name' ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'
                 }
               >
-                <div className="flex items-center gap-1.5">
-                  Resource
-                  {sortField === 'name' ? (
-                    sortOrder === 'asc' ? (
-                      <ArrowUp className="h-3 w-3 text-blue-600" />
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1.5 rounded focus-visible:outline-2"
+                  onClick={() => toggleSort('name')}
+                >
+                  <div className="flex items-center gap-1.5">
+                    Resource
+                    {sortField === 'name' ? (
+                      sortOrder === 'asc' ? (
+                        <ArrowUp className="h-3 w-3 text-blue-600" />
+                      ) : (
+                        <ArrowDown className="h-3 w-3 text-blue-600" />
+                      )
                     ) : (
-                      <ArrowDown className="h-3 w-3 text-blue-600" />
-                    )
-                  ) : (
-                    <ArrowUpDown className="h-3 w-3 text-slate-400 opacity-40 transition-opacity group-hover:opacity-100" />
-                  )}
-                </div>
+                      <ArrowUpDown className="h-3 w-3 text-slate-400 opacity-40 transition-opacity group-hover:opacity-100" />
+                    )}
+                  </div>
+                </button>
               </TableHead>
               <TableHead
-                onClick={() => toggleSort('category')}
                 className="group cursor-pointer text-[10px] font-bold tracking-wider uppercase select-none hover:text-slate-900 dark:hover:text-white"
                 aria-label="Sort by Category"
                 aria-sort={
@@ -158,42 +162,52 @@ export default function ResourceList({ resources: initialResources }: ResourceLi
                     : 'none'
                 }
               >
-                <div className="flex items-center gap-1.5">
-                  Category
-                  {sortField === 'category' ? (
-                    sortOrder === 'asc' ? (
-                      <ArrowUp className="h-3 w-3 text-blue-600" />
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1.5 rounded focus-visible:outline-2"
+                  onClick={() => toggleSort('category')}
+                >
+                  <div className="flex items-center gap-1.5">
+                    Category
+                    {sortField === 'category' ? (
+                      sortOrder === 'asc' ? (
+                        <ArrowUp className="h-3 w-3 text-blue-600" />
+                      ) : (
+                        <ArrowDown className="h-3 w-3 text-blue-600" />
+                      )
                     ) : (
-                      <ArrowDown className="h-3 w-3 text-blue-600" />
-                    )
-                  ) : (
-                    <ArrowUpDown className="h-3 w-3 text-slate-400 opacity-40 transition-opacity group-hover:opacity-100" />
-                  )}
-                </div>
+                      <ArrowUpDown className="h-3 w-3 text-slate-400 opacity-40 transition-opacity group-hover:opacity-100" />
+                    )}
+                  </div>
+                </button>
               </TableHead>
               <TableHead
-                onClick={() => toggleSort('type')}
                 className="group cursor-pointer text-[10px] font-bold tracking-wider uppercase select-none hover:text-slate-900 dark:hover:text-white"
                 aria-label="Sort by Type"
                 aria-sort={
                   sortField === 'type' ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'
                 }
               >
-                <div className="flex items-center gap-1.5">
-                  Type
-                  {sortField === 'type' ? (
-                    sortOrder === 'asc' ? (
-                      <ArrowUp className="h-3 w-3 text-blue-600" />
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1.5 rounded focus-visible:outline-2"
+                  onClick={() => toggleSort('type')}
+                >
+                  <div className="flex items-center gap-1.5">
+                    Type
+                    {sortField === 'type' ? (
+                      sortOrder === 'asc' ? (
+                        <ArrowUp className="h-3 w-3 text-blue-600" />
+                      ) : (
+                        <ArrowDown className="h-3 w-3 text-blue-600" />
+                      )
                     ) : (
-                      <ArrowDown className="h-3 w-3 text-blue-600" />
-                    )
-                  ) : (
-                    <ArrowUpDown className="h-3 w-3 text-slate-400 opacity-40 transition-opacity group-hover:opacity-100" />
-                  )}
-                </div>
+                      <ArrowUpDown className="h-3 w-3 text-slate-400 opacity-40 transition-opacity group-hover:opacity-100" />
+                    )}
+                  </div>
+                </button>
               </TableHead>
               <TableHead
-                onClick={() => toggleSort('visibility')}
                 className="group cursor-pointer text-[10px] font-bold tracking-wider uppercase select-none hover:text-slate-900 dark:hover:text-white"
                 aria-label="Sort by Visibility"
                 aria-sort={
@@ -204,18 +218,24 @@ export default function ResourceList({ resources: initialResources }: ResourceLi
                     : 'none'
                 }
               >
-                <div className="flex items-center gap-1.5">
-                  Visibility
-                  {sortField === 'visibility' ? (
-                    sortOrder === 'asc' ? (
-                      <ArrowUp className="h-3 w-3 text-blue-600" />
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1.5 rounded focus-visible:outline-2"
+                  onClick={() => toggleSort('visibility')}
+                >
+                  <div className="flex items-center gap-1.5">
+                    Visibility
+                    {sortField === 'visibility' ? (
+                      sortOrder === 'asc' ? (
+                        <ArrowUp className="h-3 w-3 text-blue-600" />
+                      ) : (
+                        <ArrowDown className="h-3 w-3 text-blue-600" />
+                      )
                     ) : (
-                      <ArrowDown className="h-3 w-3 text-blue-600" />
-                    )
-                  ) : (
-                    <ArrowUpDown className="h-3 w-3 text-slate-400 opacity-40 transition-opacity group-hover:opacity-100" />
-                  )}
-                </div>
+                      <ArrowUpDown className="h-3 w-3 text-slate-400 opacity-40 transition-opacity group-hover:opacity-100" />
+                    )}
+                  </div>
+                </button>
               </TableHead>
               <TableHead className="text-right text-[10px] font-bold tracking-wider uppercase">
                 Actions
@@ -235,7 +255,7 @@ export default function ResourceList({ resources: initialResources }: ResourceLi
                   key={resource.id}
                   className="group transition-all duration-150 ease-out hover:bg-white/80 dark:hover:bg-slate-800/40"
                 >
-                  <TableCell>
+                  <TableCell data-cell-label="Name">
                     <div className="flex items-center gap-3">
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
                         {resource.type === 'LINK' ? (
@@ -254,7 +274,7 @@ export default function ResourceList({ resources: initialResources }: ResourceLi
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell>
+                  <TableCell data-cell-label="Category">
                     <Badge
                       variant="outline"
                       className="border-slate-200 px-2 py-0 text-[10px] font-bold tracking-widest uppercase dark:border-slate-700"
@@ -266,10 +286,10 @@ export default function ResourceList({ resources: initialResources }: ResourceLi
                         .join(' ')}
                     </Badge>
                   </TableCell>
-                  <TableCell>
+                  <TableCell data-cell-label="Type">
                     <span className="text-xs font-medium text-slate-500">{resource.type}</span>
                   </TableCell>
-                  <TableCell>
+                  <TableCell data-cell-label="Visibility">
                     <div className="flex gap-1.5">
                       {resource.showToInstructors && (
                         <Badge className="h-5 border-blue-100 bg-blue-50 px-1.5 text-[9px] tracking-tighter text-blue-600 hover:bg-blue-50 dark:bg-blue-900/20 dark:text-blue-400">
@@ -301,7 +321,7 @@ export default function ResourceList({ resources: initialResources }: ResourceLi
                       )}
                     </div>
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell data-cell-label="Actions" className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button

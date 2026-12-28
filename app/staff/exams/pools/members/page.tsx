@@ -163,7 +163,7 @@ export default async function PoolMembersReportPage({
                     </div>
 
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left text-sm">
+                      <table data-responsive-table="cards" className="w-full text-left text-sm">
                         <thead className="bg-slate-50 text-[10px] font-bold text-slate-500 uppercase dark:bg-slate-800/50 dark:text-slate-400">
                           <tr>
                             <SortableTh sortKey="student" label="Student" />
@@ -178,7 +178,7 @@ export default async function PoolMembersReportPage({
                               key={member.id}
                               className="group transition-all duration-150 ease-out hover:bg-white/80 dark:hover:bg-slate-800/40"
                             >
-                              <td className="px-6 py-4">
+                              <td data-cell-label="Student" className="px-6 py-4">
                                 <div className="flex items-center gap-3">
                                   <div className="text-aerojet-blue flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 font-bold dark:bg-slate-800 dark:text-blue-400">
                                     {member.user.profile?.firstName?.charAt(0)}
@@ -196,7 +196,7 @@ export default async function PoolMembersReportPage({
                                   </div>
                                 </div>
                               </td>
-                              <td className="px-6 py-4">
+                              <td data-cell-label="Module / Component" className="px-6 py-4">
                                 <div className="flex items-center gap-2">
                                   <BookOpen className="h-4 w-4 text-slate-400" />
                                   <span className="font-medium text-slate-700 dark:text-slate-300">
@@ -204,7 +204,7 @@ export default async function PoolMembersReportPage({
                                   </span>
                                 </div>
                               </td>
-                              <td className="px-6 py-4">
+                              <td data-cell-label="Booking Status" className="px-6 py-4">
                                 <span
                                   className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
                                     member.status === 'CONFIRMED'
@@ -217,7 +217,7 @@ export default async function PoolMembersReportPage({
                                   {member.status}
                                 </span>
                               </td>
-                              <td className="px-6 py-4 text-right">
+                              <td data-cell-label="Actions" className="px-6 py-4 text-right">
                                 <Link
                                   href={`/staff/exams/pools/${pool.id}`}
                                   className="text-aerojet-blue text-xs font-bold underline-offset-4 hover:underline dark:text-blue-400"

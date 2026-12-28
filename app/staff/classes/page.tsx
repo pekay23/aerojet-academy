@@ -94,7 +94,7 @@ export default async function ClassesPage({
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table data-responsive-table="cards" className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-xs font-bold text-slate-500 uppercase dark:bg-slate-800/50 dark:text-slate-400">
               <tr>
                 <th className="px-6 py-4">Class / Course</th>
@@ -125,14 +125,14 @@ export default async function ClassesPage({
                     key={cls.id}
                     className="group transition-all duration-150 ease-out hover:bg-white/80 dark:hover:bg-slate-800/40"
                   >
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Class / Course" className="px-6 py-4">
                       <div className="font-bold text-slate-900 dark:text-slate-100">{cls.name}</div>
                       <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                         <BookOpen className="h-3 w-3" />
                         {cls.course.code} - {cls.course.name}
                       </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Schedule" className="px-6 py-4">
                       <div className="font-medium text-slate-700">
                         {format(cls.startDate, 'MMM d, yyyy')}
                       </div>
@@ -140,7 +140,7 @@ export default async function ClassesPage({
                         to {format(cls.endDate, 'MMM d, yyyy')}
                       </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Instructor" className="px-6 py-4">
                       {cls.instructor ? (
                         <div className="flex items-center gap-2">
                           <div className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-100 text-[10px] font-bold text-blue-700 uppercase">
@@ -155,7 +155,7 @@ export default async function ClassesPage({
                         <span className="text-slate-400 italic">Unassigned</span>
                       )}
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Enrollment" className="px-6 py-4">
                       <div className="flex items-center gap-2">
                         <div className="flex h-1.5 w-16 overflow-hidden rounded-full bg-slate-100">
                           <div
@@ -170,7 +170,7 @@ export default async function ClassesPage({
                         </span>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td data-cell-label="Actions" className="px-6 py-4 text-right">
                       <ClassActionsMenu classId={cls.id} className={cls.name || ''} />
                     </td>
                   </tr>

@@ -50,7 +50,7 @@ export default function MotionTabs({
       aria-label={ariaLabel}
       onMouseLeave={() => setHoveredTab(null)}
       className={cn(
-        'inline-flex items-center gap-1 rounded-full bg-slate-100 p-1 dark:bg-slate-800',
+        'flex w-fit max-w-full flex-wrap items-center gap-1 rounded-2xl bg-slate-100 p-1 sm:rounded-full dark:bg-slate-800',
         className
       )}
     >
@@ -64,6 +64,30 @@ export default function MotionTabs({
             key={tab.key}
             role="tab"
             aria-selected={isActive}
+            tabIndex={isActive ? 0 : -1}
+            onKeyDown={(event) => {
+              const buttons = Array.from(
+                event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
+                  '[role="tab"]'
+                ) ?? []
+              )
+              const index = buttons.indexOf(event.currentTarget)
+              const next =
+                event.key === 'ArrowRight'
+                  ? (index + 1) % buttons.length
+                  : event.key === 'ArrowLeft'
+                    ? (index - 1 + buttons.length) % buttons.length
+                    : event.key === 'Home'
+                      ? 0
+                      : event.key === 'End'
+                        ? buttons.length - 1
+                        : -1
+              if (next >= 0) {
+                event.preventDefault()
+                buttons[next]?.focus()
+                buttons[next]?.click()
+              }
+            }}
             onClick={async () => {
               if (isActive) return
               if (onBeforeChange) {
@@ -74,7 +98,7 @@ export default function MotionTabs({
             }}
             onMouseEnter={() => setHoveredTab(tab.key)}
             className={cn(
-              'relative flex cursor-pointer items-center justify-center gap-2 rounded-full px-4 py-2 transition-colors sm:px-5',
+              'relative flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full px-3 py-2 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-5',
               !isActive && 'hover:text-slate-700 dark:hover:text-slate-300'
             )}
           >
@@ -113,7 +137,7 @@ export default function MotionTabs({
               <>
                 <span
                   className={cn(
-                    'relative z-10 hidden text-xs font-semibold leading-tight transition-colors sm:inline sm:text-[13px]',
+                    'relative z-10 hidden text-xs leading-tight font-semibold transition-colors sm:inline sm:text-[13px]',
                     isActive
                       ? 'text-aerojet-blue dark:text-white'
                       : 'text-slate-500 dark:text-slate-400'
@@ -123,7 +147,7 @@ export default function MotionTabs({
                 </span>
                 <span
                   className={cn(
-                    'relative z-10 text-xs font-semibold leading-tight transition-colors sm:hidden',
+                    'relative z-10 text-xs leading-tight font-semibold transition-colors sm:hidden',
                     isActive
                       ? 'text-aerojet-blue dark:text-white'
                       : 'text-slate-500 dark:text-slate-400'
@@ -135,7 +159,7 @@ export default function MotionTabs({
             ) : (
               <span
                 className={cn(
-                  'relative z-10 text-xs font-semibold leading-tight transition-colors sm:text-[13px]',
+                  'relative z-10 text-xs leading-tight font-semibold transition-colors sm:text-[13px]',
                   isActive
                     ? 'text-aerojet-blue dark:text-white'
                     : 'text-slate-500 dark:text-slate-400'

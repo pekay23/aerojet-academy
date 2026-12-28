@@ -67,7 +67,10 @@ export default async function NewsroomPage({ searchParams }: NewsroomPageProps) 
           </h3>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300">
+          <table
+            data-responsive-table="cards"
+            className="w-full text-left text-sm text-slate-600 dark:text-slate-300"
+          >
             <thead className="bg-slate-50/50 text-[10px] font-black tracking-widest text-slate-400 uppercase dark:bg-slate-800/20">
               <tr>
                 <SortableTh sortKey="title" label="Article" />
@@ -97,7 +100,7 @@ export default async function NewsroomPage({ searchParams }: NewsroomPageProps) 
                     key={article.id}
                     className="transition-all duration-150 ease-out hover:bg-white/80 dark:hover:bg-slate-800/40"
                   >
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Article" className="px-6 py-4">
                       <div className="text-aerojet-blue text-base font-black dark:text-slate-100">
                         {article.title}
                       </div>
@@ -105,10 +108,13 @@ export default async function NewsroomPage({ searchParams }: NewsroomPageProps) 
                         slug: /{article.slug}
                       </div>
                     </td>
-                    <td className="px-6 py-4 font-medium whitespace-nowrap text-slate-600 dark:text-slate-400">
+                    <td
+                      data-cell-label="Author"
+                      className="px-6 py-4 font-medium whitespace-nowrap text-slate-600 dark:text-slate-400"
+                    >
                       {article.author?.profile?.firstName} {article.author?.profile?.lastName}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td data-cell-label="Status" className="px-6 py-4 whitespace-nowrap">
                       <span
                         className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-black uppercase ${
                           article.status === 'PUBLISHED'
@@ -128,12 +134,15 @@ export default async function NewsroomPage({ searchParams }: NewsroomPageProps) 
                         {article.status}
                       </span>
                     </td>
-                    <td className="px-6 py-4 font-mono text-xs whitespace-nowrap text-slate-400">
+                    <td
+                      data-cell-label="Date"
+                      className="px-6 py-4 font-mono text-xs whitespace-nowrap text-slate-400"
+                    >
                       {article.publishedAt
                         ? format(new Date(article.publishedAt), 'MMM dd, yyyy')
                         : format(new Date(article.createdAt), 'MMM dd, yyyy')}
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td data-cell-label="Actions" className="px-6 py-4 text-right">
                       <div className="flex items-center justify-end gap-2">
                         <Link
                           href={`/staff/newsroom/${article.id}/edit`}

@@ -168,7 +168,7 @@ export default function EmailDeliveryTab() {
 
       {!loading && page && (
         <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white dark:border-slate-800 dark:bg-slate-900">
-          <table className="w-full text-sm">
+          <table data-responsive-table="cards" className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-[10px] font-black tracking-widest text-slate-400 uppercase dark:bg-slate-800">
               <tr>
                 <th className="px-3 py-2">Status</th>
@@ -187,23 +187,29 @@ export default function EmailDeliveryTab() {
                     key={row.id}
                     className="border-t border-slate-100 align-top dark:border-slate-800"
                   >
-                    <td className="px-3 py-2">
+                    <td data-cell-label="Status" className="px-3 py-2">
                       <span
                         className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black tracking-widest uppercase ${STATUS_COLOUR[row.status]}`}
                       >
                         <Icon className="h-3 w-3" /> {row.status}
                       </span>
                     </td>
-                    <td className="px-3 py-2 font-mono text-xs">{row.recipient}</td>
-                    <td className="px-3 py-2">
+                    <td data-cell-label="Recipient" className="px-3 py-2 font-mono text-xs">
+                      {row.recipient}
+                    </td>
+                    <td data-cell-label="Subject" className="px-3 py-2">
                       <p className="text-sm">{row.subject}</p>
                       {row.error && (
                         <p className="mt-1 text-xs text-red-600 dark:text-red-400">{row.error}</p>
                       )}
                     </td>
-                    <td className="px-3 py-2 text-xs text-slate-500">{row.template ?? '—'}</td>
-                    <td className="px-3 py-2 font-mono text-xs">{row.attempts}</td>
-                    <td className="px-3 py-2 text-xs text-slate-500">
+                    <td data-cell-label="Template" className="px-3 py-2 text-xs text-slate-500">
+                      {row.template ?? '—'}
+                    </td>
+                    <td data-cell-label="Attempts" className="px-3 py-2 font-mono text-xs">
+                      {row.attempts}
+                    </td>
+                    <td data-cell-label="When" className="px-3 py-2 text-xs text-slate-500">
                       {new Date(row.createdAt).toLocaleString()}
                     </td>
                   </tr>

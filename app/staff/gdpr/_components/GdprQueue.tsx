@@ -107,7 +107,7 @@ export default function GdprQueue({ requests }: { requests: DsrRow[] }) {
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <table className="w-full text-sm">
+        <table data-responsive-table="cards" className="w-full text-sm">
           <thead className="bg-slate-50 text-left text-[10px] font-black tracking-widest text-slate-400 uppercase dark:bg-slate-800">
             <tr>
               <th className="px-3 py-2">Subject</th>
@@ -123,23 +123,23 @@ export default function GdprQueue({ requests }: { requests: DsrRow[] }) {
               const overdue = r.status !== 'COMPLETED' && new Date(r.dueBy).getTime() < now
               return (
                 <tr key={r.id} className="border-t border-slate-100 dark:border-slate-800">
-                  <td className="px-3 py-2">
+                  <td data-cell-label="Subject" className="px-3 py-2">
                     <p className="font-bold text-slate-900 dark:text-slate-100">{r.user.name}</p>
                     <p className="text-xs text-slate-500">{r.user.email}</p>
                   </td>
-                  <td className="px-3 py-2">
+                  <td data-cell-label="Type" className="px-3 py-2">
                     <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-black tracking-widest text-slate-600 uppercase dark:bg-slate-800 dark:text-slate-300">
                       {r.requestType}
                     </span>
                   </td>
-                  <td className="px-3 py-2">
+                  <td data-cell-label="Status" className="px-3 py-2">
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-black tracking-widest uppercase ${STATUS_COLOR[r.status]}`}
                     >
                       {r.status}
                     </span>
                   </td>
-                  <td className="px-3 py-2">
+                  <td data-cell-label="Due" className="px-3 py-2">
                     <span
                       className={`inline-flex items-center gap-1 text-xs ${overdue ? 'font-black text-red-600' : 'text-slate-500'}`}
                     >
@@ -151,8 +151,10 @@ export default function GdprQueue({ requests }: { requests: DsrRow[] }) {
                       {formatDate(r.dueBy)}
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-xs text-slate-500">{r.assignedToEmail ?? '-'}</td>
-                  <td className="px-3 py-2">
+                  <td data-cell-label="Assignee" className="px-3 py-2 text-xs text-slate-500">
+                    {r.assignedToEmail ?? '-'}
+                  </td>
+                  <td data-cell-label="Actions" className="px-3 py-2">
                     <div className="flex flex-wrap gap-1">
                       {r.requestType === 'ACCESS' && (
                         <button

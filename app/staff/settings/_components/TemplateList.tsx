@@ -228,7 +228,7 @@ export default function TemplateList() {
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table data-responsive-table="cards" className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-slate-100 dark:border-slate-800">
                 <th className="px-6 py-3 text-[10px] font-black tracking-widest text-slate-400 uppercase">
@@ -254,7 +254,7 @@ export default function TemplateList() {
                   key={template.id}
                   className="transition-colors hover:bg-slate-50/50 dark:hover:bg-slate-800/30"
                 >
-                  <td className="px-6 py-4">
+                  <td data-cell-label="Name" className="px-6 py-4">
                     {editingId === template.id ? (
                       <div className="flex items-center gap-2">
                         <input
@@ -292,21 +292,21 @@ export default function TemplateList() {
                       </>
                     )}
                   </td>
-                  <td className="px-6 py-4">
+                  <td data-cell-label="Type" className="px-6 py-4">
                     <span
                       className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${TYPE_STYLES[template.type] || ''}`}
                     >
                       {template.type}
                     </span>
                   </td>
-                  <td className="px-6 py-4">
+                  <td data-cell-label="Status" className="px-6 py-4">
                     <span
                       className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${STATUS_STYLES[template.status] || ''}`}
                     >
                       {template.status}
                     </span>
                   </td>
-                  <td className="px-6 py-4">
+                  <td data-cell-label="Default" className="px-6 py-4">
                     {template.isDefault ? (
                       <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400">
                         <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
@@ -316,7 +316,7 @@ export default function TemplateList() {
                       <span className="text-xs text-slate-300">—</span>
                     )}
                   </td>
-                  <td className="px-6 py-4 text-right">
+                  <td data-cell-label="Actions" className="px-6 py-4 text-right">
                     <div className="relative inline-flex items-center justify-end">
                       <button
                         type="button"

@@ -226,7 +226,7 @@ export default function InstructorsTable() {
 
       <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table data-responsive-table="cards" className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-xs font-bold text-slate-500 uppercase dark:bg-slate-800/50 dark:text-slate-400">
               <tr>
                 <th className="w-12 px-6 py-4">
@@ -290,7 +290,11 @@ export default function InstructorsTable() {
                     onClick={() => router.push(`/staff/users/${instructor.id}`)}
                     className={`group hover:bg-accent dark:hover:bg-accent cursor-pointer transition-all duration-150 ease-out hover:shadow-[0_1px_4px_rgba(0,0,0,0.06)] ${selectedIds.includes(instructor.id) ? 'bg-aerojet-blue/5' : ''}`}
                   >
-                    <td className="px-6 py-4" onClick={(e) => e.stopPropagation()}>
+                    <td
+                      data-cell-label="Select"
+                      className="px-6 py-4"
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       <button
                         onClick={() => {
                           setSelectedIds((prev) =>
@@ -309,7 +313,7 @@ export default function InstructorsTable() {
                         )}
                       </button>
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Instructor" className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div className="text-aerojet-blue flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 font-bold dark:bg-slate-800">
                           {instructor.profile?.firstName?.charAt(0)}
@@ -336,16 +340,25 @@ export default function InstructorsTable() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-slate-600 dark:text-slate-400">
+                    <td
+                      data-cell-label="Employee ID"
+                      className="px-6 py-4 text-slate-600 dark:text-slate-400"
+                    >
                       {instructor.instructorProfile?.employeeId ?? '—'}
                     </td>
-                    <td className="px-6 py-4 text-slate-600 dark:text-slate-400">
+                    <td
+                      data-cell-label="Specialization"
+                      className="px-6 py-4 text-slate-600 dark:text-slate-400"
+                    >
                       {instructor.instructorProfile?.specialization ?? '—'}
                     </td>
-                    <td className="px-6 py-4 text-slate-600 dark:text-slate-400">
+                    <td
+                      data-cell-label="Email"
+                      className="px-6 py-4 text-slate-600 dark:text-slate-400"
+                    >
                       {instructor.academyEmail ?? instructor.email}
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td data-cell-label="Actions" className="px-6 py-4 text-right">
                       <Link
                         href={`/staff/users/${slugify(instructor.profile ? `${instructor.profile.firstName} ${instructor.profile.lastName}` : instructor.email.split('@')[0])}`}
                         className="text-aerojet-blue hover:bg-aerojet-blue/8 dark:text-aerojet-sky inline-flex items-center rounded-md px-1.5 py-0.5 text-xs font-bold transition-all duration-150 ease-out hover:shadow-sm"

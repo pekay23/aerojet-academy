@@ -68,7 +68,7 @@ export default async function ExamSchedulePage() {
                     2026 Schedule
                   </h3>
                   <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                    <table className="w-full text-left text-sm">
+                    <table data-responsive-table="cards" className="w-full text-left text-sm">
                       <thead className="border-b border-slate-200 bg-slate-50 text-xs font-bold text-slate-500 uppercase">
                         <tr>
                           <th className="p-4">Window</th>
@@ -79,9 +79,18 @@ export default async function ExamSchedulePage() {
                       <tbody className="divide-y divide-slate-100">
                         {schedule2026.map((row, i) => (
                           <tr key={i} className="hover:bg-slate-50">
-                            <td className="p-4 font-bold text-slate-800">{row.window}</td>
-                            <td className="p-4">{row.dates}</td>
-                            <td className="p-4 font-bold text-red-600">{row.deadline}</td>
+                            <td data-cell-label="Window" className="p-4 font-bold text-slate-800">
+                              {row.window}
+                            </td>
+                            <td data-cell-label="Exam Dates" className="p-4">
+                              {row.dates}
+                            </td>
+                            <td
+                              data-cell-label="Payment Deadline"
+                              className="p-4 font-bold text-red-600"
+                            >
+                              {row.deadline}
+                            </td>
                           </tr>
                         ))}
                       </tbody>
@@ -97,7 +106,7 @@ export default async function ExamSchedulePage() {
                     2027 Schedule
                   </h3>
                   <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                    <table className="w-full text-left text-sm">
+                    <table data-responsive-table="cards" className="w-full text-left text-sm">
                       <thead className="border-b border-slate-200 bg-slate-50 text-xs font-bold text-slate-500 uppercase">
                         <tr>
                           <th className="p-4">Window</th>
@@ -108,9 +117,18 @@ export default async function ExamSchedulePage() {
                       <tbody className="divide-y divide-slate-100">
                         {schedule2027.map((row, i) => (
                           <tr key={i} className="hover:bg-slate-50">
-                            <td className="p-4 font-bold text-slate-800">{row.window}</td>
-                            <td className="p-4">{row.dates}</td>
-                            <td className="p-4 font-bold text-red-600">{row.deadline}</td>
+                            <td data-cell-label="Window" className="p-4 font-bold text-slate-800">
+                              {row.window}
+                            </td>
+                            <td data-cell-label="Exam Dates" className="p-4">
+                              {row.dates}
+                            </td>
+                            <td
+                              data-cell-label="Payment Deadline"
+                              className="p-4 font-bold text-red-600"
+                            >
+                              {row.deadline}
+                            </td>
                           </tr>
                         ))}
                       </tbody>

@@ -182,7 +182,7 @@ export default function AcademicTab({ student, onRefresh: _onRefresh }: Props) {
                             Grades ({grades.length})
                           </p>
                           <div className="overflow-x-auto">
-                            <table className="w-full text-xs">
+                            <table data-responsive-table="cards" className="w-full text-xs">
                               <thead>
                                 <tr className="border-b border-slate-200 text-slate-400 dark:border-slate-700">
                                   <th className="pb-2 text-left font-black">Assessment</th>
@@ -195,7 +195,7 @@ export default function AcademicTab({ student, onRefresh: _onRefresh }: Props) {
                               <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
                                 {grades.map((grade: Grade) => (
                                   <tr key={grade.id}>
-                                    <td className="py-2">
+                                    <td data-cell-label="Assessment" className="py-2">
                                       <span className="font-medium text-slate-700 dark:text-slate-300">
                                         {grade.assessmentName}
                                       </span>
@@ -203,13 +203,16 @@ export default function AcademicTab({ student, onRefresh: _onRefresh }: Props) {
                                         ({grade.assessmentType})
                                       </span>
                                     </td>
-                                    <td className="py-2 text-center font-mono">
+                                    <td
+                                      data-cell-label="Score"
+                                      className="py-2 text-center font-mono"
+                                    >
                                       {Number(grade.score)}/{Number(grade.maxScore)}
                                     </td>
-                                    <td className="py-2 text-center font-mono">
+                                    <td data-cell-label="%" className="py-2 text-center font-mono">
                                       {Number(grade.percentage).toFixed(1)}%
                                     </td>
-                                    <td className="py-2 text-center">
+                                    <td data-cell-label="Grade" className="py-2 text-center">
                                       <span
                                         className={`rounded px-1.5 py-0.5 text-[9px] font-bold ${
                                           Number(grade.percentage) >= 75
@@ -221,7 +224,10 @@ export default function AcademicTab({ student, onRefresh: _onRefresh }: Props) {
                                           (Number(grade.percentage) >= 75 ? 'PASS' : 'FAIL')}
                                       </span>
                                     </td>
-                                    <td className="py-2 text-right text-slate-400">
+                                    <td
+                                      data-cell-label="Date"
+                                      className="py-2 text-right text-slate-400"
+                                    >
                                       {grade.assessmentDate
                                         ? new Date(grade.assessmentDate).toLocaleDateString('en-GB')
                                         : '—'}
@@ -273,7 +279,7 @@ export default function AcademicTab({ student, onRefresh: _onRefresh }: Props) {
           <EmptyState message="No attendance records" />
         ) : (
           <div className="max-h-64 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700">
-            <table className="w-full text-xs">
+            <table data-responsive-table="cards" className="w-full text-xs">
               <thead className="sticky top-0 bg-slate-50 dark:bg-slate-900">
                 <tr className="border-b border-slate-200 dark:border-slate-700">
                   <th className="px-4 py-2 text-left font-black text-slate-400">Date</th>
@@ -285,7 +291,7 @@ export default function AcademicTab({ student, onRefresh: _onRefresh }: Props) {
               <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
                 {attendanceRecords.slice(0, 20).map((record: AttendanceRecord) => (
                   <tr key={record.id}>
-                    <td className="px-4 py-2 text-slate-500">
+                    <td data-cell-label="Date" className="px-4 py-2 text-slate-500">
                       {record.date
                         ? new Date(record.date).toLocaleDateString('en-GB', {
                             day: 'numeric',
@@ -293,10 +299,13 @@ export default function AcademicTab({ student, onRefresh: _onRefresh }: Props) {
                           })
                         : '—'}
                     </td>
-                    <td className="px-4 py-2 text-slate-700 dark:text-slate-300">
+                    <td
+                      data-cell-label="Course"
+                      className="px-4 py-2 text-slate-700 dark:text-slate-300"
+                    >
                       {record.class?.name || record.class?.course?.code || '—'}
                     </td>
-                    <td className="px-4 py-2 text-center">
+                    <td data-cell-label="Status" className="px-4 py-2 text-center">
                       {record.status === 'PRESENT' ? (
                         <CheckCircle2 className="mx-auto h-4 w-4 text-emerald-500" />
                       ) : record.status === 'ABSENT' ? (
@@ -305,7 +314,10 @@ export default function AcademicTab({ student, onRefresh: _onRefresh }: Props) {
                         <Clock className="mx-auto h-4 w-4 text-amber-500" />
                       )}
                     </td>
-                    <td className="px-4 py-2 text-right font-mono text-slate-500">
+                    <td
+                      data-cell-label="Minutes Late"
+                      className="px-4 py-2 text-right font-mono text-slate-500"
+                    >
                       {record.minutesLate || '—'}
                     </td>
                   </tr>

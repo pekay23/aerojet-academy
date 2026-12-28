@@ -55,7 +55,11 @@ export default function ExamHistoryTable({ results }: ExamHistoryTableProps) {
   return (
     <div className="overflow-hidden rounded-xl border border-stone-200/60 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:border-white/10 dark:bg-slate-900 dark:shadow-none">
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm" aria-label="Exam history records">
+        <table
+          data-responsive-table="cards"
+          className="w-full text-left text-sm"
+          aria-label="Exam history records"
+        >
           <thead className="bg-stone-50/50 dark:bg-slate-800/50">
             <tr className="border-b border-stone-100 text-xs font-bold tracking-widest text-slate-400 uppercase dark:border-white/5">
               <SortHeader
@@ -94,7 +98,7 @@ export default function ExamHistoryTable({ results }: ExamHistoryTableProps) {
                 key={h.id}
                 className="transition-colors hover:bg-stone-50 dark:hover:bg-slate-800/50"
               >
-                <td className="px-6 py-4">
+                <td data-cell-label="Module" className="px-6 py-4">
                   <p className="font-bold text-slate-900 uppercase dark:text-white">
                     {h.moduleCode}
                   </p>
@@ -105,7 +109,7 @@ export default function ExamHistoryTable({ results }: ExamHistoryTableProps) {
                     {h.moduleName}
                   </p>
                 </td>
-                <td className="px-6 py-4">
+                <td data-cell-label="Source" className="px-6 py-4">
                   <span
                     className={`rounded-md px-2 py-0.5 text-[10px] font-black tracking-tight uppercase ${
                       h.type === 'HISTORICAL'
@@ -116,7 +120,7 @@ export default function ExamHistoryTable({ results }: ExamHistoryTableProps) {
                     {h.type}
                   </span>
                 </td>
-                <td className="px-6 py-4 text-slate-600 dark:text-slate-400">
+                <td data-cell-label="Date" className="px-6 py-4 text-slate-600 dark:text-slate-400">
                   <div>
                     <div>
                       {h.dateDisplayKind === 'DATE' && h.date ? (
@@ -136,7 +140,7 @@ export default function ExamHistoryTable({ results }: ExamHistoryTableProps) {
                     )}
                   </div>
                 </td>
-                <td className="px-6 py-4">
+                <td data-cell-label="Attendance" className="px-6 py-4">
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-black uppercase ${
                       h.attendanceStatus === 'PRESENT'
@@ -151,7 +155,7 @@ export default function ExamHistoryTable({ results }: ExamHistoryTableProps) {
                     {h.attendanceStatus || '—'}
                   </span>
                 </td>
-                <td className="px-6 py-4">
+                <td data-cell-label="Result" className="px-6 py-4">
                   <div className="flex items-center gap-2">
                     {h.result && !['pass', 'fail', 'PASS', 'FAIL'].includes(h.result) ? (
                       <span
@@ -183,7 +187,7 @@ export default function ExamHistoryTable({ results }: ExamHistoryTableProps) {
                     )}
                   </div>
                 </td>
-                <td className="px-6 py-4 text-right">
+                <td data-cell-label="Details" className="px-6 py-4 text-right">
                   {h.score !== undefined && h.score !== null ? (
                     <span className="font-bold text-slate-900 dark:text-white">
                       {Number(h.score).toFixed(0)}%

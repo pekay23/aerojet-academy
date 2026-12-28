@@ -336,7 +336,7 @@ export default function PracticalAssessmentsClient({
 
       {/* Main Data Table */}
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
-        <table className="w-full text-left text-sm">
+        <table data-responsive-table="cards" className="w-full text-left text-sm">
           <thead className="bg-slate-50 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:bg-slate-800/50 dark:text-slate-400">
             <tr>
               <th className="px-6 py-4">Date / Module</th>
@@ -353,7 +353,7 @@ export default function PracticalAssessmentsClient({
                 key={rec.id}
                 className="transition hover:bg-slate-50/30 dark:hover:bg-slate-800/30"
               >
-                <td className="px-6 py-4 whitespace-nowrap">
+                <td data-cell-label="Date / Module" className="px-6 py-4 whitespace-nowrap">
                   <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
                     <Calendar className="h-4 w-4 text-slate-400" />
                     {formatDate(rec.date)}
@@ -363,7 +363,7 @@ export default function PracticalAssessmentsClient({
                   </div>
                 </td>
 
-                <td className="px-6 py-4">
+                <td data-cell-label="Student" className="px-6 py-4">
                   <div className="font-bold text-slate-900 dark:text-white">
                     {rec.studentProfile?.user?.profile?.firstName || 'Unknown'}{' '}
                     {rec.studentProfile?.user?.profile?.lastName || 'Student'}
@@ -373,7 +373,7 @@ export default function PracticalAssessmentsClient({
                   </div>
                 </td>
 
-                <td className="max-w-xs px-6 py-4">
+                <td data-cell-label="Task Detail" className="max-w-xs px-6 py-4">
                   <div className="line-clamp-1 font-medium text-slate-800 dark:text-slate-200">
                     {rec.description}
                   </div>
@@ -390,7 +390,7 @@ export default function PracticalAssessmentsClient({
                   </div>
                 </td>
 
-                <td className="px-6 py-4 whitespace-nowrap">
+                <td data-cell-label="Result / Cat" className="px-6 py-4 whitespace-nowrap">
                   <div>{getResultBadge(rec.result)}</div>
                   <div className="mt-1 flex items-center gap-1 font-mono text-[10px] font-black text-slate-400">
                     TASK CAT:{' '}
@@ -398,7 +398,7 @@ export default function PracticalAssessmentsClient({
                   </div>
                 </td>
 
-                <td className="px-6 py-4 text-center">
+                <td data-cell-label="Signatures" className="px-6 py-4 text-center">
                   <div className="flex flex-col items-center gap-1">
                     <div className="flex gap-2">
                       <span
@@ -425,7 +425,7 @@ export default function PracticalAssessmentsClient({
                   </div>
                 </td>
 
-                <td className="px-6 py-4 text-right whitespace-nowrap">
+                <td data-cell-label="Actions" className="px-6 py-4 text-right whitespace-nowrap">
                   <div className="flex justify-end gap-2">
                     {!rec.signedByInstructor ? (
                       <button

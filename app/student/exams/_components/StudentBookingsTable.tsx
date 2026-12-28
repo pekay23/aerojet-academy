@@ -46,7 +46,11 @@ export default function StudentBookingsTable({ bookings }: StudentBookingsTableP
   return (
     <div className="overflow-hidden rounded-xl border border-stone-200/60 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:border-white/10 dark:bg-slate-900 dark:shadow-none">
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm" aria-label="Exam bookings">
+        <table
+          data-responsive-table="cards"
+          className="w-full text-left text-sm"
+          aria-label="Exam bookings"
+        >
           <thead className="bg-stone-50/50 dark:bg-slate-800/50">
             <tr className="border-b border-stone-100 text-xs font-bold tracking-widest text-slate-400 uppercase dark:border-white/5">
               <SortHeader
@@ -90,7 +94,7 @@ export default function StudentBookingsTable({ bookings }: StudentBookingsTableP
                   key={booking.id}
                   className="transition-colors hover:bg-stone-50 dark:hover:bg-slate-800/50"
                 >
-                  <td className="px-6 py-4">
+                  <td data-cell-label="Module" className="px-6 py-4">
                     <p className="font-bold text-slate-900 uppercase dark:text-white">
                       {booking.moduleCode}
                     </p>
@@ -101,13 +105,13 @@ export default function StudentBookingsTable({ bookings }: StudentBookingsTableP
                       {booking.moduleName}
                     </p>
                   </td>
-                  <td className="px-6 py-4">
+                  <td data-cell-label="Exam Date" className="px-6 py-4">
                     <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
                       <Calendar className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
                       {format(booking.date, 'MMM d, yyyy')}
                     </div>
                   </td>
-                  <td className="px-6 py-4">
+                  <td data-cell-label="Status" className="px-6 py-4">
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-bold uppercase ${
                         booking.status === PaymentStatus.APPROVED ||
@@ -128,7 +132,7 @@ export default function StudentBookingsTable({ bookings }: StudentBookingsTableP
                       {booking.status}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-right">
+                  <td data-cell-label="Fee" className="px-6 py-4 text-right">
                     <div className="flex flex-col items-end gap-1">
                       <p className="font-bold text-slate-900 dark:text-white">
                         {booking.amountPaid > 0 ? (

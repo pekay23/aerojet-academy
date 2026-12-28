@@ -359,77 +359,89 @@ export default function CoursesClient({ categories }: Props) {
               {/* Courses table — hidden when collapsed */}
               {!isCollapsed && (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-sm">
+                  <table data-responsive-table="cards" className="w-full text-left text-sm">
                     <thead className="bg-slate-50/50 text-[10px] font-bold text-slate-400 uppercase dark:bg-slate-800/20 dark:text-slate-500">
                       <tr>
-                        <th
-                          className="cursor-pointer px-6 py-3 select-none hover:text-slate-600 dark:hover:text-slate-300"
-                          onClick={() => toggleSort('code')}
-                        >
-                          <div className="flex items-center gap-1.5">
-                            Code
-                            {sortKey === 'code' ? (
-                              sortDirection === 'asc' ? (
-                                <ArrowUp className="h-3 w-3" />
+                        <th className="cursor-pointer px-6 py-3 select-none hover:text-slate-600 dark:hover:text-slate-300">
+                          <button
+                            type="button"
+                            className="inline-flex items-center gap-1.5 rounded focus-visible:outline-2"
+                            onClick={() => toggleSort('code')}
+                          >
+                            <div className="flex items-center gap-1.5">
+                              Code
+                              {sortKey === 'code' ? (
+                                sortDirection === 'asc' ? (
+                                  <ArrowUp className="h-3 w-3" />
+                                ) : (
+                                  <ArrowDown className="h-3 w-3" />
+                                )
                               ) : (
-                                <ArrowDown className="h-3 w-3" />
-                              )
-                            ) : (
-                              <ArrowUpDown className="h-3 w-3 opacity-30" />
-                            )}
-                          </div>
+                                <ArrowUpDown className="h-3 w-3 opacity-30" />
+                              )}
+                            </div>
+                          </button>
                         </th>
-                        <th
-                          className="cursor-pointer px-6 py-3 select-none hover:text-slate-600 dark:hover:text-slate-300"
-                          onClick={() => toggleSort('name')}
-                        >
-                          <div className="flex items-center gap-1.5">
-                            Course Name
-                            {sortKey === 'name' ? (
-                              sortDirection === 'asc' ? (
-                                <ArrowUp className="h-3 w-3" />
+                        <th className="cursor-pointer px-6 py-3 select-none hover:text-slate-600 dark:hover:text-slate-300">
+                          <button
+                            type="button"
+                            className="inline-flex items-center gap-1.5 rounded focus-visible:outline-2"
+                            onClick={() => toggleSort('name')}
+                          >
+                            <div className="flex items-center gap-1.5">
+                              Course Name
+                              {sortKey === 'name' ? (
+                                sortDirection === 'asc' ? (
+                                  <ArrowUp className="h-3 w-3" />
+                                ) : (
+                                  <ArrowDown className="h-3 w-3" />
+                                )
                               ) : (
-                                <ArrowDown className="h-3 w-3" />
-                              )
-                            ) : (
-                              <ArrowUpDown className="h-3 w-3 opacity-30" />
-                            )}
-                          </div>
+                                <ArrowUpDown className="h-3 w-3 opacity-30" />
+                              )}
+                            </div>
+                          </button>
                         </th>
                         <th className="px-6 py-3">License / Pathway</th>
-                        <th
-                          className="cursor-pointer px-6 py-3 select-none hover:text-slate-600 dark:hover:text-slate-300"
-                          onClick={() => toggleSort('isActive')}
-                        >
-                          <div className="flex items-center gap-1.5">
-                            Status
-                            {sortKey === 'isActive' ? (
-                              sortDirection === 'asc' ? (
-                                <ArrowUp className="h-3 w-3" />
+                        <th className="cursor-pointer px-6 py-3 select-none hover:text-slate-600 dark:hover:text-slate-300">
+                          <button
+                            type="button"
+                            className="inline-flex items-center gap-1.5 rounded focus-visible:outline-2"
+                            onClick={() => toggleSort('isActive')}
+                          >
+                            <div className="flex items-center gap-1.5">
+                              Status
+                              {sortKey === 'isActive' ? (
+                                sortDirection === 'asc' ? (
+                                  <ArrowUp className="h-3 w-3" />
+                                ) : (
+                                  <ArrowDown className="h-3 w-3" />
+                                )
                               ) : (
-                                <ArrowDown className="h-3 w-3" />
-                              )
-                            ) : (
-                              <ArrowUpDown className="h-3 w-3 opacity-30" />
-                            )}
-                          </div>
+                                <ArrowUpDown className="h-3 w-3 opacity-30" />
+                              )}
+                            </div>
+                          </button>
                         </th>
-                        <th
-                          className="cursor-pointer px-6 py-3 text-right select-none hover:text-slate-600 dark:hover:text-slate-300"
-                          onClick={() => toggleSort('price')}
-                        >
-                          <div className="flex items-center justify-end gap-1.5">
-                            Price
-                            {sortKey === 'price' ? (
-                              sortDirection === 'asc' ? (
-                                <ArrowUp className="h-3 w-3" />
+                        <th className="cursor-pointer px-6 py-3 text-right select-none hover:text-slate-600 dark:hover:text-slate-300">
+                          <button
+                            type="button"
+                            className="inline-flex items-center gap-1.5 rounded focus-visible:outline-2"
+                            onClick={() => toggleSort('price')}
+                          >
+                            <div className="flex items-center justify-end gap-1.5">
+                              Price
+                              {sortKey === 'price' ? (
+                                sortDirection === 'asc' ? (
+                                  <ArrowUp className="h-3 w-3" />
+                                ) : (
+                                  <ArrowDown className="h-3 w-3" />
+                                )
                               ) : (
-                                <ArrowDown className="h-3 w-3" />
-                              )
-                            ) : (
-                              <ArrowUpDown className="h-3 w-3 opacity-30" />
-                            )}
-                          </div>
+                                <ArrowUpDown className="h-3 w-3 opacity-30" />
+                              )}
+                            </div>
+                          </button>
                         </th>
                         <th className="px-6 py-3 text-right">Actions</th>
                       </tr>
@@ -453,12 +465,15 @@ export default function CoursesClient({ categories }: Props) {
                             className="group transition-all duration-150 ease-out hover:bg-white/80 dark:hover:bg-slate-800/60"
                           >
                             {/* Code */}
-                            <td className="px-6 py-4 font-mono text-sm font-bold text-slate-500 dark:text-slate-400">
+                            <td
+                              data-cell-label="Code"
+                              className="px-6 py-4 font-mono text-sm font-bold text-slate-500 dark:text-slate-400"
+                            >
                               {course.code}
                             </td>
 
                             {/* Name */}
-                            <td className="px-6 py-4">
+                            <td data-cell-label="Course Name" className="px-6 py-4">
                               <div className="flex items-center gap-3">
                                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400">
                                   <BookOpen className="h-4 w-4" />
@@ -480,7 +495,7 @@ export default function CoursesClient({ categories }: Props) {
                             </td>
 
                             {/* License / Pathway */}
-                            <td className="px-6 py-4">
+                            <td data-cell-label="License / Pathway" className="px-6 py-4">
                               <div className="flex flex-wrap gap-1.5">
                                 {course.moduleType && (
                                   <span className="rounded-md bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-700 ring-1 ring-amber-600/20 ring-inset dark:bg-amber-900/20 dark:text-amber-400">
@@ -499,7 +514,7 @@ export default function CoursesClient({ categories }: Props) {
                             </td>
 
                             {/* Status */}
-                            <td className="px-6 py-4">
+                            <td data-cell-label="Status" className="px-6 py-4">
                               <span
                                 className={`rounded-full px-2.5 py-1 text-[10px] font-black tracking-wide uppercase ${
                                   course.isActive
@@ -512,12 +527,15 @@ export default function CoursesClient({ categories }: Props) {
                             </td>
 
                             {/* Price */}
-                            <td className="px-6 py-4 text-right font-bold text-slate-700 dark:text-slate-300">
+                            <td
+                              data-cell-label="Price"
+                              className="px-6 py-4 text-right font-bold text-slate-700 dark:text-slate-300"
+                            >
                               {course.currency} {Number(course.price).toLocaleString()}
                             </td>
 
                             {/* Actions */}
-                            <td className="px-6 py-4 text-right">
+                            <td data-cell-label="Actions" className="px-6 py-4 text-right">
                               <CourseActionsMenu
                                 courseId={course.id}
                                 courseCode={course.code}

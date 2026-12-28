@@ -379,7 +379,7 @@ export default function DocumentsManager({ documents }: { documents: Doc[] }) {
       </Dialog>
 
       <div className="overflow-x-auto rounded-lg border border-slate-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <table className="w-full text-sm">
+        <table data-responsive-table="cards" className="w-full text-sm">
           <thead>
             <tr className="border-b border-slate-100 bg-slate-50/80 text-left dark:border-slate-800 dark:bg-slate-900/50">
               <th className="px-4 py-3 text-xs font-bold text-slate-500 uppercase">Student</th>
@@ -402,13 +402,13 @@ export default function DocumentsManager({ documents }: { documents: Doc[] }) {
                 : document.user.email
               return (
                 <tr key={document.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                  <td className="px-4 py-3">
+                  <td data-cell-label="Student" className="px-4 py-3">
                     <div className="font-medium text-slate-800 dark:text-slate-200">{name}</div>
                     <div className="text-xs text-slate-400">
                       {document.user.studentProfile?.studentId ?? document.user.email}
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-cell-label="Document" className="px-4 py-3">
                     <div className="flex min-w-0 items-center gap-2">
                       <FileText className="size-4 shrink-0 text-slate-400" />
                       <div className="min-w-0">
@@ -424,12 +424,15 @@ export default function DocumentsManager({ documents }: { documents: Doc[] }) {
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-center text-xs text-slate-500">
+                  <td
+                    data-cell-label="Provider"
+                    className="px-4 py-3 text-center text-xs text-slate-500"
+                  >
                     <Badge variant="outline" className="font-bold">
                       {document.storageProvider}
                     </Badge>
                   </td>
-                  <td className="px-4 py-3 text-center">
+                  <td data-cell-label="Status" className="px-4 py-3 text-center">
                     <span
                       className={cn(
                         'rounded-full px-2 py-0.5 text-xs font-bold uppercase',
@@ -441,7 +444,7 @@ export default function DocumentsManager({ documents }: { documents: Doc[] }) {
                       {document.status}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-cell-label="Actions" className="px-4 py-3">
                     <div className="flex items-center justify-end gap-2">
                       <Button
                         asChild

@@ -173,7 +173,7 @@ export default async function AttendanceCompliancePage({
       {/* Report Table */}
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table data-responsive-table="cards" className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-[10px] font-black tracking-widest text-slate-400 uppercase dark:bg-slate-800 dark:text-slate-400">
               <tr>
                 <th className="px-6 py-4">Student</th>
@@ -197,30 +197,35 @@ export default async function AttendanceCompliancePage({
                     key={`${r.studentId}-${r.moduleCode}`}
                     className="transition-colors hover:bg-slate-50/50 dark:hover:bg-slate-800/40"
                   >
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Student" className="px-6 py-4">
                       <div>
                         <p className="font-bold text-slate-900 dark:text-white">{r.name}</p>
                         <p className="text-xs text-slate-500">{r.studentId || r.email}</p>
                       </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Module" className="px-6 py-4">
                       <span className="font-mono text-xs font-bold text-slate-600 dark:text-slate-400">
                         {r.moduleCode}
                       </span>
                       <p className="text-xs text-slate-500">{r.moduleName}</p>
                     </td>
-                    <td className="px-6 py-4 text-center font-bold">{r.total}</td>
-                    <td className="px-6 py-4 text-center font-bold text-emerald-600">
+                    <td data-cell-label="Total" className="px-6 py-4 text-center font-bold">
+                      {r.total}
+                    </td>
+                    <td
+                      data-cell-label="Present"
+                      className="px-6 py-4 text-center font-bold text-emerald-600"
+                    >
                       {r.present}
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td data-cell-label="Rate" className="px-6 py-4 text-right">
                       <span
                         className={`text-sm font-black ${r.rate >= threshold ? 'text-emerald-600' : 'text-red-600'}`}
                       >
                         {r.rate}%
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-center">
+                    <td data-cell-label="Status" className="px-6 py-4 text-center">
                       <span
                         className={`rounded-lg px-2 py-0.5 text-[10px] font-black uppercase ${
                           r.complianceStatus === 'COMPLIANT'

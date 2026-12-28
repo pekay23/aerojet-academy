@@ -177,7 +177,7 @@ export default function TransactionsTable({
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm dark:border-slate-900">
-        <Table>
+        <Table data-responsive-table="cards">
           <TableHeader className="bg-slate-50 dark:bg-slate-800/50">
             <TableRow>
               <TableHead className="px-6 py-4 text-[10px] font-black tracking-widest text-slate-400 uppercase">
@@ -226,7 +226,7 @@ export default function TransactionsTable({
                     key={tx.id}
                     className="group transition-all duration-150 ease-out hover:bg-white/80 dark:hover:bg-slate-800/40"
                   >
-                    <TableCell className="px-6 py-5">
+                    <TableCell data-cell-label="User" className="px-6 py-5">
                       <div className="flex flex-col">
                         <span className="font-bold text-slate-900 dark:text-slate-100">
                           {userName}
@@ -236,7 +236,7 @@ export default function TransactionsTable({
                         </span>
                       </div>
                     </TableCell>
-                    <TableCell className="px-6 py-5">
+                    <TableCell data-cell-label="Type" className="px-6 py-5">
                       <Badge
                         className={`${getTypeColor(tx.type)} rounded-lg border-none px-2 py-0.5 text-[10px] font-black tracking-widest uppercase transition-all`}
                         variant="secondary"
@@ -244,7 +244,7 @@ export default function TransactionsTable({
                         {tx.type.replace('_', ' ')}
                       </Badge>
                     </TableCell>
-                    <TableCell className="px-6 py-5">
+                    <TableCell data-cell-label="Amount" className="px-6 py-5">
                       <div className="flex flex-col">
                         <span
                           className={`text-sm font-black ${
@@ -268,7 +268,7 @@ export default function TransactionsTable({
                         )}
                       </div>
                     </TableCell>
-                    <TableCell className="px-6 py-5">
+                    <TableCell data-cell-label="Reference &amp; Status" className="px-6 py-5">
                       <div className="flex flex-col gap-1">
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
@@ -295,7 +295,7 @@ export default function TransactionsTable({
                         </span>
                       </div>
                     </TableCell>
-                    <TableCell className="px-6 py-5 text-xs text-slate-500">
+                    <TableCell data-cell-label="Date" className="px-6 py-5 text-xs text-slate-500">
                       {formatDate(tx.createdAt, 'DATETIME_24H')}
                     </TableCell>
                   </TableRow>

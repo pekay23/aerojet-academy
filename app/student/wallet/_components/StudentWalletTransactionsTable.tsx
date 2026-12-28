@@ -35,7 +35,11 @@ export default function StudentWalletTransactionsTable({
 
   return (
     <div className="overflow-x-auto rounded-2xl border border-slate-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <table className="w-full min-w-140 text-left" aria-label="Wallet transactions">
+      <table
+        data-responsive-table="cards"
+        className="w-full min-w-140 text-left"
+        aria-label="Wallet transactions"
+      >
         <thead>
           <tr className="bg-slate-50 dark:bg-slate-800/50">
             <SortHeader
@@ -96,12 +100,12 @@ export default function StudentWalletTransactionsTable({
                   key={tx.id}
                   className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/30"
                 >
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td data-cell-label="Date" className="px-6 py-4 whitespace-nowrap">
                     <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
                       {format(new Date(tx.createdAt), 'MMM d, yyyy')}
                     </span>
                   </td>
-                  <td className="px-6 py-4">
+                  <td data-cell-label="Description" className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       <div
                         className={`flex h-8 w-8 items-center justify-center rounded-lg ${
@@ -130,7 +134,7 @@ export default function StudentWalletTransactionsTable({
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4 text-center">
+                  <td data-cell-label="Status" className="px-6 py-4 text-center">
                     <span
                       className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold tracking-wide uppercase ${
                         tx.isPending
@@ -141,7 +145,7 @@ export default function StudentWalletTransactionsTable({
                       {tx.isPending ? 'Pending' : 'Completed'}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-right">
+                  <td data-cell-label="Amount" className="px-6 py-4 text-right">
                     <CurrencyDisplay
                       amount={Number(tx.amount)}
                       baseCurrency={tx.currency}

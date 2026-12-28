@@ -442,7 +442,7 @@ export default function ClassMonitorPage({
         </div>
       ) : (
         <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700">
-          <table className="w-full text-left text-sm">
+          <table data-responsive-table="cards" className="w-full text-left text-sm">
             <thead className="bg-slate-50 dark:bg-slate-800">
               <tr>
                 <SortHeader
@@ -564,16 +564,16 @@ function SessionRow({
   return (
     <>
       <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-        <td className="px-4 py-3">
+        <td data-cell-label="Student" className="px-4 py-3">
           <p className="truncate font-medium text-slate-900 dark:text-white">
             {session.student.name}
           </p>
           <p className="truncate text-xs text-slate-500">{session.bank.name}</p>
         </td>
-        <td className="px-4 py-3 text-center">
+        <td data-cell-label="Status" className="px-4 py-3 text-center">
           <SessionStatusBadge status={session.status} />
         </td>
-        <td className="w-40 px-4 py-3 tabular-nums">
+        <td data-cell-label="Progress" className="w-40 px-4 py-3 tabular-nums">
           <ScoreBar value={session.percentage} />
           <span className="mt-1 block text-xs text-slate-400">
             {session.percentage != null
@@ -581,13 +581,19 @@ function SessionRow({
               : `${session.answerCount} answered`}
           </span>
         </td>
-        <td className="px-4 py-3 text-right text-slate-500 tabular-nums">
+        <td
+          data-cell-label="Time Left"
+          className="px-4 py-3 text-right text-slate-500 tabular-nums"
+        >
           {session.timeRemaining != null ? formatDuration(session.timeRemaining) : '—'}
         </td>
-        <td className="px-4 py-3 text-right font-semibold text-slate-700 tabular-nums dark:text-slate-200">
+        <td
+          data-cell-label="Score"
+          className="px-4 py-3 text-right font-semibold text-slate-700 tabular-nums dark:text-slate-200"
+        >
           {session.score != null ? `${session.score}/${session.totalPoints ?? '?'}` : '—'}
         </td>
-        <td className="px-4 py-3 text-right">
+        <td data-cell-label="Actions" className="px-4 py-3 text-right">
           <div className="flex items-center gap-1">
             <button
               onClick={onToggle}

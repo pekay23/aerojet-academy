@@ -111,7 +111,7 @@ export default async function ExaminerResultsHistoryPage({
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-slate-100 dark:border-slate-800">
-        <table className="w-full text-sm">
+        <table data-responsive-table="cards" className="w-full text-sm">
           <thead>
             <tr className="border-b border-slate-100 bg-slate-50/80 text-left dark:border-slate-800 dark:bg-slate-900/50">
               <SortableTh sortKey="candidate" label="Candidate" />
@@ -132,14 +132,19 @@ export default async function ExaminerResultsHistoryPage({
             ) : (
               results.map((r) => (
                 <tr key={r.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                  <td className="px-4 py-3 font-medium text-slate-800 dark:text-slate-200">
+                  <td
+                    data-cell-label="Candidate"
+                    className="px-4 py-3 font-medium text-slate-800 dark:text-slate-200"
+                  >
                     {nameById.get(r.userId) ?? r.userId}
                   </td>
-                  <td className="px-4 py-3 font-mono text-slate-500">{r.moduleCode ?? '—'}</td>
-                  <td className="px-4 py-3 text-center font-mono">
+                  <td data-cell-label="Module" className="px-4 py-3 font-mono text-slate-500">
+                    {r.moduleCode ?? '—'}
+                  </td>
+                  <td data-cell-label="Score" className="px-4 py-3 text-center font-mono">
                     {r.score != null ? `${r.score}%` : '—'}
                   </td>
-                  <td className="px-4 py-3 text-center">
+                  <td data-cell-label="Result" className="px-4 py-3 text-center">
                     <span
                       className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-black uppercase ${
                         r.passed ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
@@ -148,8 +153,13 @@ export default async function ExaminerResultsHistoryPage({
                       {r.passed ? 'Pass' : 'Fail'}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-center font-mono text-slate-500">{r.grade}</td>
-                  <td className="px-4 py-3 text-slate-500">
+                  <td
+                    data-cell-label="Grade"
+                    className="px-4 py-3 text-center font-mono text-slate-500"
+                  >
+                    {r.grade}
+                  </td>
+                  <td data-cell-label="Submitted" className="px-4 py-3 text-slate-500">
                     {format(new Date(r.createdAt), 'MMM d, yyyy HH:mm')}
                   </td>
                 </tr>

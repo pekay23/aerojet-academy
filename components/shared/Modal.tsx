@@ -52,12 +52,12 @@ export default function Modal({
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95, y: 10 }}
                   className={cn(
-                    'relative w-full overflow-hidden rounded-3xl border border-slate-100 bg-white p-8 shadow-2xl dark:border-slate-800 dark:bg-slate-900',
+                    'relative max-h-[90dvh] w-full overflow-y-auto rounded-3xl border border-slate-100 bg-white p-4 shadow-2xl sm:p-8 dark:border-slate-800 dark:bg-slate-900',
                     sizeClasses[size]
                   )}
                 >
-                  <div className="mb-6 flex items-center justify-between">
-                    <Dialog.Title className="text-xl font-black tracking-tight text-aerojet-blue dark:text-white">
+                  <div className="mb-6 flex items-center justify-between gap-3">
+                    <Dialog.Title className="text-aerojet-blue text-xl font-black tracking-tight dark:text-white">
                       {title}
                     </Dialog.Title>
                     {showClose && (

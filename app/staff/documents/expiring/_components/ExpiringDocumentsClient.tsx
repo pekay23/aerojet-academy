@@ -161,7 +161,7 @@ export default function ExpiringDocumentsClient({ documents, licenses, windowDay
               No documents expiring within {window} days.
             </div>
           ) : (
-            <Table>
+            <Table data-responsive-table="cards">
               <TableHeader>
                 <TableRow>
                   <TableHead>Student</TableHead>
@@ -178,7 +178,7 @@ export default function ExpiringDocumentsClient({ documents, licenses, windowDay
                   const badge = urgencyBadge(days)
                   return (
                     <TableRow key={doc.id}>
-                      <TableCell>
+                      <TableCell data-cell-label="Student">
                         <div>
                           <p className="font-bold text-slate-900 dark:text-slate-100">
                             {doc.user.profile
@@ -190,16 +190,16 @@ export default function ExpiringDocumentsClient({ documents, licenses, windowDay
                           </p>
                         </div>
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-cell-label="Document">
                         <div className="flex items-center gap-2">
                           <FileText className="h-4 w-4 text-slate-400" />
                           <span className="text-sm font-medium">{doc.title}</span>
                         </div>
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-cell-label="Type">
                         <Badge variant="outline">{doc.type}</Badge>
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-cell-label="Expires">
                         <div className="flex items-center gap-2">
                           <span className="text-sm">
                             {doc.expiresAt ? formatDate(doc.expiresAt) : '—'}
@@ -216,7 +216,7 @@ export default function ExpiringDocumentsClient({ documents, licenses, windowDay
                           )}
                         </div>
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-cell-label="Status">
                         <span
                           className={cn(
                             'rounded-full px-2 py-1 text-[10px] font-black',
@@ -226,7 +226,7 @@ export default function ExpiringDocumentsClient({ documents, licenses, windowDay
                           {badge.label}
                         </span>
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-cell-label="Actions">
                         <Button
                           variant="ghost"
                           size="sm"
@@ -251,7 +251,7 @@ export default function ExpiringDocumentsClient({ documents, licenses, windowDay
               No licenses expiring within {window} days.
             </div>
           ) : (
-            <Table>
+            <Table data-responsive-table="cards">
               <TableHeader>
                 <TableRow>
                   <TableHead>Student</TableHead>
@@ -268,7 +268,7 @@ export default function ExpiringDocumentsClient({ documents, licenses, windowDay
                   const badge = urgencyBadge(days)
                   return (
                     <TableRow key={lic.id}>
-                      <TableCell>
+                      <TableCell data-cell-label="Student">
                         <div>
                           <p className="font-bold text-slate-900 dark:text-slate-100">
                             {lic.studentProfile.user.profile
@@ -278,7 +278,7 @@ export default function ExpiringDocumentsClient({ documents, licenses, windowDay
                           <p className="text-xs text-slate-500">{lic.studentProfile.studentId}</p>
                         </div>
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-cell-label="License">
                         <div>
                           <p className="font-medium text-slate-900 dark:text-slate-100">
                             {lic.licenseCategory?.name}
@@ -286,15 +286,15 @@ export default function ExpiringDocumentsClient({ documents, licenses, windowDay
                           <p className="text-xs text-slate-500">{lic.licenseCategory?.code}</p>
                         </div>
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-cell-label="Rating Class">
                         <Badge variant="outline">{lic.ratingClass || '—'}</Badge>
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-cell-label="Valid From">
                         <span className="text-sm">
                           {lic.validFrom ? formatDate(lic.validFrom) : '—'}
                         </span>
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-cell-label="Expires">
                         <div className="flex items-center gap-2">
                           <span className="text-sm">
                             {lic.expiresAt ? formatDate(lic.expiresAt) : '—'}
@@ -311,7 +311,7 @@ export default function ExpiringDocumentsClient({ documents, licenses, windowDay
                           )}
                         </div>
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-cell-label="Status">
                         <span
                           className={cn(
                             'rounded-full px-2 py-1 text-[10px] font-black',

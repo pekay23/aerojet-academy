@@ -330,7 +330,7 @@ export default function DocumentTypeManager() {
             <p className="mt-1 text-xs text-slate-400">Create your first one to get started.</p>
           </div>
         ) : (
-          <table className="w-full text-sm">
+          <table data-responsive-table="cards" className="w-full text-sm">
             <thead className="bg-slate-50/50 text-[10px] font-black tracking-widest text-slate-400 uppercase dark:bg-slate-800/20">
               <tr>
                 <th className="px-6 py-4 text-left">Document</th>
@@ -348,7 +348,7 @@ export default function DocumentTypeManager() {
                   key={dt.id}
                   className="group transition-colors hover:bg-slate-50/50 dark:hover:bg-slate-800/40"
                 >
-                  <td className="px-6 py-4">
+                  <td data-cell-label="Document" className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       <GripVertical className="h-4 w-4 text-slate-300" />
                       <div>
@@ -364,7 +364,7 @@ export default function DocumentTypeManager() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-4 text-center">
+                  <td data-cell-label="Required" className="px-4 py-4 text-center">
                     {dt.isRequired ? (
                       <span className="rounded-lg bg-red-50 px-2 py-1 text-[10px] font-black text-red-600">
                         Required
@@ -375,10 +375,13 @@ export default function DocumentTypeManager() {
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-4 text-center text-xs font-bold text-slate-500">
+                  <td
+                    data-cell-label="Max Size"
+                    className="px-4 py-4 text-center text-xs font-bold text-slate-500"
+                  >
                     {dt.maxSizeMB} MB
                   </td>
-                  <td className="px-4 py-4 text-center">
+                  <td data-cell-label="Programmes" className="px-4 py-4 text-center">
                     {dt.applicableProgrammes.length === 0 ? (
                       <span className="text-[10px] font-bold text-green-600">All</span>
                     ) : (
@@ -387,12 +390,12 @@ export default function DocumentTypeManager() {
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-4 text-center">
+                  <td data-cell-label="Uploads" className="px-4 py-4 text-center">
                     <span className="rounded-lg bg-blue-50 px-2 py-1 text-[10px] font-black text-blue-600">
                       {dt._count.documents}
                     </span>
                   </td>
-                  <td className="px-4 py-4 text-center">
+                  <td data-cell-label="Status" className="px-4 py-4 text-center">
                     <button onClick={() => toggleActive(dt)}>
                       <span
                         className={`rounded-lg px-2 py-1 text-[10px] font-black ${
@@ -405,7 +408,7 @@ export default function DocumentTypeManager() {
                       </span>
                     </button>
                   </td>
-                  <td className="px-4 py-4 text-right">
+                  <td data-cell-label="Actions" className="px-4 py-4 text-right">
                     <div className="flex items-center justify-end gap-1 opacity-0 transition-opacity group-hover:opacity-100">
                       <button
                         onClick={() => handleEdit(dt)}

@@ -1111,7 +1111,7 @@ function LiveMonitorTab() {
           <EmptyState label="No exam sessions for this class yet." />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table data-responsive-table="cards" className="w-full text-sm">
               <thead>
                 <tr className="border-b border-slate-100 text-left text-xs tracking-wide text-slate-500 uppercase dark:border-slate-800">
                   <SortHeader
@@ -1161,25 +1161,31 @@ function LiveMonitorTab() {
                     key={s.id}
                     className="border-b border-slate-50 last:border-0 dark:border-slate-800/50"
                   >
-                    <td className="py-3 pr-4">
+                    <td data-cell-label="Student" className="py-3 pr-4">
                       <p className="truncate font-medium text-slate-800 dark:text-slate-100">
                         {s.student.name}
                       </p>
                       <p className="truncate text-xs text-slate-500">{s.bank.name}</p>
                     </td>
-                    <td className="py-3 pr-4 text-center">
+                    <td data-cell-label="Status" className="py-3 pr-4 text-center">
                       <SessionStatusBadge status={s.status} />
                     </td>
-                    <td className="w-40 py-3 pr-4 tabular-nums">
+                    <td data-cell-label="Progress" className="w-40 py-3 pr-4 tabular-nums">
                       <ScoreBar value={s.percentage} />
                       <span className="mt-1 block text-xs text-slate-500">
                         {s.percentage != null ? `${s.percentage}%` : `${s.answerCount} answered`}
                       </span>
                     </td>
-                    <td className="py-3 pr-4 text-right text-slate-500 tabular-nums">
+                    <td
+                      data-cell-label="Time Left"
+                      className="py-3 pr-4 text-right text-slate-500 tabular-nums"
+                    >
                       {s.timeRemaining != null ? formatDuration(s.timeRemaining) : '—'}
                     </td>
-                    <td className="py-3 text-right font-semibold text-slate-700 tabular-nums dark:text-slate-200">
+                    <td
+                      data-cell-label="Score"
+                      className="py-3 text-right font-semibold text-slate-700 tabular-nums dark:text-slate-200"
+                    >
                       {s.score != null ? `${s.score}/${s.totalPoints ?? '?'}` : '—'}
                     </td>
                   </tr>

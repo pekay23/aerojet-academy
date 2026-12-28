@@ -249,7 +249,7 @@ function ExamOnlyHistory({
         </div>
       ) : (
         <div className="overflow-hidden rounded-xl border border-slate-100 dark:border-slate-800">
-          <table className="w-full text-sm">
+          <table data-responsive-table="cards" className="w-full text-sm">
             <thead>
               <tr className="border-b border-slate-100 bg-slate-50 text-left dark:border-slate-700 dark:bg-slate-800/40">
                 <th className="px-4 py-2 text-[10px] font-bold text-slate-400 uppercase">Module</th>
@@ -273,10 +273,16 @@ function ExamOnlyHistory({
                     key={booking.id}
                     className="border-b border-slate-50 last:border-0 dark:border-slate-800"
                   >
-                    <td className="px-4 py-2 font-mono text-xs font-bold text-slate-700 dark:text-slate-300">
+                    <td
+                      data-cell-label="Module"
+                      className="px-4 py-2 font-mono text-xs font-bold text-slate-700 dark:text-slate-300"
+                    >
                       {booking.moduleCode || '—'}
                     </td>
-                    <td className="px-4 py-2 text-xs text-slate-500 dark:text-slate-400">
+                    <td
+                      data-cell-label="Date"
+                      className="px-4 py-2 text-xs text-slate-500 dark:text-slate-400"
+                    >
                       {booking.examDate ? (
                         new Date(booking.examDate).toLocaleDateString('en-GB', {
                           day: 'numeric',
@@ -287,7 +293,7 @@ function ExamOnlyHistory({
                         <span className="text-slate-300 italic">TBD</span>
                       )}
                     </td>
-                    <td className="px-4 py-2">
+                    <td data-cell-label="Category" className="px-4 py-2">
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                           booking.examCategory === 'OFFICIAL_EASA'
@@ -298,7 +304,7 @@ function ExamOnlyHistory({
                         {booking.examCategory === 'OFFICIAL_EASA' ? 'EASA' : 'Internal'}
                       </span>
                     </td>
-                    <td className="px-4 py-2">
+                    <td data-cell-label="Result" className="px-4 py-2">
                       {isPending ? (
                         <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:bg-amber-900/30 dark:text-amber-400">
                           PENDING
@@ -319,10 +325,13 @@ function ExamOnlyHistory({
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-2 font-mono text-xs text-slate-600 dark:text-slate-300">
+                    <td
+                      data-cell-label="Score"
+                      className="px-4 py-2 font-mono text-xs text-slate-600 dark:text-slate-300"
+                    >
                       {booking.percentage != null ? `${booking.percentage}%` : '—'}
                     </td>
-                    <td className="px-4 py-2 text-xs text-slate-500">
+                    <td data-cell-label="Attempt" className="px-4 py-2 text-xs text-slate-500">
                       {getAttemptLabel(booking.attemptType)}
                     </td>
                   </tr>
@@ -541,7 +550,7 @@ export default function AcademicHistorySection({
 
                 {isExpanded && (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
+                    <table data-responsive-table="cards" className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-slate-100 bg-white text-left dark:border-slate-700 dark:bg-slate-900/30">
                           <th className="px-4 py-2 text-[10px] font-bold text-slate-400 uppercase">
@@ -574,13 +583,19 @@ export default function AcademicHistorySection({
                               key={enrollment.id}
                               className="border-b border-slate-50 dark:border-slate-800"
                             >
-                              <td className="px-4 py-2 font-mono text-xs font-bold text-slate-600 dark:text-slate-300">
+                              <td
+                                data-cell-label="Code"
+                                className="px-4 py-2 font-mono text-xs font-bold text-slate-600 dark:text-slate-300"
+                              >
                                 {enrollment.course.code}
                               </td>
-                              <td className="px-4 py-2 text-xs text-slate-700 dark:text-slate-300">
+                              <td
+                                data-cell-label="Course"
+                                className="px-4 py-2 text-xs text-slate-700 dark:text-slate-300"
+                              >
                                 {enrollment.course.name}
                               </td>
-                              <td className="px-4 py-2">
+                              <td data-cell-label="Enrollment" className="px-4 py-2">
                                 <span
                                   className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                                     enrollment.status === 'COMPLETED'
@@ -593,7 +608,7 @@ export default function AcademicHistorySection({
                                   {enrollment.status}
                                 </span>
                               </td>
-                              <td className="px-4 py-2">
+                              <td data-cell-label="Exam Result" className="px-4 py-2">
                                 {latestExam ? (
                                   <span
                                     className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
@@ -616,10 +631,16 @@ export default function AcademicHistorySection({
                                   </span>
                                 )}
                               </td>
-                              <td className="px-4 py-2 font-mono text-xs text-slate-600 dark:text-slate-300">
+                              <td
+                                data-cell-label="Score"
+                                className="px-4 py-2 font-mono text-xs text-slate-600 dark:text-slate-300"
+                              >
                                 {latestExam?.percentage != null ? `${latestExam.percentage}%` : '—'}
                               </td>
-                              <td className="px-4 py-2 text-xs text-slate-500">
+                              <td
+                                data-cell-label="Attempt"
+                                className="px-4 py-2 text-xs text-slate-500"
+                              >
                                 {getAttemptLabel(latestExam?.attemptType)}
                               </td>
                             </tr>

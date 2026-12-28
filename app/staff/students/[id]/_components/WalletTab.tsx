@@ -259,7 +259,7 @@ export default function WalletTab({ student, onRefresh }: Props) {
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-slate-100 dark:border-slate-800">
-          <table className="w-full text-sm">
+          <table data-responsive-table="cards" className="w-full text-sm">
             <thead>
               <tr className="border-b border-slate-50 bg-slate-50/30 dark:border-slate-800 dark:bg-slate-900/30">
                 <th className="px-4 py-3 text-left text-[10px] font-black tracking-widest text-slate-400 uppercase">
@@ -354,15 +354,18 @@ function TransactionRow({
           isExpanded ? 'bg-slate-50/80 dark:bg-slate-800/40' : ''
         }`}
       >
-        <td className="px-4 py-3 text-xs whitespace-nowrap text-slate-500">
+        <td data-cell-label="Date" className="px-4 py-3 text-xs whitespace-nowrap text-slate-500">
           {formatDate(txn.createdAt)}
         </td>
-        <td className="px-4 py-3">
+        <td data-cell-label="Type" className="px-4 py-3">
           <span className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase ${typeColor}`}>
             {txn.type}
           </span>
         </td>
-        <td className="max-w-50 truncate px-4 py-3 text-xs text-slate-500">
+        <td
+          data-cell-label="Description"
+          className="max-w-50 truncate px-4 py-3 text-xs text-slate-500"
+        >
           <div>{txn.description || '—'}</div>
           {txn.referenceType && (
             <div className="text-[10px] text-slate-400">
@@ -370,7 +373,7 @@ function TransactionRow({
             </div>
           )}
         </td>
-        <td className="px-4 py-3 text-xs whitespace-nowrap text-slate-400">
+        <td data-cell-label="By" className="px-4 py-3 text-xs whitespace-nowrap text-slate-400">
           {txn.staffName ? (
             <span className="flex items-center gap-1">
               <User className="h-3 w-3" />
@@ -380,7 +383,7 @@ function TransactionRow({
             <span className="text-slate-300">System</span>
           )}
         </td>
-        <td className="px-4 py-3 text-right whitespace-nowrap">
+        <td data-cell-label="Amount" className="px-4 py-3 text-right whitespace-nowrap">
           <div
             className={`flex items-center justify-end gap-1 font-mono text-xs font-black ${
               isPositive ? 'text-emerald-600' : 'text-red-600'
@@ -394,13 +397,13 @@ function TransactionRow({
             {formatAmount(Number(txn.amount), txn.type)}
           </div>
         </td>
-        <td className="px-4 py-3 text-right whitespace-nowrap">
+        <td data-cell-label="Balance" className="px-4 py-3 text-right whitespace-nowrap">
           <span className="font-mono text-xs font-black text-slate-600">
             {currencySymbol}
             {Number(txn.balanceAfter ?? 0).toFixed(2)}
           </span>
         </td>
-        <td className="px-2 py-3 text-center">
+        <td data-cell-label="Proof" className="px-2 py-3 text-center">
           {txn.proofUrl ? (
             <a
               href={txn.proofUrl}

@@ -145,7 +145,7 @@ function ClassRow({ cls }: { cls: ClassData }) {
 
   return (
     <tr className="group transition-colors hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
-      <td className="px-4 py-3">
+      <td data-cell-label="Course" className="px-4 py-3">
         <div className="flex items-center gap-3">
           <div className={cn('flex h-8 w-8 items-center justify-center rounded-xl', categoryColor)}>
             <School className={cn('h-4 w-4', categoryTextColor)} />
@@ -160,7 +160,7 @@ function ClassRow({ cls }: { cls: ClassData }) {
           </div>
         </div>
       </td>
-      <td className="px-4 py-3">
+      <td data-cell-label="Category" className="px-4 py-3">
         <span
           className={cn(
             'inline-flex items-center rounded-full px-2 py-1 text-[10px] font-bold uppercase',
@@ -171,7 +171,7 @@ function ClassRow({ cls }: { cls: ClassData }) {
           {categoryName || 'General'}
         </span>
       </td>
-      <td className="px-4 py-3">
+      <td data-cell-label="Status & Dates" className="px-4 py-3">
         <div className="flex items-center gap-2">
           <span
             className={cn(
@@ -186,7 +186,7 @@ function ClassRow({ cls }: { cls: ClassData }) {
           </span>
         </div>
       </td>
-      <td className="px-4 py-3">
+      <td data-cell-label="Enrollment" className="px-4 py-3">
         <div className="flex items-center gap-2">
           <Users className="h-3.5 w-3.5 text-slate-400" />
           <span className="font-medium text-slate-700 dark:text-slate-300">
@@ -200,7 +200,7 @@ function ClassRow({ cls }: { cls: ClassData }) {
           </div>
         </div>
       </td>
-      <td className="px-4 py-3">
+      <td data-cell-label="Classroom" className="px-4 py-3">
         {cls.classroom?.name && (
           <div className="flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-400">
             <MapPin className="h-3.5 w-3.5" />
@@ -208,7 +208,7 @@ function ClassRow({ cls }: { cls: ClassData }) {
           </div>
         )}
       </td>
-      <td className="px-4 py-3">
+      <td data-cell-label="Actions" className="px-4 py-3">
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1">
             <Link
@@ -384,7 +384,7 @@ export default function IntakeGroupTable({ groups }: IntakeGroupTableProps) {
 
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white dark:border-slate-800 dark:bg-slate-900">
-      <table className="w-full">
+      <table data-responsive-table="cards" className="w-full">
         <thead>
           <tr className="bg-slate-50 dark:bg-slate-800/50">
             <th className="px-4 py-3 text-left text-xs font-bold tracking-widest text-slate-400 uppercase">

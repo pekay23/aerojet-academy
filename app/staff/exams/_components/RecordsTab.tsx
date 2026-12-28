@@ -885,7 +885,7 @@ export default function RecordsTab({ records, modules, totalCount }: RecordsTabP
 
         <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table data-responsive-table="cards" className="w-full text-left text-sm">
               <thead className="bg-slate-50 text-xs font-bold text-slate-500 uppercase dark:bg-slate-800/50 dark:text-slate-400">
                 <tr>
                   <th className="w-10 px-6 py-4">
@@ -964,7 +964,7 @@ export default function RecordsTab({ records, modules, totalCount }: RecordsTabP
                         key={record.id}
                         className={`group border-b border-slate-50 transition-all hover:bg-slate-50/50 ${isEditing ? 'bg-aerojet-blue/5 shadow-inner' : ''}`}
                       >
-                        <td className="px-6 py-4">
+                        <td data-cell-label="Select" className="px-6 py-4">
                           <input
                             type="checkbox"
                             aria-label="Select record"
@@ -973,7 +973,7 @@ export default function RecordsTab({ records, modules, totalCount }: RecordsTabP
                             className="text-aerojet-blue h-4 w-4 rounded border-slate-300"
                           />
                         </td>
-                        <td className="px-6 py-4">
+                        <td data-cell-label="Student" className="px-6 py-4">
                           <p className="font-bold text-slate-900 dark:text-white">
                             {[record.user.profile?.firstName, record.user.profile?.lastName]
                               .filter(Boolean)
@@ -981,7 +981,7 @@ export default function RecordsTab({ records, modules, totalCount }: RecordsTabP
                           </p>
                           <p className="text-[10px] text-slate-500">{record.user.email}</p>
                         </td>
-                        <td className="px-6 py-4">
+                        <td data-cell-label="Module" className="px-6 py-4">
                           {isEditing ? (
                             <div className="relative">
                               <input
@@ -1040,7 +1040,10 @@ export default function RecordsTab({ records, modules, totalCount }: RecordsTabP
                             </span>
                           )}
                         </td>
-                        <td className="px-6 py-4 text-xs font-bold text-slate-900">
+                        <td
+                          data-cell-label="Dates"
+                          className="px-6 py-4 text-xs font-bold text-slate-900"
+                        >
                           {isEditing ? (
                             <input
                               aria-label="Exam date"
@@ -1070,7 +1073,7 @@ export default function RecordsTab({ records, modules, totalCount }: RecordsTabP
                             </div>
                           )}
                         </td>
-                        <td className="px-6 py-4">
+                        <td data-cell-label="Category" className="px-6 py-4">
                           {isEditing ? (
                             <select
                               aria-label="Exam category"
@@ -1101,7 +1104,7 @@ export default function RecordsTab({ records, modules, totalCount }: RecordsTabP
                             </div>
                           )}
                         </td>
-                        <td className="px-6 py-4 text-xs text-slate-500">
+                        <td data-cell-label="Type" className="px-6 py-4 text-xs text-slate-500">
                           {isEditing ? (
                             <select
                               aria-label="Booking type"
@@ -1121,7 +1124,7 @@ export default function RecordsTab({ records, modules, totalCount }: RecordsTabP
                             record.bookingType
                           )}
                         </td>
-                        <td className="px-6 py-4">
+                        <td data-cell-label="Attempt" className="px-6 py-4">
                           {isEditing ? (
                             <select
                               aria-label="Attempt type"
@@ -1141,7 +1144,7 @@ export default function RecordsTab({ records, modules, totalCount }: RecordsTabP
                             </span>
                           )}
                         </td>
-                        <td className="px-6 py-4">
+                        <td data-cell-label="Migrated" className="px-6 py-4">
                           {isEditing ? (
                             <div className="flex items-center gap-2">
                               <input
@@ -1165,14 +1168,14 @@ export default function RecordsTab({ records, modules, totalCount }: RecordsTabP
                             </span>
                           )}
                         </td>
-                        <td className="px-6 py-4">
+                        <td data-cell-label="Result" className="px-6 py-4">
                           <span
                             className={`inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-black uppercase ${statusBadgeClass(displayResult)}`}
                           >
                             {displayResult}
                           </span>
                         </td>
-                        <td className="px-6 py-4 text-right font-bold">
+                        <td data-cell-label="Score" className="px-6 py-4 text-right font-bold">
                           {isEditing ? (
                             <input
                               aria-label="Score"
@@ -1193,7 +1196,7 @@ export default function RecordsTab({ records, modules, totalCount }: RecordsTabP
                             '—'
                           )}
                         </td>
-                        <td className="px-6 py-4 text-right">
+                        <td data-cell-label="Actions" className="px-6 py-4 text-right">
                           {isEditing ? (
                             <div className="flex items-center justify-end gap-2">
                               <button

@@ -291,7 +291,7 @@ export default function ViolationReviewPanel({ sessionId, violations }: Violatio
 
       {/* Violations Table */}
       <div className="overflow-x-auto">
-        <table className="w-full text-xs">
+        <table data-responsive-table="cards" className="w-full text-xs">
           <thead>
             <tr className="border-b border-slate-200 dark:border-slate-700">
               <th className="px-3 py-2 text-left font-bold text-slate-400">Time</th>
@@ -305,14 +305,14 @@ export default function ViolationReviewPanel({ sessionId, violations }: Violatio
           <tbody>
             {items.map((v) => (
               <tr key={v.id} className="border-b border-slate-100 dark:border-slate-800">
-                <td className="px-3 py-2.5 whitespace-nowrap text-slate-500">
+                <td data-cell-label="Time" className="px-3 py-2.5 whitespace-nowrap text-slate-500">
                   <div className="flex items-center gap-1">
                     <Clock className="h-3 w-3" />
                     {new Date(v.createdAt).toLocaleTimeString()}
                   </div>
                   <div className="text-[10px] text-slate-400">{formatDate(v.createdAt)}</div>
                 </td>
-                <td className="px-3 py-2.5">
+                <td data-cell-label="Type" className="px-3 py-2.5">
                   {v.type ? (
                     <span className="font-medium text-slate-700 dark:text-slate-300">
                       {VIOLATION_TYPE_LABELS[v.type] ?? v.type}
@@ -321,16 +321,19 @@ export default function ViolationReviewPanel({ sessionId, violations }: Violatio
                     <span className="text-slate-400">Unknown</span>
                   )}
                 </td>
-                <td className="px-3 py-2.5">
+                <td data-cell-label="Severity" className="px-3 py-2.5">
                   <SeverityBadge severity={v.severity} />
                 </td>
-                <td className="max-w-xs truncate px-3 py-2.5 text-slate-600 dark:text-slate-400">
+                <td
+                  data-cell-label="Detail"
+                  className="max-w-xs truncate px-3 py-2.5 text-slate-600 dark:text-slate-400"
+                >
                   {v.detail || <span className="italic">No detail captured</span>}
                 </td>
-                <td className="px-3 py-2.5">
+                <td data-cell-label="Status" className="px-3 py-2.5">
                   <ReviewStatusBadge outcome={v.reviewOutcome} />
                 </td>
-                <td className="px-3 py-2.5">
+                <td data-cell-label="Actions" className="px-3 py-2.5">
                   {v.reviewOutcome === 'PENDING' ? (
                     <div className="flex items-center justify-center gap-1">
                       <button

@@ -48,7 +48,7 @@ export default async function StudentInvoicesPageFull() {
           </div>
         ) : (
           <div className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <table className="w-full text-left">
+            <table data-responsive-table="cards" className="w-full text-left">
               <thead className="bg-slate-50/50 text-[10px] font-black tracking-widest text-slate-400 uppercase dark:bg-slate-800/20">
                 <tr>
                   <th className="px-6 py-4">Invoice #</th>
@@ -62,29 +62,29 @@ export default async function StudentInvoicesPageFull() {
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {invoices.map((inv) => (
                   <tr key={inv.id} className="group transition-colors hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Invoice #" className="px-6 py-4">
                       <span className="font-mono text-xs font-bold text-aerojet-blue dark:text-slate-300">
                         {inv.invoiceNumber || 'PENDING'}
                       </span>
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Date" className="px-6 py-4">
                       <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
                         <Calendar className="h-3.5 w-3.5" />
                         {format(inv.createdAt, 'dd MMM yyyy')}
                       </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Description" className="px-6 py-4">
                       <p className="text-sm font-bold text-slate-700 dark:text-slate-300 line-clamp-1">
                         Academy Fees
                       </p>
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Amount" className="px-6 py-4">
                       <div className="flex items-center gap-1.5 font-black text-slate-900 dark:text-white">
                         <CreditCard className="h-3.5 w-3.5 text-slate-400" />
                         {formatCurrency(Number(inv.amount), inv.currency || 'EUR')}
                       </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Status" className="px-6 py-4">
                       <Badge
                         variant="secondary"
                         className={`text-[10px] font-black uppercase ${
@@ -96,7 +96,7 @@ export default async function StudentInvoicesPageFull() {
                         {inv.status}
                       </Badge>
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td data-cell-label="Actions" className="px-6 py-4 text-right">
                       <a
                         href={`/api/student/invoices/${inv.id}/download`}
                         className="inline-flex items-center gap-2 rounded-xl bg-aerojet-blue px-4 py-2 text-xs font-black text-white transition-all hover:bg-aerojet-sky hover:shadow-lg active:scale-95 dark:bg-slate-800 dark:hover:bg-slate-700"

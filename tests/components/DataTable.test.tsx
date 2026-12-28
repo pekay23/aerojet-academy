@@ -21,16 +21,17 @@ describe('DataTable', () => {
 
   it('renders rows with correct data', () => {
     render(<DataTable columns={columns} data={data} />)
-    expect(screen.getByText('Alice')).toBeInTheDocument()
-    expect(screen.getByText('Bob')).toBeInTheDocument()
-    expect(screen.getByText('alice@example.com')).toBeInTheDocument()
-    expect(screen.getByText('bob@example.com')).toBeInTheDocument()
+    // The card and table layouts are both rendered and selected by CSS.
+    expect(screen.getAllByText('Alice')).toHaveLength(2)
+    expect(screen.getAllByText('Bob')).toHaveLength(2)
+    expect(screen.getAllByText('alice@example.com')).toHaveLength(2)
+    expect(screen.getAllByText('bob@example.com')).toHaveLength(2)
   })
 
   it('renders headers', () => {
     render(<DataTable columns={columns} data={data} />)
-    expect(screen.getByText('Name')).toBeInTheDocument()
-    expect(screen.getByText('Email')).toBeInTheDocument()
+    expect(screen.getAllByText('Name')).toHaveLength(3)
+    expect(screen.getAllByText('Email')).toHaveLength(3)
   })
 
   it('shows empty state when data is empty', () => {
@@ -52,7 +53,14 @@ describe('DataTable', () => {
   it('calls onRowClick when row is clicked', () => {
     const onRowClick = vi.fn()
     render(<DataTable columns={columns} data={data} onRowClick={onRowClick} />)
-    fireEvent.click(screen.getByText('Alice'))
+    fireEvent.click(screen.getAllByText('Alice').find((element) => element.closest('tr'))!)
+    expect(onRowClick).toHaveBeenCalledWith(data[0])
+  })
+
+  it('opens details from the mobile card action', () => {
+    const onRowClick = vi.fn()
+    render(<DataTable columns={columns} data={data} onRowClick={onRowClick} />)
+    fireEvent.click(screen.getAllByRole('button', { name: 'View details' })[0])
     expect(onRowClick).toHaveBeenCalledWith(data[0])
   })
 

@@ -39,7 +39,11 @@ export function SortableTh({ sortKey, label, className, align = 'left' }: Sortab
   const currentSort = searchParams.get('sort')
   const currentOrder = searchParams.get('order') as SortOrder | null
   const isActive = currentSort === sortKey
-  const order: SortOrder | null = isActive ? (currentOrder === 'asc' || currentOrder === 'desc' ? currentOrder : 'asc') : null
+  const order: SortOrder | null = isActive
+    ? currentOrder === 'asc' || currentOrder === 'desc'
+      ? currentOrder
+      : 'asc'
+    : null
 
   const handleClick = () => {
     const params = new URLSearchParams(searchParams.toString())
@@ -69,16 +73,18 @@ export function SortableTh({ sortKey, label, className, align = 'left' }: Sortab
   return (
     <th
       scope="col"
-      onClick={handleClick}
       className={cn(
-        'cursor-pointer select-none px-6 py-3 text-[11px] font-black tracking-widest uppercase transition-colors hover:bg-slate-100/50 dark:hover:bg-slate-800/50',
+        'px-6 py-3 text-[11px] font-black tracking-widest uppercase transition-colors select-none hover:bg-slate-100/50 dark:hover:bg-slate-800/50',
         align === 'center' && 'text-center',
         align === 'right' && 'text-right',
         className
       )}
       aria-sort={isActive ? (order === 'asc' ? 'ascending' : 'descending') : 'none'}
     >
-      <span
+      <button
+        type="button"
+        onClick={handleClick}
+        aria-label={`Sort by ${label}`}
         className={cn(
           'inline-flex items-baseline gap-1.5',
           align === 'center' && 'justify-center',
@@ -94,7 +100,7 @@ export function SortableTh({ sortKey, label, className, align = 'left' }: Sortab
           )}
           strokeWidth={3}
         />
-      </span>
+      </button>
     </th>
   )
 }

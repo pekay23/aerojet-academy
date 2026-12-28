@@ -478,7 +478,7 @@ export default function ReportsPanel({ initialData }: ReportsPanelProps) {
             Payment Methods
           </h3>
         </div>
-        <Table>
+        <Table data-responsive-table="cards">
           <TableHeader className="bg-slate-50 dark:bg-slate-800/50">
             <TableRow>
               <TableHead className="px-6 py-3 text-[10px] font-black tracking-wider text-slate-400 uppercase">
@@ -508,18 +508,24 @@ export default function ReportsPanel({ initialData }: ReportsPanelProps) {
                   key={method.method}
                   className="transition-colors hover:bg-slate-50/50 dark:hover:bg-slate-800/40"
                 >
-                  <TableCell className="px-6 py-4">
+                  <TableCell data-cell-label="Method" className="px-6 py-4">
                     <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-[10px] font-black tracking-wider text-slate-700 uppercase dark:bg-slate-800 dark:text-slate-300">
                       {method.method.replace(/_/g, ' ')}
                     </span>
                   </TableCell>
-                  <TableCell className="px-6 py-4 text-right text-sm font-bold text-slate-600 dark:text-slate-400">
+                  <TableCell
+                    data-cell-label="Transactions"
+                    className="px-6 py-4 text-right text-sm font-bold text-slate-600 dark:text-slate-400"
+                  >
                     {method.count}
                   </TableCell>
-                  <TableCell className="px-6 py-4 text-right text-sm font-black text-slate-900 dark:text-slate-100">
+                  <TableCell
+                    data-cell-label="Amount"
+                    className="px-6 py-4 text-right text-sm font-black text-slate-900 dark:text-slate-100"
+                  >
                     {formatCurrency(method.amount)}
                   </TableCell>
-                  <TableCell className="px-6 py-4 text-right">
+                  <TableCell data-cell-label="Share" className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-2">
                       <div className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                         <div

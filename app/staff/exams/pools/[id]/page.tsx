@@ -124,7 +124,7 @@ export default async function ExamPoolDetailPage({ params }: PageProps) {
           <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">Booking Members</h2>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table data-responsive-table="cards" className="w-full text-left text-sm">
             <thead className="border-b border-slate-100 bg-slate-50 text-xs font-bold text-slate-500 uppercase dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
               <tr>
                 <th className="px-6 py-4">Student</th>
@@ -154,7 +154,7 @@ export default async function ExamPoolDetailPage({ params }: PageProps) {
                     key={member.id}
                     className="group transition-all duration-150 ease-out hover:bg-white/80 dark:hover:bg-slate-800/40"
                   >
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Student" className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div className="text-aerojet-blue flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 font-bold">
                           {member.user?.profile?.firstName?.charAt(0) || 'U'}
@@ -172,7 +172,7 @@ export default async function ExamPoolDetailPage({ params }: PageProps) {
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Module" className="px-6 py-4">
                       <div className="flex items-center gap-2">
                         <BookOpen className="text-aerojet-blue h-4 w-4" />
                         <span className="font-medium text-slate-700">
@@ -181,7 +181,7 @@ export default async function ExamPoolDetailPage({ params }: PageProps) {
                       </div>
                     </td>
 
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Attendance" className="px-6 py-4">
                       {(() => {
                         const activeAssignment = member.booking?.sittingAssignments?.[0] || null
                         const attendanceStatus =
@@ -206,7 +206,7 @@ export default async function ExamPoolDetailPage({ params }: PageProps) {
                         )
                       })()}
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Assigned Sitting" className="px-6 py-4">
                       {(() => {
                         const activeAssignment = member.booking?.sittingAssignments?.[0] || null
                         const sitting =
@@ -230,7 +230,7 @@ export default async function ExamPoolDetailPage({ params }: PageProps) {
                         )
                       })()}
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Status" className="px-6 py-4">
                       <span
                         className={`inline-flex items-center rounded-full px-2 py-1 text-[10px] font-bold uppercase ${
                           member.status === 'CONFIRMED'
@@ -245,7 +245,7 @@ export default async function ExamPoolDetailPage({ params }: PageProps) {
                         {member.status}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td data-cell-label="Actions" className="px-6 py-4 text-right">
                       {(() => {
                         const activeAssignment = member.booking?.sittingAssignments?.[0] || null
                         const sitting =

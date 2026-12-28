@@ -295,7 +295,12 @@ export default function WithdrawalsManager({
         aria-label="Withdrawal requests table"
         tabIndex={0}
       >
-        <table className="w-full text-sm" role="grid" aria-label="Withdrawal requests">
+        <table
+          data-responsive-table="cards"
+          className="w-full text-sm"
+          role="grid"
+          aria-label="Withdrawal requests"
+        >
           <thead>
             <tr className="border-b border-slate-100 bg-slate-50/80 text-left dark:border-slate-800 dark:bg-slate-900/50">
               <th
@@ -344,7 +349,7 @@ export default function WithdrawalsManager({
 
               return (
                 <tr key={r.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                  <td className="px-4 py-3">
+                  <td data-cell-label="Student" className="px-4 py-3">
                     <div className="font-medium text-slate-800 dark:text-slate-200">
                       {displayName}
                     </div>
@@ -352,13 +357,16 @@ export default function WithdrawalsManager({
                       {r.user.studentProfile?.studentId ?? r.user.email}
                     </div>
                   </td>
-                  <td className="max-w-80 px-4 py-3 text-slate-600 dark:text-slate-300">
+                  <td
+                    data-cell-label="Reason"
+                    className="max-w-80 px-4 py-3 text-slate-600 dark:text-slate-300"
+                  >
                     <p className="line-clamp-2">{r.reason}</p>
                     {r.rejectedReason && (
                       <p className="mt-1 text-xs text-red-500">Note: {r.rejectedReason}</p>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-center">
+                  <td data-cell-label="Status" className="px-4 py-3 text-center">
                     <span
                       className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase ${
                         STATUS_STYLE[displayStatus] ?? 'bg-slate-100 text-slate-500'
@@ -368,7 +376,7 @@ export default function WithdrawalsManager({
                       {getStatusLabel(displayStatus)}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-cell-label="Actions" className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1.5">
                       {canConfirm && (
                         <Button

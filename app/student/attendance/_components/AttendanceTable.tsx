@@ -40,7 +40,11 @@ export default function AttendanceTable({ records }: { records: AttendanceRecord
       {paged.length > 0 ? (
         <>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm" aria-label="Attendance records">
+            <table
+              data-responsive-table="cards"
+              className="w-full text-left text-sm"
+              aria-label="Attendance records"
+            >
               <thead>
                 <tr className="border-b border-slate-100 text-[10px] font-black tracking-widest text-slate-400 uppercase dark:border-slate-800">
                   <SortHeader
@@ -83,7 +87,7 @@ export default function AttendanceTable({ records }: { records: AttendanceRecord
                     key={record.id}
                     className="transition-colors hover:bg-slate-50 dark:hover:bg-white/5"
                   >
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Type" className="px-6 py-4">
                       <div
                         className={`flex h-8 w-8 items-center justify-center rounded-lg ${
                           record.type === 'CLASS'
@@ -98,7 +102,10 @@ export default function AttendanceTable({ records }: { records: AttendanceRecord
                         )}
                       </div>
                     </td>
-                    <td className="px-6 py-4 font-medium whitespace-nowrap text-slate-900 dark:text-slate-100">
+                    <td
+                      data-cell-label="Date"
+                      className="px-6 py-4 font-medium whitespace-nowrap text-slate-900 dark:text-slate-100"
+                    >
                       <div className="text-sm">
                         {new Date(record.date).toLocaleDateString('en-GB', {
                           day: '2-digit',
@@ -113,7 +120,7 @@ export default function AttendanceTable({ records }: { records: AttendanceRecord
                         })}
                       </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Activity / Module" className="px-6 py-4">
                       <div className="font-black text-slate-900 dark:text-slate-100">
                         {record.label}
                       </div>
@@ -121,7 +128,7 @@ export default function AttendanceTable({ records }: { records: AttendanceRecord
                         {record.subLabel}
                       </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Status" className="px-6 py-4">
                       <span
                         className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase ${
                           record.status === 'PRESENT'
@@ -140,7 +147,10 @@ export default function AttendanceTable({ records }: { records: AttendanceRecord
                         {record.minutesLate && ` (${record.minutesLate}m)`}
                       </span>
                     </td>
-                    <td className="max-w-50 truncate px-6 py-4 text-xs font-medium text-slate-500 dark:text-slate-400">
+                    <td
+                      data-cell-label="Notes"
+                      className="max-w-50 truncate px-6 py-4 text-xs font-medium text-slate-500 dark:text-slate-400"
+                    >
                       {record.notes || <span aria-label="No notes">—</span>}
                     </td>
                   </tr>
