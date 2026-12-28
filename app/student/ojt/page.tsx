@@ -1,6 +1,6 @@
+import { prismaUnfiltered } from '@/lib/prisma/client'
 import { Metadata } from 'next'
-import { requireAuth } from '@/lib/auth/helpers'
-import prisma from '@/lib/prisma/client'
+import { requireStudent } from '@/lib/auth/helpers'
 import { LogbookPreview, type LogbookPreviewData } from '@/components/shared/LogbookPreview'
 import StudentLogbook from './_components/StudentLogbook'
 
@@ -8,9 +8,9 @@ export const metadata: Metadata = { title: 'OJT Logbook | Student' }
 export const dynamic = 'force-dynamic'
 
 export default async function StudentOJTPage() {
-  const user = await requireAuth()
+  const user = await requireStudent()
 
-  const studentProfile = await prisma.studentProfile.findUnique({
+  const studentProfile = await prismaUnfiltered.studentProfile.findUnique({
     where: { userId: user.id },
     include: {
       user: {
@@ -33,7 +33,7 @@ export default async function StudentOJTPage() {
     )
   }
 
-  let logbook = await prisma.oJTLogbook.findUnique({
+  let logbook = await prismaUnfiltered.oJTLogbook.findUnique({
     where: { studentProfileId: studentProfile.id },
     include: {
       licenceCategory: true,
@@ -51,10 +51,10 @@ export default async function StudentOJTPage() {
   // If missing and they are in the OJT programme (FULL_TIME_4YEAR), auto-create it now!
   if (!logbook && studentProfile.programmeChoice === 'FULL_TIME_4YEAR') {
 
-    logbook = await prisma.oJTLogbook.create({
+    logbook = await prismaUnfiltered.oJTLogbook.create({
       data: {
         studentProfileId: studentProfile.id,
-        licenceCategoryId: studentProfile.licenseTargets[0]?.licenseCategoryId || (await prisma.licenseCategory.findFirst())?.id || '',
+        licenceCategoryId: studentProfile.licenseTargets[0]?.licenseCategoryId || (await prismaUnfiltered.licenseCategory.findFirst())?.id || '',
         facilityName: 'Aerojet Academy',
         startDate: new Date(),
         status: 'ACTIVE',

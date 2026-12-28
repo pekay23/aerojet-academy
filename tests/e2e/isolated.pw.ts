@@ -1,4 +1,35 @@
 import { expect, test } from '@playwright/test'
+import pg from 'pg'
+
+// Used only by local synthetic fixture tests, never by hosted staging.
+async function hasLinkedReply(target: string, body: string) {
+  const db = new pg.Client({
+    connectionString: 'postgresql://academy_e2e:local-only@127.0.0.1:55482/academy_e2e?sslmode=disable',
+  })
+  await db.connect()
+  try {
+    const result = await db.query(
+      'SELECT EXISTS (SELECT 1 FROM messages WHERE "replyToId" = $1 AND body = $2) AS linked',
+      [target, body]
+    )
+    return result.rows[0].linked as boolean
+  } finally {
+    await db.end()
+  }
+}
+
+async function isSyntheticMessageRead() {
+  const db = new pg.Client({
+    connectionString: 'postgresql://academy_e2e:local-only@127.0.0.1:55482/academy_e2e?sslmode=disable',
+  })
+  await db.connect()
+  try {
+    const result = await db.query('SELECT "isRead" FROM messages WHERE id = $1', ['student-unread-fixture'])
+    return result.rows[0]?.isRead === true
+  } finally {
+    await db.end()
+  }
+}
 
 for (const width of [320, 448, 1280]) {
   test(`staff conversations and student profiles fit ${width}px`, async ({
@@ -44,6 +75,36 @@ for (const width of [320, 448, 1280]) {
     await expect(
       page.getByText('A conversation preview for the mobile layout.').last()
     ).toBeVisible()
+    await fitsViewport()
+    const thread = page.locator('#conversation-mobile-layout-fixture')
+    const reply = thread.getByRole('button', { name: 'Reply', exact: true }).first()
+    await expect(reply).toHaveCSS('opacity', '1')
+    await reply.click()
+    await expect(thread.getByRole('textbox', { name: 'Reply message' })).toBeFocused()
+    await expect(page.getByText('Replying to Staff Fixture')).toBeVisible()
+    if (width === 320) {
+      await thread.getByRole('textbox', { name: 'Reply message' }).fill('Synthetic staff reply')
+      await thread.getByRole('button', { name: 'Send reply' }).click()
+      await expect.poll(() => hasLinkedReply('mobile-layout-fixture', 'Synthetic staff reply')).toBe(true)
+      await expect(page.getByText('Synthetic staff reply', { exact: true }).last()).toBeVisible()
+    } else {
+      await page.getByRole('button', { name: 'Cancel' }).click()
+    }
+
+    await page.goto('/staff/users?tab=all')
+    const search = page.getByRole('textbox', { name: 'Search users' })
+    const status = page.getByRole('combobox', { name: 'Filter by status' })
+    const role = page.getByRole('combobox', { name: 'Filter by role' })
+    await expect(search).toBeVisible()
+    if (width < 640) {
+      const [searchBox, statusBox, roleBox] = await Promise.all([
+        search.boundingBox(), status.boundingBox(), role.boundingBox(),
+      ])
+      expect(searchBox!.width).toBeGreaterThan(240)
+      expect(searchBox!.y).toBeGreaterThanOrEqual(Math.max(statusBox!.y + statusBox!.height, roleBox!.y + roleBox!.height))
+    }
+    await search.fill('Student')
+    await expect(search).toHaveValue('Student')
     await fitsViewport()
 
     await page.goto('/staff/users?tab=students')
@@ -134,7 +195,8 @@ for (const [name, path, heading] of [
         ).status()
       ).toBe(403)
       const medical = await request.get('/api/applicant/medical', local)
-      expect(medical.status()).toBe(404) // Fixture user has no application record.
+      expect(medical.status()).toBe(200)
+      expect(await medical.json()).toMatchObject({ success: true, data: null })
     }
     const response = await page.goto(path)
     expect(response?.status()).toBe(200)
@@ -238,4 +300,67 @@ test('public homepage and login render with their actual assets', async ({
   await expect(page.locator('#email')).toBeVisible()
   await expect(page.locator('#password')).toBeVisible()
   expect(errors).toEqual([])
+})
+
+for (const width of [320, 448, 1280]) {
+  test(`student conversation and reply fit ${width}px`, async ({ page, baseURL }) => {
+    test.skip(process.env.ACADEMY_TEST_STAGING === '1', 'Uses a local synthetic fixture')
+    await page.setViewportSize({ width, height: 854 })
+    const csrf = await page.request.get('/api/auth/csrf')
+    const login = await page.request.post('/api/auth/callback/credentials', {
+      headers: { Origin: baseURL! },
+      form: {
+        csrfToken: (await csrf.json()).csrfToken,
+        email: 'student@test.aerojet.academy',
+        password: 'StudentTest123!',
+        json: 'true',
+      },
+    })
+    expect(login.status()).toBe(200)
+    await page.goto('/student/messages')
+    const conversation = page.getByRole('button', { name: /Staff Fixture.*Student layout fixture/ })
+    await expect(conversation).toBeVisible()
+    await expect(conversation).toHaveAttribute('aria-expanded', 'false')
+    await conversation.click()
+    await expect(conversation).toHaveAttribute('aria-expanded', 'true')
+    const thread = page.locator('#student-conversation-student-mobile-layout-fixture')
+    const reply = thread.getByRole('button', { name: 'Reply', exact: true }).first()
+    await expect(reply).toHaveCSS('opacity', '1')
+    await reply.click()
+    await expect(thread.getByRole('textbox', { name: 'Reply message' })).toBeFocused()
+    await expect(page.getByText('Replying to Staff Fixture')).toBeVisible()
+    if (width === 320) {
+      await thread.getByRole('textbox', { name: 'Reply message' }).fill('Synthetic student reply')
+      await thread.getByRole('button', { name: 'Send reply' }).click()
+      await expect.poll(() => hasLinkedReply('student-mobile-layout-fixture', 'Synthetic student reply')).toBe(true)
+      await expect(page.getByText('Synthetic student reply', { exact: true }).last()).toBeVisible()
+    } else {
+      await page.getByRole('button', { name: 'Cancel' }).click()
+    }
+    await expect(page.getByText('Replying to Staff Fixture')).toHaveCount(0)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+  })
+}
+
+test('student can mark an owned conversation as read', async ({ page, baseURL }) => {
+  test.skip(process.env.ACADEMY_TEST_STAGING === '1', 'Local synthetic fixture only')
+  const csrf = await page.request.get('/api/auth/csrf')
+  const login = await page.request.post('/api/auth/callback/credentials', {
+    headers: { Origin: baseURL! },
+    form: {
+      csrfToken: (await csrf.json()).csrfToken,
+      email: 'student@test.aerojet.academy',
+      password: 'StudentTest123!',
+      json: 'true',
+    },
+  })
+  expect(login.status()).toBe(200)
+  await page.goto('/student/messages')
+  const conversation = page.getByRole('button', { name: /Unread conversation fixture/ })
+  await expect(conversation.getByText('1 new')).toBeVisible()
+  await page.locator('#student-conversation-student-unread-fixture:visible').getByText('A synthetic unread message.', { exact: true }).click()
+  await expect(conversation.getByText('1 new')).toHaveCount(0)
+  await expect.poll(isSyntheticMessageRead).toBe(true)
+  await page.reload()
+  await expect(page.getByRole('button', { name: /Unread conversation fixture/ }).getByText('1 new')).toHaveCount(0)
 })

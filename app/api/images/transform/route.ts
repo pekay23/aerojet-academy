@@ -1,7 +1,6 @@
 import { transformImage } from '@/lib/storage/image-transform'
 import { NextRequest, NextResponse } from 'next/server'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth-options'
+import { getAuthSession } from '@/lib/auth/auth-options'
 import { getStorageAdapter } from '@/lib/storage/proxy'
 
 /**
@@ -43,7 +42,7 @@ export async function GET(request: NextRequest) {
   }
 
   // ── 1. Authenticate (staff only) ──
-  const session = await getServerSession(authOptions)
+  const session = await getAuthSession()
   if (!session?.user) {
     return new NextResponse(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401,

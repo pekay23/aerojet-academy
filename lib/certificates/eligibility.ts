@@ -1,4 +1,4 @@
-import prisma from '@/lib/prisma/client'
+import { prismaUnfiltered } from '@/lib/prisma/client'
 import { getStudentStatus } from '@/lib/access-control'
 
 /**
@@ -46,7 +46,7 @@ export async function getCertificateEligibility(
   userId: string
 ): Promise<CertificateEligibility> {
   const [profile, ftEnrollment, status] = await Promise.all([
-    prisma.studentProfile.findUnique({
+    prismaUnfiltered.studentProfile.findUnique({
       where: { userId },
       select: {
         fundingSource: true,
@@ -56,7 +56,7 @@ export async function getCertificateEligibility(
         bondingContract: { select: { status: true } },
       },
     }),
-    prisma.fullTimeEnrollment.findFirst({
+    prismaUnfiltered.fullTimeEnrollment.findFirst({
       where: { studentId: userId },
       select: {
         status: true,

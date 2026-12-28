@@ -9,7 +9,7 @@
  * - Ambassador pricing is already handled in lib/pools/pricing.ts
  */
 
-import prisma from '@/lib/prisma/client'
+import prisma, { prismaUnfiltered } from '@/lib/prisma/client'
 import { Prisma } from '@prisma/client'
 import { getExamPricingConfig } from '@/lib/pools/pricing-config'
 
@@ -19,8 +19,8 @@ const AMBASSADOR_THRESHOLD = 10
  * Generate or retrieve a user's referral code.
  */
 export async function getOrCreateReferralCode(userId: string): Promise<string> {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
+  const user = await prismaUnfiltered.user.findUnique({
+    where: { id: userId, deletedAt: null },
     select: { referralCode: true, email: true },
   })
   if (!user) throw new Error('User not found')
@@ -32,8 +32,8 @@ export async function getOrCreateReferralCode(userId: string): Promise<string> {
   const randomPart = Math.random().toString(36).substring(2, 8).toUpperCase()
   const code = `${prefix}-${randomPart}`
 
-  await prisma.user.update({
-    where: { id: userId },
+  await prismaUnfiltered.user.update({
+    where: { id: userId, deletedAt: null },
     data: { referralCode: code },
   })
 

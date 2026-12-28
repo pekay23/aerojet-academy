@@ -1,7 +1,7 @@
 'use client'
 import { formatDate } from '@/lib/utils/formatters'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ChevronDown, ChevronRight, CornerDownRight, Send, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
@@ -71,7 +71,7 @@ function MessageBubble({
           .toUpperCase()}
       </div>
       <div
-        className={`group max-w-[75%] ${isOwn ? 'items-end' : 'items-start'} flex flex-col gap-1`}
+        className={`min-w-0 max-w-[75%] ${isOwn ? 'items-end' : 'items-start'} flex flex-col gap-1`}
       >
         <p
           className={`text-xs text-slate-500 dark:text-slate-400 ${isOwn ? 'text-right' : 'text-left'}`}
@@ -79,7 +79,7 @@ function MessageBubble({
           {isOwn ? 'You' : userName(message.sender)} · {formatTime(message.createdAt)}
         </p>
         <div
-          className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+          className={`rounded-2xl px-4 py-3 text-sm leading-relaxed break-words ${
             isOwn
               ? 'rounded-tr-sm bg-blue-800 text-white'
               : 'rounded-tl-sm bg-slate-100 text-slate-800'
@@ -89,8 +89,9 @@ function MessageBubble({
         </div>
         {!isOwn && (
           <button
+            type="button"
             onClick={() => onReply(message)}
-            className="flex items-center gap-1 text-xs text-slate-400 opacity-0 transition-opacity group-hover:opacity-100 hover:text-blue-800"
+            className="flex min-h-8 items-center gap-1 rounded text-xs text-slate-500 hover:text-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-slate-400"
           >
             <CornerDownRight className="h-3 w-3" />
             Reply
@@ -103,7 +104,8 @@ function MessageBubble({
 
 export default function MessageThread({ thread, currentUserId }: MessageThreadProps) {
   const [expanded, setExpanded] = useState(thread.unreadCount > 0)
-  const [_replyTo, setReplyTo] = useState<Message | null>(null)
+  const [replyTo, setReplyTo] = useState<Message | null>(null)
+  const replyInput = useRef<HTMLInputElement>(null)
   const [replyText, setReplyText] = useState('')
   const [sending, setSending] = useState(false)
   // Optimistic local unread count — zeroed immediately on open so the badge
@@ -127,8 +129,14 @@ export default function MessageThread({ thread, currentUserId }: MessageThreadPr
       .filter((m) => m.recipientId === currentUserId && !m.isRead)
       .map((m) => m.id)
     if (unreadIds.length > 0) {
-      await Promise.all(unreadIds.map((id) => markMessageAsRead(id)))
-      router.refresh()
+      try {
+        const results = await Promise.all(unreadIds.map((id) => markMessageAsRead(id)))
+        if (results.some((result) => 'error' in result)) throw new Error('Read update failed')
+        router.refresh()
+      } catch {
+        setLocalUnreadCount(localUnreadCount)
+        toast.error('Unable to mark this conversation as read. Please try again.')
+      }
     }
   }
 
@@ -147,7 +155,8 @@ export default function MessageThread({ thread, currentUserId }: MessageThreadPr
       const res = await sendMessage(
         otherParticipant.id,
         subjectDisplay.startsWith('Re: ') ? subjectDisplay : `Re: ${subjectDisplay}`,
-        replyText.trim()
+        replyText.trim(),
+        replyTo?.id
       )
       if (!res || res.error) {
         toast.error(res?.error ?? 'Failed to send reply')
@@ -171,52 +180,58 @@ export default function MessageThread({ thread, currentUserId }: MessageThreadPr
       }`}
     >
       {/* Thread header – click to expand */}
-      <button onClick={handleExpand} className="flex w-full items-center gap-4 px-5 py-4 text-left">
+      <button
+        type="button"
+        onClick={handleExpand}
+        aria-expanded={expanded}
+        aria-controls={expanded ? `student-conversation-${thread.root.id}` : undefined}
+        className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 rounded-2xl px-4 py-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:items-center sm:gap-4 sm:px-5"
+      >
         <div
+          aria-hidden="true"
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ${
             thread.root.senderId === currentUserId ? 'bg-blue-800' : 'bg-slate-500'
           }`}
         >
           {userName(otherParticipant).charAt(0).toUpperCase()}
         </div>
-        <div className="flex-1 overflow-hidden">
-          <div className="flex items-center gap-2">
-            <p className="truncate text-sm font-bold text-slate-900 dark:text-slate-100">
-              {userName(otherParticipant)}
-            </p>
+        <div className="min-w-0 space-y-1">
+          <p className="text-sm font-bold break-words text-slate-900 dark:text-slate-100">
+            {userName(otherParticipant)}
+          </p>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <PresencePill peerId={otherParticipant.id} />
+            <span className="text-xs text-slate-500 dark:text-slate-400">
+              {formatTime(allMessages[allMessages.length - 1].createdAt)}
+            </span>
             {localUnreadCount > 0 && (
-              <span className="shrink-0 rounded-full bg-blue-500 px-1.5 py-0.5 text-xs font-bold text-white">
+              <span className="rounded-full bg-blue-500 px-1.5 py-0.5 text-xs font-bold text-white">
                 {localUnreadCount} new
               </span>
             )}
+            {allMessages.length > 1 && (
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                {allMessages.length} messages
+              </span>
+            )}
           </div>
-          <p className="truncate text-sm font-semibold text-slate-700">{subjectDisplay}</p>
-          <p className="truncate text-xs text-slate-400">
+          <p className="truncate text-sm font-semibold text-slate-700 dark:text-slate-300">{subjectDisplay}</p>
+          <p className="line-clamp-2 text-xs break-words text-slate-500 dark:text-slate-400 sm:line-clamp-1">
             {allMessages[allMessages.length - 1].body}
           </p>
         </div>
-        <div className="flex shrink-0 flex-col items-end gap-1.5">
-          <span className="text-xs text-slate-400">
-            {formatTime(allMessages[allMessages.length - 1].createdAt)}
-          </span>
-          {allMessages.length > 1 && (
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-              {allMessages.length} msgs
-            </span>
-          )}
-          {expanded ? (
-            <ChevronDown className="h-4 w-4 text-slate-400" />
-          ) : (
-            <ChevronRight className="h-4 w-4 text-slate-400" />
-          )}
-        </div>
+        {expanded ? (
+          <ChevronDown aria-hidden="true" className="h-4 w-4 text-slate-400" />
+        ) : (
+          <ChevronRight aria-hidden="true" className="h-4 w-4 text-slate-400" />
+        )}
       </button>
 
       {/* Expanded conversation */}
       {expanded && (
         <div
-          className="border-t border-slate-100 px-5 pt-4 pb-4 dark:border-slate-800"
+          id={`student-conversation-${thread.root.id}`}
+          className="border-t border-slate-100 px-4 pt-4 pb-4 dark:border-slate-800 sm:px-5"
           onClick={markThreadRead}
         >
           <div className="space-y-4">
@@ -225,24 +240,40 @@ export default function MessageThread({ thread, currentUserId }: MessageThreadPr
                 key={msg.id}
                 message={msg}
                 isOwn={msg.senderId === currentUserId}
-                onReply={setReplyTo}
+                onReply={(message) => {
+                  setReplyTo(message)
+                  replyInput.current?.focus()
+                }}
               />
             ))}
           </div>
 
           {/* Reply box */}
+          {replyTo && (
+            <div className="mt-4 flex items-start gap-3 rounded-xl bg-slate-100 p-3 text-sm dark:bg-slate-800">
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">Replying to {userName(replyTo.sender)}</p>
+                <p className="line-clamp-2 break-words text-slate-600 dark:text-slate-300">{replyTo.body}</p>
+              </div>
+              <button type="button" onClick={() => setReplyTo(null)} className="shrink-0 rounded px-2 py-1 text-xs font-semibold">Cancel</button>
+            </div>
+          )}
           <div className="mt-4 flex gap-2">
             <input
               type="text"
+              ref={replyInput}
+              aria-label="Reply message"
               value={replyText}
               onChange={(e) => setReplyText(e.target.value)}
               onKeyDown={(e) =>
                 e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), handleSendReply())
               }
               placeholder={`Reply to ${userName(otherParticipant)}…`}
-              className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/20 focus:outline-none dark:border-slate-700 dark:text-slate-100"
+              className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/20 focus:outline-none dark:border-slate-700 dark:text-slate-100"
             />
             <button
+              type="button"
+              aria-label="Send reply"
               onClick={handleSendReply}
               disabled={sending || !replyText.trim()}
               className="flex items-center gap-1.5 rounded-xl bg-blue-800 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[#003875] disabled:opacity-50"

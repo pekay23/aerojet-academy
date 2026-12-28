@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 export default async function TranscriptPage() {
   const session = await getAuthSession()
-  if (!session) return await redirectToLogin()
+  if (!session || session.user.role !== 'STUDENT') return await redirectToLogin()
 
   const { isFullTime, isExamOnly, isModular } = await getStudentStatus(session.user.id)
   const showEnrollments = isFullTime
@@ -40,7 +40,7 @@ export default async function TranscriptPage() {
       },
     }),
     prismaUnfiltered.enrollment.findMany({
-      where: { userId: session.user.id },
+      where: { userId: session.user.id, deletedAt: null },
       select: {
         status: true,
         completedAt: true,
@@ -49,7 +49,7 @@ export default async function TranscriptPage() {
       orderBy: { createdAt: 'asc' },
     }),
     prismaUnfiltered.examResult.findMany({
-      where: { userId: session.user.id },
+      where: { userId: session.user.id, deletedAt: null },
       select: {
         moduleCode: true,
         percentage: true,

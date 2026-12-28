@@ -10,7 +10,7 @@ import {
 import Link from 'next/link'
 
 import { getAuthSession } from '@/lib/auth/helpers'
-import prisma from '@/lib/prisma/client'
+import { prismaUnfiltered } from '@/lib/prisma/client'
 import ExamsTabs from './_components/ExamsTabs'
 import ExamHistoryTable from './_components/ExamHistoryTable'
 import {
@@ -72,7 +72,7 @@ export default async function ExamsPage({
   const tab = LEGACY_TAB_MAP[tabParam || ''] || tabParam || 'records'
 
   const session = await getAuthSession()
-  if (!session) return await redirectToLogin()
+  if (!session || session.user.role !== 'STUDENT') return await redirectToLogin()
 
   // getStudentStatus is React.cache'd, so these multiple calls will only result in 1 DB query
   const { isFullTime, isExamOnly, isModular } = await getStudentStatus(session.user.id)
@@ -81,7 +81,7 @@ export default async function ExamsPage({
   if (isFullTime && !hasAccess) {
     const [milestoneStatus, wallet, accessLevel] = await Promise.all([
       getEnrollmentMilestoneStatus(session.user.id),
-      prisma.wallet.findUnique({
+      prismaUnfiltered.wallet.findUnique({
         where: { userId: session.user.id },
         select: { availableBalance: true, reservedBalance: true, currency: true },
       }),
@@ -110,8 +110,8 @@ export default async function ExamsPage({
   if (tab === 'records') {
     try {
       ;[bookings, results, examAttendances, studentProfile] = await Promise.all([
-        prisma.examBooking.findMany({
-          where: { userId: session.user.id },
+        prismaUnfiltered.examBooking.findMany({
+          where: { userId: session.user.id, deletedAt: null },
           include: {
             exam: { include: { examComponent: { include: { course: true } } } },
             examComponent: { include: { course: true } },
@@ -126,14 +126,14 @@ export default async function ExamsPage({
           },
           orderBy: { examDate: 'desc' },
         }),
-        prisma.examResult.findMany({
-          where: { userId: session.user.id },
+        prismaUnfiltered.examResult.findMany({
+          where: { userId: session.user.id, deletedAt: null },
           include: {
             exam: { include: { examComponent: { include: { course: true } } } },
           },
           orderBy: { createdAt: 'desc' },
         }),
-        prisma.examAttendance.findMany({
+        prismaUnfiltered.examAttendance.findMany({
           where: { userId: session.user.id },
           include: {
             booking: true,
@@ -142,7 +142,7 @@ export default async function ExamsPage({
           },
           orderBy: { attendanceDate: 'desc' },
         }),
-        prisma.studentProfile.findUnique({
+        prismaUnfiltered.studentProfile.findUnique({
           where: { userId: session.user.id },
           include: { pathwayRel: true },
         }),

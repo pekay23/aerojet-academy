@@ -1,9 +1,9 @@
+import { prismaUnfiltered } from '@/lib/prisma/client'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { redirectToLogin } from '@/lib/auth/redirect-to-login'
 import { Metadata } from 'next'
 import { Users, UserPlus, Gift, Target } from 'lucide-react'
 import { getAuthSession } from '@/lib/auth/helpers'
-import prisma from '@/lib/prisma/client'
 import SetReferrerForm from './_components/SetReferrerForm'
 import { getOrCreateReferralCode } from '@/lib/referral/operations'
 import { CopyButton } from '@/components/shared/CopyButton'
@@ -21,8 +21,8 @@ export default async function AmbassadorPage() {
   // Ensure referral code exists
   const referralCode = await getOrCreateReferralCode(session.user.id)
 
-  const user = await prisma.user.findUnique({
-    where: { id: session.user.id },
+  const user = await prismaUnfiltered.user.findUnique({
+    where: { id: session.user.id, deletedAt: null },
     include: {
       referralsMade: {
         include: {

@@ -2,9 +2,9 @@
 // Derive the original locked bytes at build time; never fetch executable code.
 import { readFile, writeFile } from "node:fs/promises"
 import { createHash } from "node:crypto"
-const module = new URL(import.meta.resolve("yoga-layout/load"))
-const binarySource = new URL("../binaries/yoga-wasm-base64-esm.js", module)
-const binaryOutput = new URL("../binaries/yoga.wasm", module)
+const yogaModuleUrl = new URL(import.meta.resolve("yoga-layout/load"))
+const binarySource = new URL("../binaries/yoga-wasm-base64-esm.js", yogaModuleUrl)
+const binaryOutput = new URL("../binaries/yoga.wasm", yogaModuleUrl)
 const source = await readFile(binarySource, "utf8")
 const encoded = source.match(/data:application\/octet-stream;base64,([A-Za-z0-9+/=]+)/)?.[1]
 if (!encoded) throw new Error("Yoga WASM not found in pinned dependency")

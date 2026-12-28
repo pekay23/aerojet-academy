@@ -1,4 +1,4 @@
-import prisma from '@/lib/prisma/client'
+import { prismaUnfiltered } from '@/lib/prisma/client'
 
 /**
  * Audit 4a — student EASA license progress.
@@ -25,7 +25,7 @@ export interface LicenseProgress {
 }
 
 export async function getLicenseProgress(userId: string): Promise<LicenseProgress[]> {
-  const profile = await prisma.studentProfile.findUnique({
+  const profile = await prismaUnfiltered.studentProfile.findUnique({
     where: { userId },
     select: {
       licenseTargets: {
@@ -49,8 +49,8 @@ export async function getLicenseProgress(userId: string): Promise<LicenseProgres
 
   if (!profile || profile.licenseTargets.length === 0) return []
 
-  const passedResults = await prisma.examResult.findMany({
-    where: { userId, passed: true, examCategory: 'OFFICIAL_EASA' },
+  const passedResults = await prismaUnfiltered.examResult.findMany({
+    where: { userId, deletedAt: null, passed: true, examCategory: 'OFFICIAL_EASA' },
     select: {
       moduleCode: true,
       exam: { select: { examComponent: { select: { course: { select: { code: true } } } } } },

@@ -34,15 +34,21 @@ interface MedicalData {
 export default function MedicalPage() {
   const [data, setData] = useState<MedicalData | null>(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(false)
   const [submitting, setSubmitting] = useState(false)
 
   const fetchData = useCallback(async () => {
     try {
       const res = await fetch('/api/applicant/medical')
       const json = await res.json()
-      if (json.data) setData(json.data)
+      if (!res.ok || !json.success) {
+        setError(true)
+        return
+      }
+      setError(false)
+      setData(json.data ?? null)
     } catch {
-      // silent
+      setError(true)
     } finally {
       setLoading(false)
     }
@@ -77,6 +83,17 @@ export default function MedicalPage() {
     return (
       <div className="flex items-center justify-center py-24">
         <Loader2 className="h-8 w-8 animate-spin text-aerojet-blue" />
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div role="alert" className="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
+        <h2 className="text-lg font-black text-slate-700">Unable to load medical information</h2>
+        <button type="button" onClick={() => { setLoading(true); void fetchData() }} className="mt-4 rounded-lg bg-blue-800 px-4 py-2 text-sm font-semibold text-white">
+          Try again
+        </button>
       </div>
     )
   }

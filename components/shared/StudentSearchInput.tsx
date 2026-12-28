@@ -32,7 +32,7 @@ export function StudentSearchInput({
   const [open, setOpen] = useState(false)
   const [students, setStudents] = useState<Student[]>([])
   const [searching, setSearching] = useState(false)
-  const [selectedId, setSelectedId] = useState('')
+  const [selectedId, setSelectedId] = useState(value)
   const [activeIndex, setActiveIndex] = useState(-1)
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -42,23 +42,15 @@ export function StudentSearchInput({
   const containerRef = useRef<HTMLDivElement>(null)
   const currentGenerationRef = useRef(0)
 
-  // Sync internal selection state when the parent changes `value`.
-  // Without this, a parent reset (e.g. closing the upload dialog) cannot
-  // clear the child's stale selectedId / checkmark.
-  const prevValueRef = useRef(value)
-  useEffect(() => {
-    prevValueRef.current = value
-    if (!value) {
-      setSelectedId('')
-      setQuery('')
-      setStudents([])
-      setActiveIndex(-1)
-    } else {
-      setSelectedId(value)
-      setQuery('')
-      setActiveIndex(-1)
-    }
-  }, [value])
+  // Reset local search state when the controlled value changes.
+  const [previousValue, setPreviousValue] = useState(value)
+  if (previousValue !== value) {
+    setPreviousValue(value)
+    setSelectedId(value)
+    setQuery('')
+    setActiveIndex(-1)
+    if (!value) setStudents([])
+  }
 
   useEffect(() => {
     return () => {

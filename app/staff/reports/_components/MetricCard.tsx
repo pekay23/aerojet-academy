@@ -1,5 +1,3 @@
-'use client'
-
 import React from 'react'
 import { ArrowUpRight, ArrowDownRight } from 'lucide-react'
 import { Sparkline } from './ReportCharts'

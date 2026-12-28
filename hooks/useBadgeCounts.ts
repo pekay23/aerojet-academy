@@ -56,37 +56,35 @@ export function useBadgeCounts(
 
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
-  const fetchCounts = useCallback(async () => {
+  const fetchCounts = useCallback(async (): Promise<BadgeCounts | null> => {
     try {
       const res = await fetch('/api/badge-counts')
       if (res.ok) {
         const data = await res.json()
-        if (isValidBadgeCounts(data)) {
-          setCounts(data)
-        }
-        // Ignore malformed/error-shaped responses — keep stale counts
+        if (isValidBadgeCounts(data)) return data
       }
     } catch {
       // Silently fail — stale counts are fine
     }
+    return null
   }, [])
 
-  // Immediate refresh function for manual triggers (e.g., after marking as read)
-  const refresh = useCallback(() => {
-    fetchCounts()
+  const refresh = useCallback(async () => {
+    const data = await fetchCounts()
+    if (data) setCounts(data)
   }, [fetchCounts])
 
   useEffect(() => {
-    // Fetch immediately on mount
-    fetchCounts()
-
-    // Set up polling
-    intervalRef.current = setInterval(fetchCounts, pollInterval)
-
+    let cancelled = false
+    async function poll() {
+      const data = await fetchCounts()
+      if (!cancelled && data) setCounts(data)
+    }
+    void poll()
+    intervalRef.current = setInterval(poll, pollInterval)
     return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current)
-      }
+      cancelled = true
+      if (intervalRef.current) clearInterval(intervalRef.current)
     }
   }, [fetchCounts, pollInterval])
 

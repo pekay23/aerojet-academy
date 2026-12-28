@@ -24,6 +24,9 @@ export default defineConfig([
   globalIgnores([
     // Next.js build output
     '.next/**',
+    '.open-next/**',
+    '.wrangler/**',
+    'tmp/worker-test/**',
     'next-env.d.ts',
     'out/**',
     // Vercel deployment helpers

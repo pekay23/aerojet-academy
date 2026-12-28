@@ -2,7 +2,7 @@ import { redirectToLogin } from '@/lib/auth/redirect-to-login'
 import { FileCheck, BookOpen, Calendar, MapPin, ChevronRight } from 'lucide-react'
 
 import { getAuthSession } from '@/lib/auth/helpers'
-import prisma from '@/lib/prisma/client'
+import { prismaUnfiltered } from '@/lib/prisma/client'
 import Link from 'next/link'
 import {
   deriveBookingFulfillmentState,
@@ -11,10 +11,10 @@ import {
 
 export default async function MyBookingsTab() {
   const session = await getAuthSession()
-  if (!session) return await redirectToLogin()
+  if (!session || session.user.role !== 'STUDENT') return await redirectToLogin()
 
-  const memberships = await prisma.poolMembership.findMany({
-    where: { userId: session.user.id },
+  const memberships = await prismaUnfiltered.poolMembership.findMany({
+    where: { userId: session.user.id, deletedAt: null },
     include: {
       booking: {
         select: {
@@ -46,8 +46,8 @@ export default async function MyBookingsTab() {
   )
 
   const rolloverTargets = rolloverTargetIds.length
-    ? await prisma.examEvent.findMany({
-        where: { id: { in: rolloverTargetIds } },
+    ? await prismaUnfiltered.examEvent.findMany({
+        where: { id: { in: rolloverTargetIds }, deletedAt: null },
         select: { id: true, name: true, startDate: true },
       })
     : []
@@ -62,7 +62,7 @@ export default async function MyBookingsTab() {
   )
 
   const groupedBookings = bookingGroupRefs.length
-    ? await prisma.examBooking.findMany({
+    ? await prismaUnfiltered.examBooking.findMany({
         where: {
           userId: session.user.id,
           bookingGroupRef: { in: bookingGroupRefs },
@@ -85,7 +85,7 @@ export default async function MyBookingsTab() {
     groupFulfillmentMap.set(groupRef, hasMixedBookingGroupFulfillment(related))
   }
 
-  const wallet = await prisma.wallet.findUnique({
+  const wallet = await prismaUnfiltered.wallet.findUnique({
     where: { userId: session.user.id },
     select: { currency: true },
   })

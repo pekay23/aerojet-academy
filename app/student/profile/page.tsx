@@ -1,7 +1,7 @@
 import { redirectToLogin } from '@/lib/auth/redirect-to-login'
 import { Metadata } from 'next'
 import { getAuthSession } from '@/lib/auth/helpers'
-import prisma from '@/lib/prisma/client'
+import { prismaUnfiltered } from '@/lib/prisma/client'
 import ProfileForm from './_components/ProfileForm'
 import ProfileTabs from './_components/ProfileTabs'
 import ChangePasswordForm from '@/components/shared/ChangePasswordForm'
@@ -18,9 +18,9 @@ import { PasskeySettings } from '@/app/staff/settings/_components/PasskeySetting
 
 async function InfoTab() {
   const session = await getAuthSession()
-  if (!session) return await redirectToLogin()
+  if (!session || session.user.role !== 'STUDENT') return await redirectToLogin()
 
-  const user = await prisma.user.findUnique({
+  const user = await prismaUnfiltered.user.findUnique({
     where: { id: session.user.id },
     select: {
       id: true,
@@ -47,9 +47,9 @@ async function InfoTab() {
 
 async function SettingsTab() {
   const session = await getAuthSession()
-  if (!session) return await redirectToLogin()
+  if (!session || session.user.role !== 'STUDENT') return await redirectToLogin()
 
-  const user = await prisma.user.findUnique({
+  const user = await prismaUnfiltered.user.findUnique({
     where: { id: session.user.id },
     select: {
       settings: true,

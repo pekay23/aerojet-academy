@@ -2,7 +2,7 @@ import { redirectToLogin } from '@/lib/auth/redirect-to-login'
 import { Wallet } from 'lucide-react'
 
 import { getAuthSession } from '@/lib/auth/helpers'
-import prisma from '@/lib/prisma/client'
+import { prismaUnfiltered } from '@/lib/prisma/client'
 import { getExamPricingConfig } from '@/lib/pools/pricing-config'
 import ResitBooking from './ResitBooking'
 import { ACADEMIC_RULES } from '@/lib/constants/business-rules'
@@ -11,17 +11,18 @@ import { ACTIVE_MEMBERSHIP_STATUSES } from '@/lib/utils/constants'
 /* ── Helper: fetch common booking data ── */
 async function getBookingData(userId: string) {
   const [wallet, pricing, openEvents, _upcomingExams, examComponents] = await Promise.all([
-    prisma.wallet.findUnique({ where: { userId } }),
+    prismaUnfiltered.wallet.findUnique({ where: { userId } }),
     getExamPricingConfig(),
-    prisma.examEvent.findMany({
+    prismaUnfiltered.examEvent.findMany({
       where: {
+        deletedAt: null,
         status: { in: ['OPEN', 'DRAFT'] },
         joinDeadline: { gt: new Date() },
       },
       select: { id: true, name: true, startDate: true, endDate: true },
       orderBy: { startDate: 'asc' },
     }),
-    prisma.exam.findMany({
+    prismaUnfiltered.exam.findMany({
       where: { examDate: { gt: new Date() } },
       select: {
         id: true,
@@ -31,7 +32,7 @@ async function getBookingData(userId: string) {
       },
       orderBy: { examDate: 'asc' },
     }),
-    prisma.examComponent.findMany({
+    prismaUnfiltered.examComponent.findMany({
       select: { id: true, course: { select: { code: true, name: true } } },
       orderBy: { course: { code: 'asc' } },
     }),
@@ -51,8 +52,8 @@ async function getBookingData(userId: string) {
   )
 
   // Compute eligible components for resit: user must have failed these previously
-  const failedResults = await prisma.examResult.findMany({
-    where: { userId, passed: false },
+  const failedResults = await prismaUnfiltered.examResult.findMany({
+    where: { userId, deletedAt: null, passed: false },
     include: { exam: { include: { examComponent: true } } },
   })
 
@@ -62,8 +63,8 @@ async function getBookingData(userId: string) {
   })
 
   // Determine which components the user has "active" memberships for
-  const activeMemberships = await prisma.poolMembership.findMany({
-    where: { userId, status: { in: ACTIVE_MEMBERSHIP_STATUSES } },
+  const activeMemberships = await prismaUnfiltered.poolMembership.findMany({
+    where: { userId, deletedAt: null, status: { in: ACTIVE_MEMBERSHIP_STATUSES } },
     select: { examComponentId: true },
   })
   const activeComponentIds = new Set(
@@ -79,7 +80,7 @@ async function getBookingData(userId: string) {
 
 export default async function ResitBookingTab() {
   const session = await getAuthSession()
-  if (!session) return await redirectToLogin()
+  if (!session || session.user.role !== 'STUDENT') return await redirectToLogin()
 
   const {
     wallet: _wallet,
@@ -91,8 +92,8 @@ export default async function ResitBookingTab() {
   } = await getBookingData(session.user.id)
 
   const [failedResults, failedBookings] = await Promise.all([
-    prisma.examResult.findMany({
-      where: { userId: session.user.id, passed: false },
+    prismaUnfiltered.examResult.findMany({
+      where: { userId: session.user.id, deletedAt: null, passed: false },
       include: {
         exam: {
           include: {
@@ -102,8 +103,8 @@ export default async function ResitBookingTab() {
         },
       },
     }),
-    prisma.examBooking.findMany({
-      where: { userId: session.user.id, result: { equals: 'fail', mode: 'insensitive' } },
+    prismaUnfiltered.examBooking.findMany({
+      where: { userId: session.user.id, deletedAt: null, result: { equals: 'fail', mode: 'insensitive' } },
       include: {
         course: true,
         exam: { include: { examComponent: { include: { course: true } }, event: true } },
@@ -114,7 +115,7 @@ export default async function ResitBookingTab() {
   // Audit 4e: free-resit balance comes from real ExamBundle entitlement
   // (freeResitsIncluded / usedFreeResits) instead of guessing from pool
   // membership counts. Earliest-expiring bundle listed first.
-  const resitBundles = await prisma.examBundle.findMany({
+  const resitBundles = await prismaUnfiltered.examBundle.findMany({
     where: {
       userId: session.user.id,
       validUntil: { gt: new Date() },
@@ -193,8 +194,8 @@ export default async function ResitBookingTab() {
   })
 
   // Exclude active module memberships
-  const activeMemberships = await prisma.poolMembership.findMany({
-    where: { userId: session.user.id, status: { in: ACTIVE_MEMBERSHIP_STATUSES } },
+  const activeMemberships = await prismaUnfiltered.poolMembership.findMany({
+    where: { userId: session.user.id, deletedAt: null, status: { in: ACTIVE_MEMBERSHIP_STATUSES } },
     select: { examComponent: { select: { course: { select: { code: true } } } } },
   })
   activeMemberships.forEach((m) => {

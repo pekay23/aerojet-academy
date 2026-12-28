@@ -20,10 +20,10 @@ export default function DocumentsPage() {
     try {
       const res = await fetch('/api/applicant/documents')
       const json = await res.json()
-      if (json.data) {
+      if (json.success && json.data) {
         setData(json.data)
       } else {
-        setError(json.error || 'Failed to load documents')
+        setError(json.success ? 'No application found' : json.error || 'Failed to load documents')
       }
     } catch {
       setError('Failed to load documents')

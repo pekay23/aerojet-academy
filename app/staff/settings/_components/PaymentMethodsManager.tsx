@@ -76,24 +76,39 @@ export default function PaymentMethodsManager() {
   const [form, setForm] = useState({ ...emptyForm })
   const [submitting, setSubmitting] = useState(false)
 
+  const loadMethods = useCallback(async (): Promise<PaymentMethod[] | null> => {
+    const res = await fetch('/api/staff/payment-methods')
+    if (!res.ok) return null
+    const data = await res.json()
+    return data.data || []
+  }, [])
+
   const fetchMethods = useCallback(async () => {
     try {
-      const res = await fetch('/api/staff/payment-methods')
-      if (res.ok) {
-        const data = await res.json()
-        setMethods(data.data || [])
-      }
+      const data = await loadMethods()
+      if (data) setMethods(data)
     } catch {
       toast.error('Failed to load payment methods')
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [loadMethods])
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => {
-    fetchMethods()
-  }, [fetchMethods])
+    let cancelled = false
+    async function load() {
+      try {
+        const data = await loadMethods()
+        if (!cancelled && data) setMethods(data)
+      } catch {
+        if (!cancelled) toast.error('Failed to load payment methods')
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+    void load()
+    return () => { cancelled = true }
+  }, [loadMethods])
 
   const handleToggle = async (id: string) => {
     try {

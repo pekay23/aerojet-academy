@@ -6,6 +6,7 @@ import { prismaUnfiltered } from '@/lib/prisma/client'
 export const GET = withErrorHandler(async (_req: NextRequest, _ctx: RouteContext) => {
   const session = await getAuthSession()
   if (!session?.user?.id) return apiError('Unauthorized', 401)
+  if (session.user.role !== 'APPLICANT') return apiError('Forbidden', 403)
 
   const app = await prismaUnfiltered.application.findUnique({
     where: { userId: session.user.id },
@@ -28,12 +29,12 @@ export const GET = withErrorHandler(async (_req: NextRequest, _ctx: RouteContext
     },
   })
 
-  if (!app) return apiError('No application found', 404)
+  if (!app) return apiSuccess(null)
 
   // Only return data if user is in a medical-related stage
   const medicalStages = ['MEDICAL_PENDING', 'MEDICAL_SUBMITTED', 'MEDICAL_CLEARED', 'ENROLLED']
   if (!medicalStages.includes(app.stage)) {
-    return apiError('Medical stage not active', 400)
+    return apiSuccess(null)
   }
 
   // Get medical doc types

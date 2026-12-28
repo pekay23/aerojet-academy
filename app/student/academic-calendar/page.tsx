@@ -1,7 +1,6 @@
 import { redirectToLogin } from '@/lib/auth/redirect-to-login'
 
 import { getAuthSession } from '@/lib/auth/helpers'
-import prisma from '@/lib/prisma/client'
 import { prismaUnfiltered } from '@/lib/prisma/client'
 import { getStudentStatus } from '@/lib/access-control'
 import { Calendar as _CalendarIcon } from 'lucide-react'
@@ -10,7 +9,7 @@ import { createCalendarEvent, updateCalendarEvent, deleteCalendarEvent } from '.
 
 export default async function StudentAcademicCalendarPage() {
   const session = await getAuthSession()
-  if (!session) return await redirectToLogin()
+  if (!session || session.user.role !== 'STUDENT') return await redirectToLogin()
 
   const userId = session.user.id
 
@@ -18,14 +17,14 @@ export default async function StudentAcademicCalendarPage() {
 
   const [personalEvents, examBookings, enrollments, adminEvents, sittingAssignments] =
     await Promise.all([
-      prisma.studentCalendarEvent.findMany({
+      prismaUnfiltered.studentCalendarEvent.findMany({
         where: { userId },
         orderBy: { startDate: 'asc' },
         take: 200,
       }),
-      prisma.examBooking.findMany({ where: { userId, deletedAt: null }, take: 100 }),
-      prisma.enrollment.findMany({
-        where: { userId, status: { in: ['ACTIVE', 'APPROVED', 'ENROLLED'] } },
+      prismaUnfiltered.examBooking.findMany({ where: { userId, deletedAt: null }, take: 100 }),
+      prismaUnfiltered.enrollment.findMany({
+        where: { userId, deletedAt: null, status: { in: ['ACTIVE', 'APPROVED', 'ENROLLED'] } },
         include: { course: { include: { classes: true } } },
         take: 50,
       }),
@@ -39,7 +38,7 @@ export default async function StudentAcademicCalendarPage() {
         },
         take: 200,
       }),
-      prisma.examSittingAssignment.findMany({
+      prismaUnfiltered.examSittingAssignment.findMany({
         where: { userId, status: { not: 'CANCELLED' } },
         include: {
           sitting: {
