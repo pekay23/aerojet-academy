@@ -24,6 +24,6 @@ test('stage build ignores inherited production public URLs and provider secrets'
 })
 test('stage target and exact staged integration settings fail closed', () => {
   assert.throws(() => stagingBuildEnv({...stage,name:'aerojet-academy'},{}))
-  for(const key of ['NEXT_PUBLIC_APP_URL','NEXTAUTH_URL','SUPABASE_BACKUP_ENABLED','GOOGLE_CLIENT_ID','UPLOADTHING_APP_ID'])
+  for(const key of ['NEXT_PUBLIC_APP_URL','NEXTAUTH_URL','SUPABASE_BACKUP_ENABLED','UPLOADTHING_APP_ID'])
     assert.throws(() => stagingBuildEnv({...stage,vars:{...stage.vars,[key]:'unsafe'}},{}))
 })

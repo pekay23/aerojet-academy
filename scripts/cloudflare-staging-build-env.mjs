@@ -14,7 +14,6 @@ export function stagingBuildEnv(config, inherited = process.env) {
     NEXTAUTH_URL: STAGE_ORIGIN,
     NEXT_PUBLIC_APP_URL: STAGE_ORIGIN,
     SUPABASE_BACKUP_ENABLED: 'false',
-    GOOGLE_CLIENT_ID: 'disabled',
     UPLOADTHING_APP_ID: 'disabled',
   }
   for (const [key, value] of Object.entries(expected))

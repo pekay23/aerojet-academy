@@ -193,6 +193,7 @@ export default function LoginForm({ returnTo }: { returnTo?: string }) {
             ADMIN: '/staff',
             STAFF: '/staff',
             INSTRUCTOR: '/instructor',
+            EXAMINER: '/examiner',
             STUDENT: '/student',
             APPLICANT: '/applicant',
           }
