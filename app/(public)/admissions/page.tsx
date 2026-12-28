@@ -106,7 +106,7 @@ export default async function AdmissionsPage() {
       </div>
       {/* --- END: GRADIENT WRAPPER --- */}
 
-      <EnrollmentSteps fee={fee} currency={currency} />
+      <EnrollmentSteps fee={fee} currency={currency} isOpen={isOpen} />
 
       {/* CTA */}
       <SectionReveal>
