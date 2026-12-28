@@ -1,6 +1,6 @@
+import { requirePermission, PERMISSIONS, canManageAccount } from '@/lib/auth/permissions'
 import { NextRequest } from 'next/server'
 import { prismaUnfiltered } from '@/lib/prisma/client'
-import { requireStaff } from '@/lib/auth/helpers'
 import { apiSuccess, apiError, apiNotFound, withErrorHandler } from '@/lib/api/response'
 import { createAuditLog } from '@/lib/audit/logger'
 
@@ -13,16 +13,23 @@ import { createAuditLog } from '@/lib/audit/logger'
  */
 export const POST = withErrorHandler(
   async (req: NextRequest, context?: { params: Record<string, string> }) => {
-    const staff = await requireStaff()
+    const staff = await requirePermission(PERMISSIONS.MANAGE_USERS)
     const id = context?.params?.id
     if (!id) return apiError('User ID required')
 
     const user = await prismaUnfiltered.user.findUnique({
       where: { id },
-      select: { id: true, email: true, mustChangePassword: true, passwordChanged: true },
+      select: {
+        id: true,
+        email: true,
+        role: true,
+        mustChangePassword: true,
+        passwordChanged: true,
+      },
     })
 
     if (!user) return apiNotFound('User not found')
+    if (!canManageAccount(staff.role, user.role)) return apiError('Forbidden', 403)
 
     const newValue = !user.mustChangePassword
 
@@ -47,5 +54,5 @@ export const POST = withErrorHandler(
         ? 'Password change required on next login'
         : 'Password change bypassed — user can now log in without changing password',
     })
-  },
+  }
 )

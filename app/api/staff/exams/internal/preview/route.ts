@@ -1,6 +1,6 @@
+import { requirePermission, PERMISSIONS } from '@/lib/auth/permissions'
 import { NextRequest } from 'next/server'
 import { prismaUnfiltered } from '@/lib/prisma/client'
-import { requireStaff } from '@/lib/auth/helpers'
 import { apiSuccess, apiError, withErrorHandler } from '@/lib/api/response'
 import { ACADEMIC_RULES } from '@/lib/constants/business-rules'
 
@@ -12,7 +12,7 @@ import { ACADEMIC_RULES } from '@/lib/constants/business-rules'
  * No session is created — read-only preview for staff.
  */
 export const GET = withErrorHandler(async (req: NextRequest) => {
-  await requireStaff()
+  await requirePermission(PERMISSIONS.MANAGE_EXAMS)
 
   const bankId = req.nextUrl.searchParams.get('bankId')
   if (!bankId) return apiError('bankId is required', 400)

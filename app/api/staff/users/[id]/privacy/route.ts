@@ -1,7 +1,7 @@
+import { requirePermission, PERMISSIONS, canManageAccount } from '@/lib/auth/permissions'
 import { NextRequest } from 'next/server'
 import { z } from 'zod'
-import { withErrorHandler, apiSuccess , RouteContext } from '@/lib/api/response'
-import { requireStaff } from '@/lib/auth/helpers'
+import { withErrorHandler, apiSuccess, RouteContext } from '@/lib/api/response'
 import { prismaUnfiltered } from '@/lib/prisma/client'
 import { createAuditLog } from '@/lib/audit/logger'
 
@@ -14,17 +14,17 @@ const schema = z.object({
   showLastSeen: z.boolean(),
 })
 
-export const PATCH = withErrorHandler(async (
-  req: NextRequest, ctx?: RouteContext) => {
-  const actor = await requireStaff()
+export const PATCH = withErrorHandler(async (req: NextRequest, ctx?: RouteContext) => {
+  const actor = await requirePermission(PERMISSIONS.MANAGE_USERS)
   const { id } = (await ctx!.params) as { id: string }
   const body = schema.parse(await req.json())
 
   const before = await prismaUnfiltered.user.findUnique({
     where: { id },
-    select: { showLastSeen: true, email: true },
+    select: { showLastSeen: true, email: true, role: true },
   })
   if (!before) return apiSuccess({ updated: 0 })
+  if (!canManageAccount(actor.role, before.role)) throw new Error('Forbidden')
 
   await prismaUnfiltered.user.update({
     where: { id },

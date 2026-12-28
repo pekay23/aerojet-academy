@@ -1,7 +1,7 @@
-import { NextRequest } from 'next/server'
-import { getAuthSession } from '@/lib/auth/helpers'
+import { withErrorHandler } from '@/lib/api/response'
+import { requireStaffAccess } from '@/lib/auth/permissions'
 import { prismaUnfiltered } from '@/lib/prisma/client'
-import { apiSuccess, apiUnauthorized } from '@/lib/api/response'
+import { apiSuccess } from '@/lib/api/response'
 import { unstable_cache } from 'next/cache'
 
 interface UserCounts {
@@ -32,26 +32,27 @@ const getCachedCounts = unstable_cache(
       FROM "users"
       WHERE "deletedAt" IS NULL
     `
-    return queryResult[0] || {
-      total: 0,
-      applicantAll: 0,
-      applicantPendingPayment: 0,
-      applicantPendingApproval: 0,
-      studentAll: 0,
-      studentActive: 0,
-      studentSuspended: 0,
-      studentArchived: 0,
-      examinerAll: 0,
-    }
+    return (
+      queryResult[0] || {
+        total: 0,
+        applicantAll: 0,
+        applicantPendingPayment: 0,
+        applicantPendingApproval: 0,
+        studentAll: 0,
+        studentActive: 0,
+        studentSuspended: 0,
+        studentArchived: 0,
+        examinerAll: 0,
+      }
+    )
   },
   ['staff-users-counts'],
   { revalidate: 60 }
 )
 
-export async function GET(_req: NextRequest) {
-  const session = await getAuthSession()
-  if (!session) return apiUnauthorized()
+export const GET = withErrorHandler(async () => {
+  await requireStaffAccess()
 
   const counts = await getCachedCounts()
   return apiSuccess(counts)
-}
+})

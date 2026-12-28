@@ -1,6 +1,7 @@
+import { requirePermission } from '@/lib/auth/permissions'
+import { ADDITIONAL_PERMISSION_KEYS } from '@/lib/auth/permission-registry'
 import { NextRequest } from 'next/server'
 import { z } from 'zod'
-import { requireStaff } from '@/lib/auth/helpers'
 import { apiSuccess, apiError, withErrorHandler } from '@/lib/api/response'
 import { prismaUnfiltered } from '@/lib/prisma/client'
 import { isInternalExamSystemEnabled } from '@/lib/internal-exam/engine'
@@ -22,7 +23,7 @@ const voidSchema = z.object({
  * policy enforced by `lib/internal-exam/engine.ts:checkEligibility`.
  */
 export const POST = withErrorHandler(async (req: NextRequest) => {
-  const staff = await requireStaff()
+  const staff = await requirePermission(ADDITIONAL_PERMISSION_KEYS.EXAM_RESULTS_PUBLISH)
 
   if (!(await isInternalExamSystemEnabled())) {
     return apiError('Internal exams are not currently available', 403)

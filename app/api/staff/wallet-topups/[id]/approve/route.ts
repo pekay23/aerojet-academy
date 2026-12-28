@@ -1,6 +1,6 @@
+import { requirePermission, PERMISSIONS } from '@/lib/auth/permissions'
 import { NextRequest } from 'next/server'
 import { prismaUnfiltered } from '@/lib/prisma/client'
-import { requireStaff } from '@/lib/auth/helpers'
 import { apiSuccess, apiError, apiNotFound, withErrorHandler } from '@/lib/api/response'
 import { topUpWallet } from '@/lib/wallet/operations'
 import { createAuditLog, AuditAction } from '@/lib/audit/logger'
@@ -9,7 +9,7 @@ import { PaymentStatus } from '@prisma/client'
 // POST /api/staff/wallet-topups/[id]/approve
 export const POST = withErrorHandler(
   async (req: NextRequest, context?: { params: Record<string, string> }) => {
-    const staff = await requireStaff()
+    const staff = await requirePermission(PERMISSIONS.APPROVE_PAYMENTS)
     const id = context?.params?.id
     if (!id) return apiError('Top-up ID required')
 

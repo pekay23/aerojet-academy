@@ -1,6 +1,6 @@
+import { requirePermission, PERMISSIONS } from '@/lib/auth/permissions'
 import { NextRequest } from 'next/server'
 import { prismaUnfiltered } from '@/lib/prisma/client'
-import { requireStaff } from '@/lib/auth/helpers'
 import { apiSuccess, apiError, apiNotFound, withErrorHandler } from '@/lib/api/response'
 import { createAuditLog, AuditAction } from '@/lib/audit/logger'
 import { EnrollmentStatus, UserStatus } from '@prisma/client'
@@ -13,14 +13,17 @@ import { EnrollmentStatus, UserStatus } from '@prisma/client'
  */
 export const PATCH = withErrorHandler(
   async (req: NextRequest, context?: { params: Record<string, string> }) => {
-    const staff = await requireStaff()
+    const staff = await requirePermission(PERMISSIONS.MANAGE_ENROLLMENTS)
     const id = context?.params?.id
     if (!id) return apiError('User ID required')
 
     const body = await req.json()
     const { enrollmentStatus } = body as { enrollmentStatus: string }
 
-    if (!enrollmentStatus || !Object.values(EnrollmentStatus).includes(enrollmentStatus as EnrollmentStatus)) {
+    if (
+      !enrollmentStatus ||
+      !Object.values(EnrollmentStatus).includes(enrollmentStatus as EnrollmentStatus)
+    ) {
       return apiError(`Invalid enrollment status: ${enrollmentStatus}`)
     }
 

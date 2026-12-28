@@ -1,5 +1,5 @@
+import { requirePermission, PERMISSIONS } from '@/lib/auth/permissions'
 import { NextRequest } from 'next/server'
-import { requireStaff } from '@/lib/auth/helpers'
 import { apiSuccess, apiError, withErrorHandler, RouteContext } from '@/lib/api/response'
 import { prismaUnfiltered } from '@/lib/prisma/client'
 import { z } from 'zod'
@@ -17,19 +17,19 @@ const schema = z.object({
   isRequired: z.boolean().default(false),
   applicableProgrammes: z.array(z.string()).default([]),
   sortOrder: z.number().default(0),
-  isActive: z.boolean().default(true)
+  isActive: z.boolean().default(true),
 })
 
 export const GET = withErrorHandler(async (_req: NextRequest, _ctx: RouteContext) => {
-  await requireStaff()
+  await requirePermission(PERMISSIONS.MANAGE_SETTINGS)
   const fields = await prismaUnfiltered.customFieldDefinition.findMany({
-    orderBy: [{ appliesTo: 'asc' }, { sortOrder: 'asc' }]
+    orderBy: [{ appliesTo: 'asc' }, { sortOrder: 'asc' }],
   })
   return apiSuccess({ fields })
 })
 
 export const POST = withErrorHandler(async (req: NextRequest, _ctx: RouteContext) => {
-  await requireStaff()
+  await requirePermission(PERMISSIONS.MANAGE_SETTINGS)
   const body = await req.json()
   const result = schema.safeParse(body)
   if (!result.success) return apiError('Invalid input')

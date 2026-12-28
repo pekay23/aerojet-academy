@@ -1,12 +1,12 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { getAuthSession } from '@/lib/auth/helpers'
+import { withErrorHandler } from '@/lib/api/response'
+import { NextRequest } from 'next/server'
+import { requireStaffAccess } from '@/lib/auth/permissions'
 import { prismaUnfiltered } from '@/lib/prisma/client'
 import { apiPaginated } from '@/lib/api/response'
 import { Prisma } from '@prisma/client'
 
-export async function GET(req: NextRequest) {
-  const session = await getAuthSession()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+export const GET = withErrorHandler(async (req: NextRequest) => {
+  await requireStaffAccess()
 
   const { searchParams } = new URL(req.url)
   const status = searchParams.get('status') || 'all'
@@ -51,4 +51,4 @@ export async function GET(req: NextRequest) {
   ])
 
   return apiPaginated(students, total, page, limit)
-}
+})

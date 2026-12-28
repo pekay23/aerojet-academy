@@ -1,6 +1,7 @@
+import { requirePermission } from '@/lib/auth/permissions'
+import { ADDITIONAL_PERMISSION_KEYS } from '@/lib/auth/permission-registry'
 import { NextRequest } from 'next/server'
 import { z } from 'zod'
-import { requireStaff } from '@/lib/auth/helpers'
 import { apiSuccess, apiError, withErrorHandler } from '@/lib/api/response'
 import { prismaUnfiltered } from '@/lib/prisma/client'
 import { createAuditLog } from '@/lib/audit/logger'
@@ -19,7 +20,7 @@ const publishSchema = z.object({
  * Idempotent — sessions already published are skipped silently.
  */
 export const POST = withErrorHandler(async (req: NextRequest) => {
-  const staff = await requireStaff()
+  const staff = await requirePermission(ADDITIONAL_PERMISSION_KEYS.EXAM_RESULTS_PUBLISH)
 
   const body = await req.json()
   const parsed = publishSchema.safeParse(body)

@@ -1,6 +1,6 @@
+import { requirePermission, PERMISSIONS } from '@/lib/auth/permissions'
 import { NextRequest } from 'next/server'
 import { z } from 'zod'
-import { requireStaff } from '@/lib/auth/helpers'
 import { apiSuccess, apiError, withErrorHandler } from '@/lib/api/response'
 import { prismaUnfiltered } from '@/lib/prisma/client'
 
@@ -19,7 +19,7 @@ const querySchema = z.object({
  * small enough for a 15-30s polling cadence.
  */
 export const GET = withErrorHandler(async (req: NextRequest) => {
-  await requireStaff()
+  await requirePermission(PERMISSIONS.MANAGE_EXAMS)
 
   const url = new URL(req.url)
   const parsed = querySchema.safeParse({

@@ -1,12 +1,12 @@
+import { withErrorHandler } from '@/lib/api/response'
 import { NextRequest, NextResponse } from 'next/server'
 import { prismaUnfiltered } from '@/lib/prisma/client'
 import { PaymentStatus, Prisma } from '@prisma/client'
-import { getAuthSession } from '@/lib/auth/helpers'
+import { requireStaffAccess } from '@/lib/auth/permissions'
 import { serializePrisma } from '@/lib/utils/serialization'
 
-export async function GET(req: NextRequest) {
-  const session = await getAuthSession()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+export const GET = withErrorHandler(async (req: NextRequest) => {
+  await requireStaffAccess()
 
   const { searchParams } = new URL(req.url)
   const status = searchParams.get('status')
@@ -16,7 +16,11 @@ export async function GET(req: NextRequest) {
 
   const where: Prisma.PaymentWhereInput = {}
 
-  if (status && status !== 'ALL' && Object.values(PaymentStatus).includes(status as PaymentStatus)) {
+  if (
+    status &&
+    status !== 'ALL' &&
+    Object.values(PaymentStatus).includes(status as PaymentStatus)
+  ) {
     where.status = status as PaymentStatus
   }
 
@@ -56,4 +60,4 @@ export async function GET(req: NextRequest) {
     limit,
     payments: serializePrisma(payments),
   })
-}
+})

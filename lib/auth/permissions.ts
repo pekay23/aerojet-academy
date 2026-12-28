@@ -95,17 +95,31 @@ export async function hasPermission(
  * Accepts any string key — pass a value from `PERMISSIONS` for compile-time
  * safety, or a runtime-added custom key created via the admin UI.
  */
-export async function requirePermission(
-  permission: Permission | string
-): Promise<{ id: string; role: string }> {
+export async function requireStaffAccess(): Promise<{ id: string; role: string }> {
   const session = await getAuthSession()
   if (!session) throw new Error('Unauthorized')
-
   const user = session.user as { id: string; role: string }
   if (!['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
     throw new Error('Staff access required')
   }
+  return user
+}
 
+export function canManageAccount(actorRole: string, targetRole: string): boolean {
+  const actorLevel = ROLE_HIERARCHY[actorRole]
+  const targetLevel = ROLE_HIERARCHY[targetRole]
+  return (
+    ['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(actorRole) &&
+    actorLevel !== undefined &&
+    targetLevel !== undefined &&
+    actorLevel > targetLevel
+  )
+}
+
+export async function requirePermission(
+  permission: Permission | string
+): Promise<{ id: string; role: string }> {
+  const user = await requireStaffAccess()
   const allowed = await hasPermission(user.id, user.role, permission)
   if (!allowed) {
     throw new Error(`Permission denied: ${permission}`)

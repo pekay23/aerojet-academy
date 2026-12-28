@@ -1,5 +1,6 @@
+import { requirePermission } from '@/lib/auth/permissions'
+import { ADDITIONAL_PERMISSION_KEYS } from '@/lib/auth/permission-registry'
 import { NextRequest } from 'next/server'
-import { requireStaff } from '@/lib/auth/helpers'
 import { apiSuccess, apiError, withErrorHandler, RouteContext } from '@/lib/api/response'
 import { prismaUnfiltered } from '@/lib/prisma/client'
 import { AuditAction, createAuditLog } from '@/lib/audit/logger'
@@ -12,7 +13,7 @@ const reviewSchema = z.object({
 })
 
 export const PATCH = withErrorHandler(async (req: NextRequest, ctx?: RouteContext) => {
-  const session = await requireStaff()
+  const session = await requirePermission(ADDITIONAL_PERMISSION_KEYS.EXAM_VIOLATION_REVIEW)
   const { id, violationId } = (await ctx!.params) as { id: string; violationId: string }
   const body = reviewSchema.safeParse(await req.json())
   if (!body.success) return apiError(body.error.issues.map((i) => i.message).join('; '), 400)

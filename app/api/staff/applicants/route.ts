@@ -1,5 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { getAuthSession } from '@/lib/auth/helpers'
+import { NextRequest } from 'next/server'
+import { requireStaffAccess } from '@/lib/auth/permissions'
 import { prismaUnfiltered } from '@/lib/prisma/client'
 import { apiPaginated, withErrorHandler } from '@/lib/api/response'
 import { buildOrderBy } from '@/lib/utils/build-order-by'
@@ -13,8 +13,7 @@ const ALLOWED_SORT_KEYS = {
 type SortKey = keyof typeof ALLOWED_SORT_KEYS
 
 export const GET = withErrorHandler(async (req: NextRequest) => {
-  const session = await getAuthSession()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  await requireStaffAccess()
 
   const { searchParams } = new URL(req.url)
   const status = searchParams.get('status') // pending_payment | pending_docs | pending_approval | all

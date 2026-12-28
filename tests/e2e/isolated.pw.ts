@@ -455,3 +455,57 @@ test('shortlisting filters populated synthetic applications by programme', async
     finally { await db.end() }
   }
 })
+
+test('non-staff sessions cannot access staff records or decide applications', async ({
+  page,
+  baseURL,
+}) => {
+  test.skip(process.env.ACADEMY_TEST_STAGING === '1', 'Local synthetic authorization checks only')
+  expect(process.env.ACADEMY_E2E_LOCAL_FIXTURE).toBe('1')
+  expect(baseURL).toBe('http://127.0.0.1:8787')
+  const paths = [
+    '/api/staff/applicants',
+    '/api/staff/students',
+    '/api/staff/payments',
+    '/api/staff/users/counts',
+    '/api/staff/finance/overview',
+  ]
+  for (const role of ['Student', 'Applicant', 'Instructor', 'Examiner']) {
+    await page.context().clearCookies()
+    const csrf = await page.request.get('/api/auth/csrf')
+    const login = await page.request.post('/api/auth/callback/credentials', {
+      headers: { Origin: baseURL! },
+      form: {
+        csrfToken: (await csrf.json()).csrfToken,
+        email: role.toLowerCase() + '@test.aerojet.academy',
+        password: role + 'Test123!',
+        json: 'true',
+      },
+    })
+    expect(login.status()).toBe(200)
+    for (const path of paths)
+      expect((await page.request.get(path)).status(), role + ' ' + path).toBe(403)
+    for (const path of [
+      '/api/staff/users/nonexistent-fixture/resend-credentials',
+      '/api/staff/users/nonexistent-fixture/toggle-password-change',
+      '/api/staff/wallet-topups/nonexistent-fixture/approve',
+      '/api/staff/students/nonexistent-fixture/wallet',
+      '/api/staff/exams/internal/operations/publish',
+      '/api/staff/exams/internal/operations/void',
+      '/api/staff/exams/internal/operations/regrade',
+      '/api/staff/exams/internal/sessions/nonexistent-fixture/force-submit',
+      '/api/staff/exams/internal/banks/nonexistent-fixture/retire',
+    ]) {
+      expect((await page.request.post(path, { data: {} })).status(), role + ' ' + path).toBe(403)
+    }
+    for (const action of ['approve', 'reject']) {
+      const response = await page.request.post(
+        '/api/staff/applicants/nonexistent-fixture/' + action,
+        {
+          data: { reason: 'Synthetic authorization check' },
+        }
+      )
+      expect(response.status(), role + ' ' + action).toBe(403)
+    }
+  }
+})
