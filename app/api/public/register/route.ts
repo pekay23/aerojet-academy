@@ -1,9 +1,20 @@
 import { NextRequest } from 'next/server'
 import prisma from '@/lib/prisma/client'
 import {
-  hashPassword as _hashPassword, generateRegistrationCode, generateToken, checkRateLimit, getClientIp, } from '@/lib/auth/helpers'
+  hashPassword as _hashPassword,
+  generateRegistrationCode,
+  generateToken,
+  checkRateLimit,
+  getClientIp,
+} from '@/lib/auth/helpers'
 import { registerSchema, validateBody } from '@/lib/validation/schemas'
-import { apiCreated, apiError, apiTooManyRequests, withErrorHandler } from '@/lib/api/response'
+import {
+  apiCreated,
+  apiError,
+  apiForbidden,
+  apiTooManyRequests,
+  withErrorHandler,
+} from '@/lib/api/response'
 import { sendEmailVerificationEmail } from '@/lib/email/service'
 import { createAuditLog, AuditAction } from '@/lib/audit/logger'
 import { getRegistrationConfig } from '@/lib/settings'
@@ -17,6 +28,10 @@ export const POST = withErrorHandler(async (req: NextRequest) => {
   const ip = getClientIp(req)
   if (!checkRateLimit(`register:${ip}`, 10, 60 * 60 * 1000)) {
     return apiTooManyRequests('Too many registration attempts. Please try again later.')
+  }
+
+  if (!config.isOpen) {
+    return apiForbidden('Applications are currently suspended. Please check back later.')
   }
 
   const body = await req.json()

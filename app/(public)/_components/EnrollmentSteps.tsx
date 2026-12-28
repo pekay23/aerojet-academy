@@ -7,6 +7,7 @@ import { ArrowRight } from 'lucide-react'
 interface EnrollmentStepsProps {
   fee?: string
   currency?: string
+  isOpen: boolean
 }
 
 const SectionReveal = ({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) => (
@@ -20,7 +21,11 @@ const SectionReveal = ({ children, delay = 0 }: { children: React.ReactNode; del
   </motion.div>
 )
 
-export default function EnrollmentSteps({ fee = '350', currency = 'GHS' }: EnrollmentStepsProps) {
+export default function EnrollmentSteps({
+  fee = '350',
+  currency = 'GHS',
+  isOpen,
+}: EnrollmentStepsProps) {
   const steps = [
     {
       title: 'Register',
@@ -76,13 +81,17 @@ export default function EnrollmentSteps({ fee = '350', currency = 'GHS' }: Enrol
 
         <SectionReveal delay={0.4}>
           <div className="mt-16 text-center">
-            <Link
-              href="/register"
-              className="inline-flex h-12 items-center gap-3 bg-[#1b2430] px-8 text-[11px] font-bold tracking-[0.25em] text-white uppercase transition-colors hover:bg-[#1b2430]/90"
-            >
-              Start Application
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+            {isOpen ? (
+              <Link
+                href="/register"
+                className="inline-flex h-12 items-center gap-3 bg-[#1b2430] px-8 text-[11px] font-bold tracking-[0.25em] text-white uppercase transition-colors hover:bg-[#1b2430]/90"
+              >
+                Start Application
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            ) : (
+              <p className="text-sm text-[#1b2430]/70">Applications are currently suspended.</p>
+            )}
           </div>
         </SectionReveal>
       </div>

@@ -24,7 +24,7 @@ export default async function Home() {
 
   return (
     <div className="bg-paper">
-      <HeroSlider />
+      <HeroSlider isOpen={isOpen} />
       <TrustStrip />
 
       {/* ===== START: REPLACEMENT "WHO WE ARE" SECTION ===== */}
@@ -145,7 +145,7 @@ export default async function Home() {
 
       <Careers />
       <UnderstandingLicensing />
-      <EnrollmentSteps fee={fee} currency={currency} />
+      <EnrollmentSteps fee={fee} currency={currency} isOpen={isOpen} />
       <LatestNews />
       <Credibility />
       <HomeContact isOpen={isOpen} />

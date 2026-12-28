@@ -25,7 +25,7 @@ const slides = [
   },
 ]
 
-export default function HeroSlider() {
+export default function HeroSlider({ isOpen }: { isOpen: boolean }) {
   const [currentSlide, setCurrentSlide] = useState(0)
   const [paused, setPaused] = useState(false)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -130,7 +130,9 @@ export default function HeroSlider() {
                   size="lg"
                   className="bg-aerojet-sky inline-flex h-12 items-center gap-3 rounded-sm px-8 text-[11px] font-bold tracking-[0.25em] text-white uppercase transition hover:bg-[#1b2430]"
                 >
-                  <Link href="/register">Start Registration</Link>
+                  <Link href={isOpen ? '/register' : '/admissions'}>
+                    {isOpen ? 'Start Registration' : 'Admissions Information'}
+                  </Link>
                 </Button>
                 <Button
                   asChild
