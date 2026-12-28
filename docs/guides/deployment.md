@@ -50,7 +50,7 @@ When the full staging bundle is too slow to redeploy, the separately protected `
 
 ## Production release and secrets
 
-Promote the exact reviewed artifact, not a developer's old `.open-next` directory. Set the correct Cloudflare account and verify the target Worker name before deploying. `wrangler.jsonc` uses `keep_vars: true` to retain existing runtime variables and bindings. Required names include `DATABASE_URL`, `NEXTAUTH_SECRET`, `GOOGLE_CLIENT_SECRET`, `RESEND_API_KEY`, `UPLOADTHING_SECRET`, `CRON_SECRET`; public URL, OAuth client ID and UploadThing app ID are configured as vars. Keep `DIRECT_URL` for controlled migrations. Never print or commit secret values.
+Promote the exact reviewed artifact, not a developer's old `.open-next` directory. Set the correct Cloudflare account and verify the target Worker name before deploying. `wrangler.jsonc` uses `keep_vars: true` to retain existing runtime variables and bindings. Required names include `DATABASE_URL`, `NEXTAUTH_SECRET`, `RESEND_API_KEY`, `UPLOADTHING_SECRET`, and `CRON_SECRET`; public URL and UploadThing app ID are configured as vars. Keep `DIRECT_URL` for controlled migrations. Never print or commit secret values.
 
 Check the deployment's existing integrations before cutover:
 
