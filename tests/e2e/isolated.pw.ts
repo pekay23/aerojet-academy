@@ -364,3 +364,48 @@ test('student can mark an owned conversation as read', async ({ page, baseURL })
   await page.reload()
   await expect(page.getByRole('button', { name: /Unread conversation fixture/ }).getByText('1 new')).toHaveCount(0)
 })
+
+for (const width of [320, 448, 768, 1280]) {
+  test(`staff audit and shortlisting controls fit ${width}px`, async ({ page, baseURL }) => {
+    test.skip(process.env.ACADEMY_TEST_STAGING === '1', 'Local synthetic fixture only')
+    expect(process.env.ACADEMY_E2E_LOCAL_FIXTURE).toBe('1')
+    expect(baseURL).toBe('http://127.0.0.1:8787')
+    await page.setViewportSize({ width, height: 854 })
+    const csrf = await page.request.get('/api/auth/csrf')
+    const login = await page.request.post('/api/auth/callback/credentials', {
+      headers: { Origin: baseURL! },
+      form: { csrfToken: (await csrf.json()).csrfToken, email: 'staff@test.aerojet.academy',
+        password: 'StaffTest123!', json: 'true' },
+    })
+    expect(login.status()).toBe(200)
+    const errors: string[] = []
+    page.on('pageerror', error => errors.push(error.name))
+    page.on('console', message => { if (message.type() === 'error') errors.push('console') })
+    page.on('response', response => {
+      const url = new URL(response.url())
+      if (url.origin === baseURL && response.status() >= 400) errors.push(response.status() + ' ' + url.pathname)
+    })
+    const fits = async () => {
+      await expect.poll(() => page.evaluate(() =>
+        document.documentElement.scrollWidth <= document.documentElement.clientWidth
+      )).toBe(true)
+    }
+    await page.goto('/staff/audit-logs')
+    await expect(page.getByRole('heading', { name: 'System Audit Logs' })).toBeVisible()
+    await fits()
+    await page.goto('/staff/admissions/shortlisting')
+    await expect(page.getByRole('heading', { name: /Shortlisting Dashboard/i })).toBeVisible()
+    const search = page.getByRole('textbox', { name: 'Search applicants' })
+    await expect(search).toBeVisible()
+    await search.fill('Synthetic unmatched candidate')
+    await expect(page.getByRole('heading', { name: 'No matching applicants' }).first()).toBeVisible()
+    const filter = page.getByRole('button', { name: 'Filter', exact: true })
+    await filter.click()
+    await expect(filter).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.getByRole('combobox', { name: 'Programme' })).toHaveValue('')
+    await filter.click()
+    await expect(filter).toHaveAttribute('aria-expanded', 'false')
+    await fits()
+    expect(errors).toEqual([])
+  })
+}
