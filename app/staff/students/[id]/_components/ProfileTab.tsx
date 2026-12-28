@@ -7,41 +7,6 @@ import EditPathwayDialog from '@/app/staff/users/[id]/_components/EditPathwayDia
 import EditAcademicPeriodDialog from '@/app/staff/users/[id]/_components/EditAcademicPeriodDialog'
 import UserActionsMenu from '@/app/staff/_components/UserActionsMenu'
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 import type { SerializedStudent } from '@/lib/types/staff'
 
 type ReferralLite = {
@@ -57,10 +22,7 @@ interface Props {
   onRefresh: () => void
 }
 
-export default function ProfileTab({
-  student,
-  onRefresh,
-}: Props) {
+export default function ProfileTab({ student, onRefresh }: Props) {
   const profile = student.profile
   const sp = student.studentProfile
   const referralsReceived = (student.referralsReceived || []) as unknown as ReferralLite[]
@@ -71,10 +33,10 @@ export default function ProfileTab({
     : student.email
 
   return (
-    <div className="space-y-8">
+    <div className="min-w-0 space-y-5 sm:space-y-8">
       {/* Registration Fee Status Banner */}
       <div
-        className={`flex items-center gap-4 rounded-2xl border p-5 shadow-sm ${
+        className={`grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2 rounded-2xl border p-4 shadow-sm sm:flex sm:items-center sm:gap-4 sm:p-5 ${
           student.registrationPaid
             ? 'border-emerald-200 bg-linear-to-r from-emerald-50 to-emerald-100/50 dark:border-emerald-900/40 dark:from-emerald-950/30 dark:to-emerald-900/20'
             : 'border-amber-200 bg-linear-to-r from-amber-50 to-amber-100/50 dark:border-amber-900/40 dark:from-amber-950/30 dark:to-amber-900/20'
@@ -142,7 +104,7 @@ export default function ProfileTab({
           </p>
         </div>
         <span
-          className={`shrink-0 rounded-full px-3 py-1 text-[10px] font-black uppercase ${
+          className={`col-start-2 justify-self-start rounded-full px-3 py-1 text-[10px] font-black uppercase ${
             student.registrationPaid
               ? 'bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400'
               : 'bg-amber-500/10 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400'
@@ -156,7 +118,7 @@ export default function ProfileTab({
       <Section
         title="Personal Information"
         action={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 [&_button]:min-h-9">
             <UserActionsMenu
               userId={student.id}
               userStatus={student.status}
@@ -215,7 +177,7 @@ export default function ProfileTab({
       <Section
         title="Programme & Pathway"
         action={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {sp?.studentId && (
               <EditIdDialog
                 userId={student.id}
@@ -270,8 +232,9 @@ export default function ProfileTab({
               value={
                 sp?.licenseTargets
                   ?.map(
-                    (t: { licenseCategory: { name?: string | null; code?: string | null } | null }) =>
-                      t.licenseCategory?.name || t.licenseCategory?.code
+                    (t: {
+                      licenseCategory: { name?: string | null; code?: string | null } | null
+                    }) => t.licenseCategory?.name || t.licenseCategory?.code
                   )
                   .join(', ') ?? '—'
               }
@@ -391,9 +354,7 @@ export default function ProfileTab({
                     {referralsReceived[0]?.referrer?.profile?.firstName}{' '}
                     {referralsReceived[0]?.referrer?.profile?.lastName}
                   </p>
-                  <p className="text-xs text-slate-500">
-                    {referralsReceived[0]?.referrer?.email}
-                  </p>
+                  <p className="text-xs text-slate-500">{referralsReceived[0]?.referrer?.email}</p>
                 </div>
               </div>
             ) : (
@@ -455,14 +416,10 @@ function Section({
   action?: React.ReactNode
 }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
-      <div className="mb-4 flex items-center justify-between border-b border-slate-200/60 pb-2 dark:border-slate-700/60">
+    <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 sm:p-4 dark:border-slate-700 dark:bg-slate-900">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/60 pb-2 dark:border-slate-700/60">
         <h3 className="text-xs font-black tracking-widest text-slate-400 uppercase">{title}</h3>
-        {action && (
-          <div className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 dark:border-slate-700 dark:bg-slate-800">
-            {action}
-          </div>
-        )}
+        {action && <div className="max-w-full">{action}</div>}
       </div>
       {children}
     </div>
@@ -479,11 +436,11 @@ function Field({
   value: string
 }) {
   return (
-    <div className="rounded-xl border border-slate-200/60 bg-white px-4 py-3 dark:border-slate-700/50 dark:bg-slate-900">
+    <div className="min-w-0 rounded-xl border border-slate-200/60 bg-white px-4 py-3 dark:border-slate-700/50 dark:bg-slate-900">
       <p className="mb-1 flex items-center gap-1.5 text-[10px] font-black tracking-widest text-slate-400 uppercase">
         <Icon className="h-3 w-3" /> {label}
       </p>
-      <p className="truncate text-sm font-bold text-slate-700 dark:text-slate-200">{value}</p>
+      <p className="text-sm font-bold break-words text-slate-700 dark:text-slate-200">{value}</p>
     </div>
   )
 }

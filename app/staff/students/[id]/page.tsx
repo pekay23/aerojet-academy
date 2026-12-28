@@ -257,20 +257,20 @@ export default async function StudentManagementPage({ params, searchParams }: Pr
     : student.email[0].toUpperCase()
 
   return (
-    <div className="min-h-screen px-4 py-6 md:px-6 lg:px-8">
+    <div className="min-h-screen min-w-0 px-3 py-4 sm:px-5 sm:py-6 lg:px-8">
       {/* Header */}
-      <div className="mb-6">
+      <div className="mb-5 sm:mb-6">
         <Link
           href="/staff/users?tab=students"
-          className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-slate-400 transition-colors hover:text-slate-600"
+          className="mb-3 inline-flex min-h-10 items-center gap-2 text-sm font-bold text-slate-600 transition-colors hover:text-slate-800 dark:text-slate-400"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Students
         </Link>
 
-        <div className="flex items-start gap-5">
+        <div className="flex flex-wrap items-start gap-x-3 gap-y-4 sm:gap-x-5">
           <div className="relative">
-            <div className="bg-aerojet-blue relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl text-2xl font-black text-white shadow-lg">
+            <div className="bg-aerojet-blue relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl text-lg font-black text-white shadow-md sm:h-20 sm:w-20 sm:rounded-2xl sm:text-2xl">
               {student.profile?.profilePhotoUrl ? (
                 <ProtectedImage
                   src={proxyImageUrl(student.profile.profilePhotoUrl, 'profile-photos')}
@@ -289,24 +289,28 @@ export default async function StudentManagementPage({ params, searchParams }: Pr
               currentPhotoUrl={student.profile?.profilePhotoUrl ?? null}
             />
           </div>
-          <div className="flex-1">
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-black text-slate-800 dark:text-white">{fullName}</h1>
-              <EditProfileDialog
-                userId={student.id}
-                initialData={{
-                  firstName: student.profile?.firstName || '',
-                  middleName: student.profile?.middleName || '',
-                  lastName: student.profile?.lastName || '',
-                  email: student.email,
-                  personalEmail: student.personalEmail,
-                  phone: student.profile?.phone || '',
-                  nationality: student.profile?.nationality || '',
-                  dateOfBirth: student.profile?.dateOfBirth,
-                }}
-              />
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <h1 className="text-xl leading-tight font-black break-words text-slate-800 sm:text-2xl dark:text-white">
+                {fullName}
+              </h1>
+              <div className="[&_button]:min-h-10 [&_button]:text-slate-600 dark:[&_button]:text-slate-300">
+                <EditProfileDialog
+                  userId={student.id}
+                  initialData={{
+                    firstName: student.profile?.firstName || '',
+                    middleName: student.profile?.middleName || '',
+                    lastName: student.profile?.lastName || '',
+                    email: student.email,
+                    personalEmail: student.personalEmail,
+                    phone: student.profile?.phone || '',
+                    nationality: student.profile?.nationality || '',
+                    dateOfBirth: student.profile?.dateOfBirth,
+                  }}
+                />
+              </div>
             </div>
-            <p className="mt-0.5 flex items-center gap-2 text-sm text-slate-400">
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
               <span className="font-mono">{student.studentProfile?.studentId ?? '—'}</span>
               {student.studentProfile?.pathwayRel && (
                 <>
@@ -321,7 +325,7 @@ export default async function StudentManagementPage({ params, searchParams }: Pr
                 </>
               )}
             </p>
-            <div className="mt-2 flex items-center gap-2">
+            <div className="mt-3 flex flex-wrap items-center gap-2">
               <span
                 className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase ${
                   student.status === 'ACTIVE'
@@ -342,7 +346,7 @@ export default async function StudentManagementPage({ params, searchParams }: Pr
                 href={`/api/pdf/staff/student-transcript/${student.id}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ml-2 flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1 text-[10px] font-bold text-indigo-700 uppercase transition-colors hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300"
+                className="flex min-h-10 items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700 transition-colors hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300"
               >
                 <Download className="h-3 w-3" />
                 Transcript PDF

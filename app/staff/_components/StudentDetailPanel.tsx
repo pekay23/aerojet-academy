@@ -328,16 +328,16 @@ export default function StudentDetailPanel({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex flex-1 flex-col overflow-y-auto bg-white lg:static lg:z-0 lg:flex lg:bg-slate-50 dark:bg-slate-900 dark:lg:bg-slate-800/50 ${
+      className={`@container fixed inset-0 z-50 flex min-w-0 flex-1 flex-col overflow-y-auto bg-white lg:static lg:z-0 lg:flex lg:bg-slate-50 dark:bg-slate-900 dark:lg:bg-slate-800/50 ${
         student ? 'flex' : 'hidden'
       }`}
       style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(0,0,0,0.08) transparent' }}
     >
       {/* Profile Header */}
-      <div className="border-b border-slate-100 bg-white px-8 pt-8 pb-0 dark:border-slate-800 dark:bg-slate-900">
-        <div className="mb-6 flex items-start justify-between">
-          <div className="flex items-center gap-5">
-            <div className="bg-aerojet-blue relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl text-xl font-black text-white">
+      <div className="border-b border-slate-100 bg-white px-4 pt-5 @min-[500px]:px-6 @min-[500px]:pt-7 dark:border-slate-800 dark:bg-slate-900">
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-1 items-start gap-3 pr-10 lg:pr-0 @min-[500px]:gap-5">
+            <div className="bg-aerojet-blue relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl text-lg font-black text-white @min-[500px]:h-16 @min-[500px]:w-16 @min-[500px]:rounded-2xl @min-[500px]:text-xl">
               {currentStudent.profile?.profilePhotoUrl ? (
                 <Image
                   src={currentStudent.profile.profilePhotoUrl}
@@ -350,9 +350,11 @@ export default function StudentDetailPanel({
                 initials
               )}
             </div>
-            <div>
-              <h2 className="text-xl font-black text-slate-800 dark:text-slate-200">{fullName}</h2>
-              <p className="mt-0.5 flex items-center gap-2 text-sm text-slate-400">
+            <div className="min-w-0">
+              <h2 className="text-xl leading-snug font-black break-words text-slate-800 dark:text-slate-200">
+                {fullName}
+              </h2>
+              <p className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-slate-500">
                 <span className="font-mono">{currentStudent.studentProfile?.studentId ?? '—'}</span>
                 {currentStudent.studentProfile?.cohort && (
                   <>
@@ -361,7 +363,7 @@ export default function StudentDetailPanel({
                   </>
                 )}
               </p>
-              <div className="mt-2 flex items-center gap-2">
+              <div className="mt-2 flex flex-wrap items-center gap-2">
                 <span
                   className={`rounded-full px-2 py-0.5 text-[10px] font-black uppercase ${statusStyle}`}
                 >
@@ -375,7 +377,7 @@ export default function StudentDetailPanel({
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2 @min-[500px]:w-auto">
             <UserActionsMenu
               userId={currentStudent.id}
               userStatus={currentStudent.status}
@@ -393,7 +395,8 @@ export default function StudentDetailPanel({
             </a>
             <button
               onClick={onClose}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 lg:hidden"
+              aria-label="Close student details"
+              className="absolute top-4 right-4 flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 lg:hidden"
             >
               <X className="h-4 w-4" />
             </button>
@@ -401,12 +404,18 @@ export default function StudentDetailPanel({
         </div>
 
         {/* Tabs */}
-        <div className="relative flex gap-6 border-b border-slate-100 dark:border-slate-800">
+        <div
+          role="tablist"
+          aria-label="Student detail sections"
+          className="relative flex gap-4 overflow-x-auto border-b border-slate-100 dark:border-slate-800"
+        >
           {TABS.map((t) => (
             <button
               key={t}
+              role="tab"
+              aria-selected={tab === t}
               onClick={() => setTab(t)}
-              className={`relative pb-3 text-sm font-bold transition-all ${
+              className={`relative min-h-11 shrink-0 pb-3 text-sm font-bold transition-all ${
                 tab === t ? 'text-aerojet-blue' : 'text-slate-400 hover:text-slate-600'
               }`}
             >
@@ -424,7 +433,7 @@ export default function StudentDetailPanel({
       </div>
 
       {/* Tab Content */}
-      <div className="space-y-6 px-8 py-6">
+      <div className="space-y-5 px-4 py-5 @min-[500px]:space-y-6 @min-[500px]:px-6 @min-[500px]:py-6">
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20 text-center">
             <Loader2 className="text-aerojet-blue h-8 w-8 animate-spin" />
@@ -540,11 +549,11 @@ export default function StudentDetailPanel({
 
                 {/* Wallet Summary on Overview */}
                 <Section title="Wallet Summary">
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 gap-3 @min-[380px]:grid-cols-2">
                     <div
                       className={`rounded-xl p-3 ${Number(currentStudent.wallet?.availableBalance ?? 0) >= 0 ? 'border border-emerald-100 bg-emerald-50' : 'border border-red-100 bg-red-50'}`}
                     >
-                      <div className="flex items-center justify-between">
+                      <div className="mb-2">
                         <p className="text-[10px] font-black tracking-widest text-slate-400 uppercase">
                           Available
                         </p>
@@ -898,7 +907,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 function Grid2({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-2 gap-4">{children}</div>
+  return <div className="grid grid-cols-1 gap-3 @min-[380px]:grid-cols-2">{children}</div>
 }
 
 function Field({
@@ -911,11 +920,13 @@ function Field({
   value: string
 }) {
   return (
-    <div className="rounded-xl border border-slate-100 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
+    <div
+      className={`min-w-0 rounded-xl border border-slate-100 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 ${label.toLowerCase().includes('email') ? 'col-span-full' : ''}`}
+    >
       <p className="mb-1 flex items-center gap-1.5 text-[10px] font-black tracking-widest text-slate-400 uppercase">
         <Icon className="h-3 w-3" /> {label}
       </p>
-      <p className="truncate text-sm font-bold text-slate-700">{value}</p>
+      <p className="text-sm font-bold break-words text-slate-700">{value}</p>
     </div>
   )
 }
