@@ -108,6 +108,7 @@ export default function PeopleTabs({
         onChange={(tab) => router.push(`/staff/users?tab=${tab}`, { scroll: false })}
         layoutId="people-tab"
         ariaLabel="People management"
+        className="grid w-full max-w-full grid-cols-2 rounded-2xl min-[480px]:grid-cols-3 lg:flex lg:w-fit lg:flex-wrap lg:justify-start [&>button]:min-h-11 [&>button]:whitespace-nowrap [&>button]:focus-visible:outline-2 [&>button]:focus-visible:outline-offset-2"
       />
 
       <div>
