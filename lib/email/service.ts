@@ -90,6 +90,7 @@ interface EmailPayload {
 }
 
 export async function sendEmail(payload: EmailPayload): Promise<boolean> {
+  if (process.env.AEROJET_STAGING_MODE === 'true') return false
   if (!RESEND_API_KEY) {
     const fromAddress = await getFromEmail()
     console.warn('[Email] RESEND_API_KEY not set. Logging email instead:', payload.subject)

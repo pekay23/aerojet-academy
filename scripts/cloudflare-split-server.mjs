@@ -77,4 +77,5 @@ const stagingImport = "import app from '../.open-next/worker.js'"
 if (stagingInput.split(stagingImport).length !== 2) throw new Error('Unexpected staging wrapper import')
 const stagingOutput = stagingInput.replace(stagingImport, "import app from './worker.js'")
   .replace("from './access-gate.mjs'", "from '../cloudflare/access-gate.mjs'")
+  .replace("from './staging-isolation.mjs'", "from '../cloudflare/staging-isolation.mjs'")
 await writeFile(join(generated, 'staging.mjs'), stagingOutput)
