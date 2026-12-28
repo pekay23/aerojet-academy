@@ -100,7 +100,7 @@ export default async function RevisionRunsPage({ searchParams }: RevisionRunsPag
         ) : (
           <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
+              <table data-responsive-table="cards" className="w-full text-left text-sm">
                 <thead className="bg-slate-50 text-xs font-black text-slate-500 uppercase dark:bg-slate-800/50 dark:text-slate-400">
                   <tr>
                     <SortableTh sortKey="title" label="Run Details" />
@@ -118,7 +118,7 @@ export default async function RevisionRunsPage({ searchParams }: RevisionRunsPag
                       key={run.id}
                       className="group transition-colors hover:bg-slate-50/50 dark:hover:bg-slate-800/50"
                     >
-                      <td className="px-6 py-4">
+                      <td data-cell-label="Run Details" className="px-6 py-4">
                         <div className="font-bold text-slate-900 dark:text-slate-100">
                           {run.title}
                         </div>
@@ -128,12 +128,12 @@ export default async function RevisionRunsPage({ searchParams }: RevisionRunsPag
                           </div>
                         )}
                       </td>
-                      <td className="px-6 py-4">
+                      <td data-cell-label="Module Tag" className="px-6 py-4">
                         <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-black text-blue-700 uppercase">
                           {run.moduleTag || 'General'}
                         </span>
                       </td>
-                      <td className="px-6 py-4">
+                      <td data-cell-label="Schedule" className="px-6 py-4">
                         <div className="font-medium text-slate-700 dark:text-slate-300">
                           {format(run.startDatetime, 'MMM d, yyyy')}
                         </div>
@@ -141,7 +141,7 @@ export default async function RevisionRunsPage({ searchParams }: RevisionRunsPag
                           {format(run.startDatetime, 'HH:mm')} - {format(run.endDatetime, 'HH:mm')}
                         </div>
                       </td>
-                      <td className="px-6 py-4">
+                      <td data-cell-label="Capacity" className="px-6 py-4">
                         <div className="flex items-center gap-2">
                           <div className="flex h-1.5 w-16 overflow-hidden rounded-full bg-slate-100">
                             <div
@@ -167,10 +167,13 @@ export default async function RevisionRunsPage({ searchParams }: RevisionRunsPag
                           </div>
                         )}
                       </td>
-                      <td className="px-6 py-4 text-right font-bold text-slate-900 tabular-nums dark:text-slate-100">
+                      <td
+                        data-cell-label="Price"
+                        className="px-6 py-4 text-right font-bold text-slate-900 tabular-nums dark:text-slate-100"
+                      >
                         €{run.price.toString()}
                       </td>
-                      <td className="px-6 py-4">
+                      <td data-cell-label="Status" className="px-6 py-4">
                         <span
                           className={`rounded-full px-2 py-0.5 text-[10px] font-black uppercase ${
                             run.status === 'OPEN'
@@ -185,7 +188,7 @@ export default async function RevisionRunsPage({ searchParams }: RevisionRunsPag
                           {run.status}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-right">
+                      <td data-cell-label="Actions" className="px-6 py-4 text-right">
                         <EditRevisionRunDialog run={run} />
                       </td>
                     </tr>

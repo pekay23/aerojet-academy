@@ -496,7 +496,60 @@ function ProgrammeSchedulePanel({
           {hasTerms && (
             <Card className="overflow-hidden rounded-2xl border-slate-100 shadow-xl dark:border-slate-800">
               <CardContent className="p-0">
-                <div className="scrollbar-hide relative overflow-x-auto">
+                <div className="space-y-4 p-3 md:hidden">
+                  {Object.entries(filteredGroupedCourses).map(([category, catCourses]) => (
+                    <section key={category} className="space-y-2">
+                      <h3 className="px-1 text-xs font-bold tracking-wider text-slate-500 uppercase">
+                        {category}
+                      </h3>
+                      {catCourses.map((course) => (
+                        <details
+                          key={course.id}
+                          className="rounded-xl border border-slate-200 p-3 dark:border-slate-700"
+                        >
+                          <summary className="cursor-pointer py-1 font-semibold text-slate-900 dark:text-white">
+                            {course.code} · {course.name}
+                          </summary>
+                          <div className="mt-3 space-y-1">
+                            {filteredTerms.map((term) => {
+                              const assigned = term.courseAssignments.some(
+                                (a) => a.courseId === course.id
+                              )
+                              const id = `mobile-check-${term.id}-${course.id}`
+                              return (
+                                <div
+                                  key={term.id}
+                                  className="flex min-h-11 items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-800"
+                                >
+                                  <label htmlFor={id} className="text-sm font-medium">
+                                    Year {term.yearNumber} · Semester {term.semesterNumber}
+                                  </label>
+                                  {loading === `${term.id}-${course.id}` ? (
+                                    <Loader2 className="h-5 w-5 animate-spin" aria-label="Saving" />
+                                  ) : (
+                                    <Checkbox
+                                      id={id}
+                                      checked={assigned}
+                                      onCheckedChange={(checked) =>
+                                        onToggle(term.id, course.id, !!checked)
+                                      }
+                                    />
+                                  )}
+                                </div>
+                              )
+                            })}
+                          </div>
+                        </details>
+                      ))}
+                    </section>
+                  ))}
+                  {Object.keys(filteredGroupedCourses).length === 0 && (
+                    <p className="py-8 text-center text-sm text-slate-500">
+                      No modules found matching &quot;{search}&quot;.
+                    </p>
+                  )}
+                </div>
+                <div className="scrollbar-hide relative hidden overflow-x-auto md:block">
                   <Table>
                     <TableHeader className="bg-slate-50 dark:bg-slate-900/50">
                       <TableRow className="hover:bg-transparent">

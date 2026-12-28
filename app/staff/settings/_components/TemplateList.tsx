@@ -1,4 +1,7 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
+
+import { requestInput } from '@/lib/ui/confirm-action'
 
 import { useState, useEffect, useCallback } from 'react'
 import { toast } from 'sonner'
@@ -125,7 +128,7 @@ export default function TemplateList() {
     const template = templates.find((t) => t.id === id)
     if (!template) return
     setOpenMenuId(null)
-    const newName = prompt(`Clone "${template.name}" as:`, `${template.name} (Copy)`)
+    const newName = await requestInput(`Clone "${template.name}" as:`, `${template.name} (Copy)`)
     if (!newName || !newName.trim()) return
     setCloningId(id)
     try {
@@ -223,12 +226,12 @@ export default function TemplateList() {
       {templates.length === 0 ? (
         <div className="p-8 text-center">
           <FileText className="mx-auto mb-3 h-8 w-8 text-slate-300 dark:text-slate-600" />
-          <p className="text-sm font-bold text-slate-500">No templates yet</p>
+          <EmptyState compact title="No templates yet" />
           <p className="text-xs text-slate-400">Templates will appear here once created.</p>
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table data-responsive-table="cards" className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-slate-100 dark:border-slate-800">
                 <th className="px-6 py-3 text-[10px] font-black tracking-widest text-slate-400 uppercase">
@@ -254,7 +257,7 @@ export default function TemplateList() {
                   key={template.id}
                   className="transition-colors hover:bg-slate-50/50 dark:hover:bg-slate-800/30"
                 >
-                  <td className="px-6 py-4">
+                  <td data-cell-label="Name" className="px-6 py-4">
                     {editingId === template.id ? (
                       <div className="flex items-center gap-2">
                         <input
@@ -292,21 +295,21 @@ export default function TemplateList() {
                       </>
                     )}
                   </td>
-                  <td className="px-6 py-4">
+                  <td data-cell-label="Type" className="px-6 py-4">
                     <span
                       className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${TYPE_STYLES[template.type] || ''}`}
                     >
                       {template.type}
                     </span>
                   </td>
-                  <td className="px-6 py-4">
+                  <td data-cell-label="Status" className="px-6 py-4">
                     <span
                       className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${STATUS_STYLES[template.status] || ''}`}
                     >
                       {template.status}
                     </span>
                   </td>
-                  <td className="px-6 py-4">
+                  <td data-cell-label="Default" className="px-6 py-4">
                     {template.isDefault ? (
                       <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400">
                         <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
@@ -316,7 +319,7 @@ export default function TemplateList() {
                       <span className="text-xs text-slate-300">—</span>
                     )}
                   </td>
-                  <td className="px-6 py-4 text-right">
+                  <td data-cell-label="Actions" className="px-6 py-4 text-right">
                     <div className="relative inline-flex items-center justify-end">
                       <button
                         type="button"

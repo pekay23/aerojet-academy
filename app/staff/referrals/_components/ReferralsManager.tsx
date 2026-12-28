@@ -1,4 +1,6 @@
 'use client'
+import { requestInput } from '@/lib/ui/confirm-action'
+
 import { formatDate } from '@/lib/utils/formatters'
 
 import { useState, useTransition } from 'react'
@@ -64,7 +66,7 @@ export default function ReferralsManager({
 
   const onBulkDisqualify = async () => {
     if (selected.size === 0) return
-    const reason = prompt(`Disqualify ${selected.size} referral(s). Reason?`)
+    const reason = await requestInput(`Disqualify ${selected.size} referral(s). Reason?`)
     if (!reason) return
     await callJson(
       '/api/staff/referrals/bulk',
@@ -78,7 +80,7 @@ export default function ReferralsManager({
   }
 
   const onRevokeAmbassador = async (userId: string, name: string) => {
-    const reason = prompt(`Revoke ambassador status for ${name}. Reason?`)
+    const reason = await requestInput(`Revoke ambassador status for ${name}. Reason?`)
     if (!reason) return
     await callJson(
       `/api/staff/referrals/ambassador/${userId}/revoke`,
@@ -143,7 +145,7 @@ export default function ReferralsManager({
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <table className="w-full text-sm">
+        <table data-responsive-table="cards" className="w-full text-sm">
           <thead className="bg-slate-50 text-left text-[10px] font-black tracking-widest text-slate-400 uppercase dark:bg-slate-800">
             <tr>
               <th className="px-3 py-2">
@@ -167,14 +169,14 @@ export default function ReferralsManager({
           <tbody>
             {initialReferrals.map((r) => (
               <tr key={r.id} className="border-t border-slate-100 dark:border-slate-800">
-                <td className="px-3 py-2">
+                <td data-cell-label="Select" className="px-3 py-2">
                   <input
                     type="checkbox"
                     checked={selected.has(r.id)}
                     onChange={() => toggle(r.id)}
                   />
                 </td>
-                <td className="px-3 py-2">
+                <td data-cell-label="Referrer" className="px-3 py-2">
                   <p className="font-bold text-slate-900 dark:text-slate-100">{r.referrer.name}</p>
                   <p className="text-xs text-slate-500">{r.referrer.email}</p>
                   {r.referrer.isAmbassador && (
@@ -186,11 +188,11 @@ export default function ReferralsManager({
                     </button>
                   )}
                 </td>
-                <td className="px-3 py-2">
+                <td data-cell-label="Referee" className="px-3 py-2">
                   <p className="font-bold text-slate-900 dark:text-slate-100">{r.referee.name}</p>
                   <p className="text-xs text-slate-500">{r.referee.email}</p>
                 </td>
-                <td className="px-3 py-2">
+                <td data-cell-label="Status" className="px-3 py-2">
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-black tracking-widest uppercase ${
                       r.status === 'QUALIFIED'
@@ -203,7 +205,7 @@ export default function ReferralsManager({
                     {r.status}
                   </span>
                 </td>
-                <td className="px-3 py-2">
+                <td data-cell-label="Fraud" className="px-3 py-2">
                   <span
                     className={`inline-flex items-center gap-1 font-mono text-xs font-black ${
                       r.fraudScore >= 50
@@ -219,12 +221,14 @@ export default function ReferralsManager({
                     <p className="mt-0.5 text-[10px] text-slate-400">{r.fraudReasons.join(', ')}</p>
                   )}
                 </td>
-                <td className="px-3 py-2 text-xs text-slate-500">{formatDate(r.createdAt)}</td>
-                <td className="px-3 py-2">
+                <td data-cell-label="Created" className="px-3 py-2 text-xs text-slate-500">
+                  {formatDate(r.createdAt)}
+                </td>
+                <td data-cell-label="Actions" className="px-3 py-2">
                   <button
                     disabled={isPending || r.status === 'DISQUALIFIED'}
                     onClick={async () => {
-                      const reason = prompt('Disqualify reason?')
+                      const reason = await requestInput('Disqualify reason?')
                       if (!reason) return
                       await callJson(
                         '/api/staff/referrals/bulk',

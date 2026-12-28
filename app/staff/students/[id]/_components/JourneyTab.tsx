@@ -1,10 +1,8 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 import { useMemo } from 'react'
-import type {
-  SerializedExamResult,
-  SerializedStudent,
-} from '@/lib/types/staff'
+import type { SerializedExamResult, SerializedStudent } from '@/lib/types/staff'
 import {
   UserPlus,
   CreditCard,
@@ -240,7 +238,7 @@ export default function JourneyTab({ student }: Props) {
         </div>
 
         {events.length === 0 ? (
-          <p className="py-12 text-center text-sm text-slate-400">No journey data available yet.</p>
+          <EmptyState compact title="No journey data available yet" />
         ) : (
           <div className="relative">
             {/* Vertical line */}

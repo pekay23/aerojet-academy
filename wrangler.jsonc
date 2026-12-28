@@ -19,7 +19,6 @@
     "NODE_ENV": "production",
     "NEXT_PUBLIC_PORTAL_LIVE": "true",
     "NEXTAUTH_URL": "https://aerojet-academy.com",
-    "GOOGLE_CLIENT_ID": "907567885295-7c9e4j76kdc5rqc19b16ca7vbcfo918i.apps.googleusercontent.com",
     "UPLOADTHING_APP_ID": "gx1g03nvpo",
     "NEXT_PUBLIC_SUPABASE_URL": "https://actbrdmjmfnhxbscuotz.supabase.co",
     "NEXT_PUBLIC_APP_URL": "https://aerojet-academy.com"

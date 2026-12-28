@@ -1,3 +1,4 @@
+import { EmptyState } from '@/components/shared/EmptyState'
 import { redirectToLogin } from '@/lib/auth/redirect-to-login'
 import { Metadata } from 'next'
 import Link from 'next/link'
@@ -256,7 +257,7 @@ export default async function Page({
               ) : (
                 <div className="p-12 text-center text-slate-400">
                   <Users className="mx-auto mb-4 h-12 w-12 opacity-10" />
-                  <p className="text-sm font-medium">No students enrolled yet.</p>
+                  <EmptyState compact title="No students enrolled yet" />
                 </div>
               )}
             </div>
@@ -334,7 +335,7 @@ export default async function Page({
               ) : (
                 <div className="p-12 text-center text-slate-400">
                   <ClipboardCheck className="mx-auto mb-4 h-12 w-12 opacity-10" />
-                  <p className="text-sm font-medium">No attendance records yet.</p>
+                  <EmptyState compact title="No attendance records yet" />
                   <Link
                     href={`/instructor/attendance/${id}`}
                     className="text-aerojet-sky mt-3 inline-flex text-xs font-bold hover:underline"
@@ -364,7 +365,7 @@ export default async function Page({
             </div>
             {grades.length > 0 ? (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-175">
+                <table data-responsive-table="cards" className="w-full min-w-175">
                   <thead>
                     <tr className="border-b border-slate-50 bg-slate-50/30 dark:border-slate-800 dark:bg-slate-800/30">
                       <th className="px-6 py-3 text-left text-[10px] font-black tracking-widest text-slate-400 uppercase">
@@ -396,7 +397,7 @@ export default async function Page({
                           key={grade.id}
                           className="transition-colors hover:bg-slate-50/50 dark:hover:bg-slate-800/30"
                         >
-                          <td className="px-6 py-3">
+                          <td data-cell-label="Student" className="px-6 py-3">
                             <div className="flex items-center gap-3">
                               <div className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-[9px] font-bold text-slate-500 uppercase dark:bg-slate-800">
                                 {grade.user.profile?.firstName?.[0]}
@@ -407,18 +408,24 @@ export default async function Page({
                               </span>
                             </div>
                           </td>
-                          <td className="px-6 py-3 text-sm text-slate-700 dark:text-slate-300">
+                          <td
+                            data-cell-label="Assessment"
+                            className="px-6 py-3 text-sm text-slate-700 dark:text-slate-300"
+                          >
                             {grade.assessmentName}
                           </td>
-                          <td className="px-6 py-3">
+                          <td data-cell-label="Type" className="px-6 py-3">
                             <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500 uppercase dark:bg-slate-800">
                               {grade.assessmentType}
                             </span>
                           </td>
-                          <td className="px-6 py-3 text-right text-sm font-bold text-slate-700 tabular-nums dark:text-slate-300">
+                          <td
+                            data-cell-label="Score"
+                            className="px-6 py-3 text-right text-sm font-bold text-slate-700 tabular-nums dark:text-slate-300"
+                          >
                             {Number(grade.score)}/{Number(grade.maxScore)}
                           </td>
-                          <td className="px-6 py-3 text-right">
+                          <td data-cell-label="%" className="px-6 py-3 text-right">
                             <span
                               className={cn(
                                 'text-sm font-black tabular-nums',
@@ -428,7 +435,7 @@ export default async function Page({
                               {pct.toFixed(1)}%
                             </span>
                           </td>
-                          <td className="px-6 py-3 text-center">
+                          <td data-cell-label="Grade" className="px-6 py-3 text-center">
                             <span
                               className={cn(
                                 'inline-flex h-7 w-7 items-center justify-center rounded-lg text-[10px] font-black',
@@ -449,7 +456,7 @@ export default async function Page({
             ) : (
               <div className="p-12 text-center text-slate-400">
                 <BarChart3 className="mx-auto mb-4 h-12 w-12 opacity-10" />
-                <p className="text-sm font-medium">No grades recorded for this class yet.</p>
+                <EmptyState compact title="No grades recorded for this class yet" />
               </div>
             )}
           </>
@@ -479,7 +486,7 @@ export default async function Page({
                   Download Syllabus ({course.code})
                 </a>
               ) : (
-                <p className="text-xs text-slate-400 italic">No syllabus uploaded yet.</p>
+                <EmptyState compact title="No syllabus uploaded yet" />
               )}
             </div>
             <div className="px-6 py-5">
@@ -498,9 +505,7 @@ export default async function Page({
                   Access Course Materials
                 </a>
               ) : (
-                <p className="text-xs text-slate-400 italic">
-                  No additional materials uploaded yet.
-                </p>
+                <EmptyState compact title="No additional materials uploaded yet" />
               )}
             </div>
             {resources.length > 0 && (

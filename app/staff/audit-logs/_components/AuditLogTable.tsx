@@ -1,4 +1,5 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import TablePagination from '../../_components/TablePagination'
@@ -280,7 +281,60 @@ export default function AuditLogTable({
 
   return (
     <>
-      <div className="overflow-x-auto rounded-3xl border border-slate-200/60 bg-white shadow-xl dark:border-slate-800/80 dark:bg-[#0A0F1C]">
+      <div className="space-y-3 lg:hidden">
+        {loading ? (
+          <p
+            role="status"
+            className="rounded-xl bg-white p-4 text-sm text-slate-500 dark:bg-slate-900"
+          >
+            Loading events…
+          </p>
+        ) : paged.length === 0 ? (
+          <EmptyState compact title="No events recorded" />
+        ) : (
+          paged.map((log) => (
+            <button
+              key={log.id}
+              type="button"
+              onClick={() => setSelectedLog(log)}
+              className="block w-full rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-slate-800 dark:bg-[#0A0F1C]"
+              aria-label={`View details for ${log.action} on ${log.entity || 'system'}`}
+            >
+              <span className="flex flex-wrap items-center justify-between gap-2">
+                <span
+                  className={`rounded-lg border px-3 py-1.5 text-[10px] font-black tracking-widest uppercase ${actionStyle(log.action)}`}
+                >
+                  {log.action}
+                </span>
+                <time
+                  dateTime={log.createdAt}
+                  className="font-mono text-xs text-slate-500 dark:text-slate-400"
+                >
+                  {format(new Date(log.createdAt), 'MMM dd, yyyy · HH:mm:ss')}
+                </time>
+              </span>
+              <span className="mt-3 flex items-start gap-2 text-sm font-bold break-words text-slate-800 dark:text-slate-100">
+                <span className="shrink-0 text-slate-400" aria-hidden="true">
+                  {getEntityIcon(log.entity)}
+                </span>
+                <span className="min-w-0 [overflow-wrap:anywhere]">
+                  {log.entity || 'system_event'}
+                  {log.entityId &&
+                    ` / ${entityLabels[log.entityId] ?? log.entityId.substring(0, 8)}`}
+                </span>
+              </span>
+              <span className="mt-1 block text-sm leading-relaxed [overflow-wrap:anywhere] text-slate-600 dark:text-slate-300">
+                {log.description ?? 'System recorded action without explicit description.'}
+              </span>
+              <span className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                <span className="[overflow-wrap:anywhere]">By {getUserName(log)}</span>
+                <span className="font-mono">{log.ipAddress ?? 'INTERNAL'}</span>
+              </span>
+            </button>
+          ))
+        )}
+      </div>
+      <div className="hidden overflow-x-auto rounded-3xl border border-slate-200/60 bg-white shadow-xl lg:block dark:border-slate-800/80 dark:bg-[#0A0F1C]">
         <table className="w-full min-w-310 border-collapse">
           {/* Header Row */}
           <thead>
@@ -344,9 +398,7 @@ export default function AuditLogTable({
                         aria-hidden="true"
                       />
                     </div>
-                    <p className="font-bold text-slate-500 dark:text-slate-400">
-                      No events recorded
-                    </p>
+                    <EmptyState compact title="No events recorded" />
                     {query && (
                       <p className="mt-1 text-sm text-slate-400">Try adjusting your filters</p>
                     )}
@@ -383,11 +435,11 @@ export default function AuditLogTable({
       {selectedLog && (
         <div className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-md duration-300">
           <div
-            className="animate-in zoom-in-95 w-full max-w-2xl overflow-hidden rounded-3xl border border-white/20 bg-white/95 shadow-2xl backdrop-blur-xl duration-300 dark:border-slate-800/80 dark:bg-[#0A0F1C]/95"
+            className="animate-in zoom-in-95 max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/20 bg-white/95 shadow-2xl backdrop-blur-xl duration-300 sm:rounded-3xl dark:border-slate-800/80 dark:bg-[#0A0F1C]/95"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-slate-200/60 bg-slate-50/50 px-8 py-6 dark:border-slate-800/80 dark:bg-slate-900/50">
+            <div className="flex items-center justify-between gap-3 border-b border-slate-200/60 bg-slate-50/50 p-4 sm:px-8 sm:py-6 dark:border-slate-800/80 dark:bg-slate-900/50">
               <div className="flex items-center gap-4">
                 <div
                   className={`flex h-12 w-12 items-center justify-center rounded-2xl border shadow-inner ${actionStyle(selectedLog.action)}`}
@@ -412,7 +464,7 @@ export default function AuditLogTable({
               </button>
             </div>
 
-            <div className="p-8">
+            <div className="p-4 sm:p-8">
               {/* Context Grid */}
               <div className="mb-8 grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-2">
                 {/* Action Block */}

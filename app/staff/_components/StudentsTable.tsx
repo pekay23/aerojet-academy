@@ -1,4 +1,5 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
@@ -361,7 +362,7 @@ export default function StudentsTable({
             ) : students.length === 0 ? (
               <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
                 <GraduationCap className="mb-2 h-10 w-10 text-slate-200" />
-                <p className="text-sm font-bold text-slate-400">No students found</p>
+                <EmptyState compact title="No students found" />
               </div>
             ) : (
               paged.map((student) => {

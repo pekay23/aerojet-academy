@@ -97,7 +97,7 @@ export default async function EasaCompliancePage() {
         </CardHeader>
         <CardContent className="px-0">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table data-responsive-table="cards" className="w-full text-left text-sm">
               <thead className="bg-slate-50/50 text-[10px] font-black tracking-widest text-slate-400 uppercase dark:bg-slate-800/20">
                 <tr>
                   <th className="px-6 py-4">Module</th>
@@ -128,19 +128,30 @@ export default async function EasaCompliancePage() {
                         key={m.moduleCode}
                         className="transition-colors hover:bg-slate-50/50 dark:hover:bg-slate-800/40"
                       >
-                        <td className="px-6 py-4">
+                        <td data-cell-label="Module" className="px-6 py-4">
                           <span className="rounded-lg bg-slate-100 px-2 py-1 font-mono text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
                             {m.moduleCode}
                           </span>
                         </td>
-                        <td className="px-6 py-4 text-center font-bold text-slate-700 dark:text-slate-300">
+                        <td
+                          data-cell-label="Attempts"
+                          className="px-6 py-4 text-center font-bold text-slate-700 dark:text-slate-300"
+                        >
                           {m.totalAttempts}
                         </td>
-                        <td className="px-6 py-4 text-center font-bold text-emerald-600">
+                        <td
+                          data-cell-label="Passed"
+                          className="px-6 py-4 text-center font-bold text-emerald-600"
+                        >
                           {m.passed}
                         </td>
-                        <td className="px-6 py-4 text-center font-bold text-red-500">{m.failed}</td>
-                        <td className="px-6 py-4 text-center">
+                        <td
+                          data-cell-label="Failed"
+                          className="px-6 py-4 text-center font-bold text-red-500"
+                        >
+                          {m.failed}
+                        </td>
+                        <td data-cell-label="Pass Rate" className="px-6 py-4 text-center">
                           <div className="flex items-center justify-center gap-2">
                             <span className="text-sm font-black text-slate-700 dark:text-slate-200">
                               {m.passRate}%
@@ -159,10 +170,13 @@ export default async function EasaCompliancePage() {
                             </div>
                           </div>
                         </td>
-                        <td className="px-6 py-4 text-center font-bold text-slate-600 dark:text-slate-300">
+                        <td
+                          data-cell-label="Avg Score"
+                          className="px-6 py-4 text-center font-bold text-slate-600 dark:text-slate-300"
+                        >
                           {m.avgScore != null ? `${m.avgScore}%` : '—'}
                         </td>
-                        <td className="px-6 py-4 text-right">
+                        <td data-cell-label="Status" className="px-6 py-4 text-right">
                           <span
                             className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-black uppercase ${cfg.className}`}
                           >

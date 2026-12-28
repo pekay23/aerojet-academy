@@ -1,4 +1,5 @@
 'use client'
+import { confirmAction } from '@/lib/ui/confirm-action'
 
 import { useState, useEffect, useCallback } from 'react'
 import { Pencil, Trash2, Loader2 } from 'lucide-react'
@@ -117,7 +118,7 @@ export default function QuestionEditor({
   }
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Delete this question?')) return
+    if (!(await confirmAction('Delete this question?'))) return
     await fetch(`/api/staff/admissions/aptitude/banks/${bankId}/questions/${id}`, {
       method: 'DELETE',
     })

@@ -1,4 +1,5 @@
 'use client'
+import { requestInput } from '@/lib/ui/confirm-action'
 
 import { useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
@@ -16,18 +17,22 @@ import { format } from 'date-fns'
 import InterviewEvaluationForm from './InterviewEvaluationForm'
 import { useSort, SortHeader } from '@/lib/hooks/useSort'
 
-export default function InterviewOutcomesTable({ data }: { data: Array<{
-  id: string
-  applicantName: string
-  email: string
-  programmeChoice: string
-  intakeCycle: string
-  slot?: {
-    date: string
-    startTime: string
-  } | null
-  stage: string
-}> }) {
+export default function InterviewOutcomesTable({
+  data,
+}: {
+  data: Array<{
+    id: string
+    applicantName: string
+    email: string
+    programmeChoice: string
+    intakeCycle: string
+    slot?: {
+      date: string
+      startTime: string
+    } | null
+    stage: string
+  }>
+}) {
   const router = useRouter()
   const [processing, setProcessing] = useState<string | null>(null)
   const [evaluatingApp, setEvaluatingApp] = useState<{ id: string; name: string } | null>(null)
@@ -50,18 +55,18 @@ export default function InterviewOutcomesTable({ data }: { data: Array<{
     let score: number | undefined
 
     if (outcome !== 'NO_SHOW') {
-      const scoreInput = prompt(`Enter numeric score (0-100) for ${outcome}:`)
+      const scoreInput = await requestInput(`Enter numeric score (0-100) for ${outcome}:`)
       if (scoreInput !== null && !isNaN(parseInt(scoreInput, 10))) {
         score = parseInt(scoreInput, 10)
       }
     }
 
     if (outcome === 'FAIL' || outcome === 'NO_SHOW' || outcome === 'CONDITIONAL') {
-      const input = prompt(`Enter notes/conditions for ${outcome.replace('_', ' ')}:`)
+      const input = await requestInput(`Enter notes/conditions for ${outcome.replace('_', ' ')}:`)
       if (input === null && outcome !== 'CONDITIONAL') return
       notes = input || ''
     } else {
-      const input = prompt('Enter positive remarks (optional):')
+      const input = await requestInput('Enter positive remarks (optional):')
       if (input !== null) notes = input
     }
 
@@ -86,15 +91,40 @@ export default function InterviewOutcomesTable({ data }: { data: Array<{
   return (
     <>
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
-        <table className="w-full text-left text-sm">
+        <table data-responsive-table="cards" className="w-full text-left text-sm">
           <thead className="bg-slate-50 text-slate-500 dark:bg-slate-800/50 dark:text-slate-400">
             <tr>
-              <SortHeader label="Candidate" sortKey="applicantName" currentSort={sortConfig} onSort={requestSort} className="px-4 py-3 font-medium" />
-              <SortHeader label="Programme" sortKey="programmeChoice" currentSort={sortConfig} onSort={requestSort} className="px-4 py-3 font-medium" />
-              <SortHeader label="Slot & Time" sortKey="_slotDate" currentSort={sortConfig} onSort={requestSort} className="px-4 py-3 font-medium" />
-              <SortHeader label="Status" sortKey="stage" currentSort={sortConfig} onSort={requestSort} className="px-4 py-3 font-medium" align="center" />
+              <SortHeader
+                label="Candidate"
+                sortKey="applicantName"
+                currentSort={sortConfig}
+                onSort={requestSort}
+                className="px-4 py-3 font-medium"
+              />
+              <SortHeader
+                label="Programme"
+                sortKey="programmeChoice"
+                currentSort={sortConfig}
+                onSort={requestSort}
+                className="px-4 py-3 font-medium"
+              />
+              <SortHeader
+                label="Slot & Time"
+                sortKey="_slotDate"
+                currentSort={sortConfig}
+                onSort={requestSort}
+                className="px-4 py-3 font-medium"
+              />
+              <SortHeader
+                label="Status"
+                sortKey="stage"
+                currentSort={sortConfig}
+                onSort={requestSort}
+                className="px-4 py-3 font-medium"
+                align="center"
+              />
               <th className="px-4 py-3 font-medium">Evaluate</th>
-              <th className="px-4 py-3 font-medium text-right">Record Outcome</th>
+              <th className="px-4 py-3 text-right font-medium">Record Outcome</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -110,21 +140,24 @@ export default function InterviewOutcomesTable({ data }: { data: Array<{
                   key={row.id}
                   className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50"
                 >
-                  <td className="px-4 py-4">
+                  <td data-cell-label="Candidate" className="px-4 py-4">
                     <div className="font-bold text-slate-900 dark:text-white">
                       {row.applicantName}
                     </div>
                     <div className="text-xs text-slate-500">{row.email}</div>
                   </td>
-                  <td className="px-4 py-4 text-slate-600 dark:text-slate-300">
+                  <td
+                    data-cell-label="Programme"
+                    className="px-4 py-4 text-slate-600 dark:text-slate-300"
+                  >
                     {row.programmeChoice}
                     <div className="text-xs text-slate-500">{row.intakeCycle}</div>
                   </td>
-                  <td className="px-4 py-4">
+                  <td data-cell-label="Slot & Time" className="px-4 py-4">
                     {row.slot ? (
                       <div>
                         <div className="flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-300">
-                          <Calendar className="h-3.5 w-3.5 text-aerojet-blue" />
+                          <Calendar className="text-aerojet-blue h-3.5 w-3.5" />
                           {format(new Date(row.slot.date), 'MMM d, yyyy')}
                         </div>
                         <div className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
@@ -138,7 +171,7 @@ export default function InterviewOutcomesTable({ data }: { data: Array<{
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-4">
+                  <td data-cell-label="Status" className="px-4 py-4">
                     <span
                       className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold ${
                         row.stage === 'INTERVIEW_COMPLETED'
@@ -151,18 +184,16 @@ export default function InterviewOutcomesTable({ data }: { data: Array<{
                       {row.stage.replace('INTERVIEW_', '')}
                     </span>
                   </td>
-                  <td className="px-4 py-4">
+                  <td data-cell-label="Evaluate" className="px-4 py-4">
                     <button
-                      onClick={() =>
-                        setEvaluatingApp({ id: row.id, name: row.applicantName })
-                      }
+                      onClick={() => setEvaluatingApp({ id: row.id, name: row.applicantName })}
                       className="flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-900/50 dark:bg-indigo-900/20 dark:text-indigo-400"
                     >
                       <ClipboardList className="h-3.5 w-3.5" />
                       Evaluate
                     </button>
                   </td>
-                  <td className="px-4 py-4 text-right">
+                  <td data-cell-label="Record Outcome" className="px-4 py-4 text-right">
                     {row.slot && row.stage !== 'INTERVIEW_COMPLETED' ? (
                       <div className="flex items-center justify-end gap-2">
                         <button

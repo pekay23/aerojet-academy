@@ -217,7 +217,7 @@ export default async function CertificatesPage({
           </div>
           {examResults.length > 0 ? (
             <div className="overflow-x-auto rounded-2xl border border-slate-100 dark:border-slate-800">
-              <table className="w-full text-sm">
+              <table data-responsive-table="cards" className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-slate-100 bg-slate-50/80 text-left dark:border-slate-800 dark:bg-slate-900/50">
                     <SortableTh sortKey="module" label="Module" />
@@ -230,16 +230,25 @@ export default async function CertificatesPage({
                 <tbody className="divide-y divide-slate-50 dark:divide-slate-800">
                   {examResults.map((r) => (
                     <tr key={r.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                      <td className="px-4 py-3 font-mono font-bold text-slate-800 dark:text-slate-200">
+                      <td
+                        data-cell-label="Module"
+                        className="px-4 py-3 font-mono font-bold text-slate-800 dark:text-slate-200"
+                      >
                         {courseCode(r)}
                       </td>
-                      <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                      <td
+                        data-cell-label="Exam"
+                        className="px-4 py-3 text-slate-600 dark:text-slate-300"
+                      >
                         {courseName(r)}
                       </td>
-                      <td className="px-4 py-3 text-center font-mono font-black tabular-nums">
+                      <td
+                        data-cell-label="Score"
+                        className="px-4 py-3 text-center font-mono font-black tabular-nums"
+                      >
                         {r.percentage != null ? `${r.percentage}%` : '—'}
                       </td>
-                      <td className="px-4 py-3 text-center">
+                      <td data-cell-label="Result" className="px-4 py-3 text-center">
                         <span
                           className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase ${
                             r.passed ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
@@ -248,7 +257,10 @@ export default async function CertificatesPage({
                           {r.passed ? 'Pass' : 'Fail'}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-center text-xs text-slate-500 tabular-nums">
+                      <td
+                        data-cell-label="Date"
+                        className="px-4 py-3 text-center text-xs text-slate-500 tabular-nums"
+                      >
                         {format(r.exam?.examDate ?? r.createdAt, 'MMM d, yyyy')}
                       </td>
                     </tr>

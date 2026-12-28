@@ -1,4 +1,5 @@
 'use client'
+import { confirmAction } from '@/lib/ui/confirm-action'
 
 import { useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
@@ -96,10 +97,12 @@ export default function TestInterface({ session }: TestInterfaceProps) {
         <div className="flex items-center gap-4">
           <TestTimer expiresAt={session.expiresAt} onExpire={handleTimeExpire} />
           <button
-            onClick={() => {
+            onClick={async () => {
               if (
                 !allAnswered &&
-                !confirm('You have unanswered questions. Are you sure you want to submit?')
+                !(await confirmAction(
+                  'You have unanswered questions. Are you sure you want to submit?'
+                ))
               )
                 return
               handleSubmit()

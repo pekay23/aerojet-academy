@@ -1,14 +1,11 @@
 import assert from 'node:assert/strict'
 
+import { stagingSmokeHeaders, STAGING_ORIGIN } from './cloudflare-smoke-access.mjs'
+
 const base = new URL(process.argv[2] || 'http://127.0.0.1:8787')
-const headers = { 'User-Agent': 'AerojetAcademyReleaseSmoke/1.0' }
-if (base.hostname === 'aerojet-academy-staging.mazisiparkes.workers.dev') {
-  assert.equal(base.protocol, 'https:')
-  assert(process.env.STAGING_TOKEN, 'Missing staging token')
-  headers['x-academy-staging'] = process.env.STAGING_TOKEN
-  const denied = await fetch(new URL('/api/health', base), { redirect: 'manual' })
-  assert.equal(denied.status, 404, 'Staging must be private')
-}
+let headers = { 'User-Agent': 'AerojetAcademyReleaseSmoke/1.0' }
+if (base.hostname === new URL(STAGING_ORIGIN).hostname)
+  headers = await stagingSmokeHeaders(base, headers)
 async function get(path, status = 200) {
   const res = await fetch(new URL(path, base), { headers, redirect: 'manual', signal: AbortSignal.timeout(20000) })
   if (res.status !== status) {

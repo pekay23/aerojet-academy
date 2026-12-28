@@ -1,3 +1,4 @@
+import { EmptyState } from '@/components/shared/EmptyState'
 import { redirectToLogin } from '@/lib/auth/redirect-to-login'
 import { Metadata } from 'next'
 import Link from 'next/link'
@@ -107,9 +108,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             ) : (
               <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center dark:border-slate-800 dark:bg-slate-900/50">
                 <Info className="mx-auto mb-2 h-5 w-5 text-slate-300" />
-                <p className="text-xs font-medium text-slate-400 italic">
-                  No syllabus document uploaded yet.
-                </p>
+                <EmptyState compact title="No syllabus document uploaded yet" />
               </div>
             )}
           </div>
@@ -160,9 +159,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             ) : (
               <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center dark:border-slate-800 dark:bg-slate-900/50">
                 <Info className="mx-auto mb-2 h-5 w-5 text-slate-300" />
-                <p className="text-xs font-medium text-slate-400 italic">
-                  No additional materials uploaded yet.
-                </p>
+                <EmptyState compact title="No additional materials uploaded yet" />
               </div>
             )}
           </div>

@@ -164,7 +164,7 @@ export default function Part145Manager({
 
       {/* Transfers list */}
       <section className="overflow-x-auto rounded-2xl border border-slate-100 dark:border-slate-800">
-        <table className="w-full text-sm">
+        <table data-responsive-table="cards" className="w-full text-sm">
           <thead>
             <tr className="border-b border-slate-100 bg-slate-50/80 text-left dark:border-slate-800 dark:bg-slate-900/50">
               <th className="px-4 py-3 text-[10px] font-black tracking-widest text-slate-400 uppercase">
@@ -188,16 +188,19 @@ export default function Part145Manager({
                 : t.user.email
               return (
                 <tr key={t.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                  <td className="px-4 py-3">
+                  <td data-cell-label="Student" className="px-4 py-3">
                     <div className="font-medium text-slate-800 dark:text-slate-200">{name}</div>
                     <div className="text-xs text-slate-400">
                       {t.user.studentProfile?.studentId ?? t.user.email}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                  <td
+                    data-cell-label="Part-145"
+                    className="px-4 py-3 text-slate-600 dark:text-slate-300"
+                  >
                     {t.organisation.name}
                   </td>
-                  <td className="px-4 py-3 text-center">
+                  <td data-cell-label="Status" className="px-4 py-3 text-center">
                     <span
                       className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase ${
                         STATUS_STYLE[t.status] ?? 'bg-slate-100 text-slate-500'
@@ -209,7 +212,7 @@ export default function Part145Manager({
                       <p className="mt-1 text-xs text-red-500">{t.rejectedReason}</p>
                     )}
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-cell-label="Actions" className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1.5">
                       {(t.status === 'DATA_PACKAGED' || t.status === 'INITIATED') && (
                         <button

@@ -18,10 +18,15 @@ import {
   Sun,
   Moon,
   Monitor,
+  Search,
+  Bell,
+  Mail,
 } from 'lucide-react'
 import { ElementType } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { PortalNavigationSearch } from './PortalNavigationSearch'
+import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet'
 
 export type SidebarLinkItem = {
   type?: 'link'
@@ -77,12 +82,42 @@ function segmentToLabel(segment: string): string {
 function MobileTopBar({
   portalLabel,
   onOpenMenu,
+  onOpenSearch,
 }: {
   portalLabel: string
   onOpenMenu: () => void
+  onOpenSearch: () => void
 }) {
   const pathname = usePathname()
-  const portalRoots = ['staff', 'student', 'instructor', 'applicant']
+  const portalRoots = ['staff', 'student', 'instructor', 'applicant', 'examiner']
+  const root = pathname.split('/')[1]
+  const [unread, setUnread] = useState({ notifications: false, messages: false })
+  useEffect(() => {
+    if (!portalRoots.includes(root)) return
+    const media = window.matchMedia('(max-width: 1023px)')
+    let active = true
+    const refresh = () => {
+      if (!media.matches) return
+      fetch(`/api/${root}/topbar-items`)
+        .then((response) => (response.ok ? response.json() : null))
+        .then((data) => {
+          if (active && data)
+            setUnread({
+              notifications: (data.notifications ?? []).some(
+                (item: { isRead: boolean }) => !item.isRead
+              ),
+              messages: (data.messages ?? []).some((item: { isRead: boolean }) => !item.isRead),
+            })
+        })
+        .catch(() => {})
+    }
+    refresh()
+    media.addEventListener('change', refresh)
+    return () => {
+      active = false
+      media.removeEventListener('change', refresh)
+    }
+  }, [root, pathname])
   const segments = pathname
     .split('/')
     .filter((s) => Boolean(s) && !s.startsWith('(') && !s.endsWith(')'))
@@ -94,11 +129,11 @@ function MobileTopBar({
   const currentPageLabel = displaySegments.length === 0 ? 'Dashboard' : null
 
   return (
-    <div className="border-border/50 fixed top-0 right-0 left-0 z-40 flex items-center gap-3 border-b bg-white/80 px-4 py-3 backdrop-blur-lg lg:hidden dark:bg-slate-900/80">
+    <div className="border-border/50 fixed top-0 right-0 left-0 z-40 flex items-center gap-2 border-b bg-white/95 px-3 py-2 backdrop-blur-lg lg:hidden dark:bg-slate-900/95">
       {/* Hamburger */}
       <button
         onClick={onOpenMenu}
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white shadow-md transition-transform active:scale-95 dark:bg-slate-700"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white shadow-md transition-transform active:scale-95 dark:bg-slate-700"
         aria-label="Open navigation menu"
       >
         <Menu className="h-4 w-4" aria-hidden="true" />
@@ -133,8 +168,36 @@ function MobileTopBar({
         )}
       </nav>
 
-      {/* Portal label - pushed to end */}
-      <span className="ml-auto text-[9px] font-black tracking-widest text-slate-500 uppercase dark:text-slate-400">
+      <div className="ml-auto flex shrink-0 items-center gap-1">
+        <button
+          type="button"
+          onClick={onOpenSearch}
+          aria-label="Search portal pages"
+          className="hover:bg-accent flex h-11 w-11 items-center justify-center rounded-lg"
+        >
+          <Search className="h-5 w-5" />
+        </button>
+        {portalRoots.includes(root) &&
+          (
+            [
+              ['notifications', 'Notifications', Bell],
+              ['messages', 'Messages', Mail],
+            ] as const
+          ).map(([key, label, Icon]) => (
+            <Link
+              key={key}
+              href={`/${root}/${key}`}
+              aria-label={`${label}${unread[key] ? ', unread items' : ''}`}
+              className="hover:bg-accent relative flex h-11 w-11 items-center justify-center rounded-lg"
+            >
+              <Icon className="h-5 w-5" />
+              {unread[key] && (
+                <span className="absolute top-2 right-2 h-2.5 w-2.5 rounded-full bg-blue-600 ring-2 ring-white dark:ring-slate-900" />
+              )}
+            </Link>
+          ))}
+      </div>
+      <span className="hidden text-xs font-bold text-slate-500 uppercase sm:inline dark:text-slate-400">
         {portalLabel.replace(' Portal', '')}
       </span>
     </div>
@@ -567,6 +630,7 @@ function renderSidebarContent({
   forceFull = false,
   onBack,
   backLabel,
+  onOpenSearch,
 }: {
   isCollapsed: boolean
   setIsCollapsed: (c: boolean) => void
@@ -591,6 +655,7 @@ function renderSidebarContent({
   forceFull?: boolean
   onBack?: () => void
   backLabel?: string
+  onOpenSearch: () => void
 }) {
   const collapsed = forceFull ? false : isCollapsed
 
@@ -671,6 +736,24 @@ function renderSidebarContent({
           scrollbarColor: 'rgba(255,255,255,0.08) transparent',
         }}
       >
+        <button
+          type="button"
+          onClick={() => {
+            setMobileOpen(false)
+            onOpenSearch()
+          }}
+          aria-label="Search portal pages"
+          title="Search portal pages"
+          className={`border-sidebar-border text-sidebar-foreground/80 hover:bg-sidebar-accent mb-3 flex min-h-11 w-full items-center gap-3 rounded-xl border px-3 text-sm ${collapsed ? 'justify-center' : ''}`}
+        >
+          <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {!collapsed && (
+            <>
+              <span>Search pages</span>
+              <kbd className="ml-auto text-xs opacity-70">⌘ K</kbd>
+            </>
+          )}
+        </button>
         {onBack && (
           <button
             onClick={onBack}
@@ -783,8 +866,21 @@ export default function DashboardSidebar({
   const [_mounted, setMounted] = useState(false)
   const [openGroups, setOpenGroups] = useState<string[]>([])
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   const [isCollapsed, setIsCollapsed] = useState(false)
   const [hoveredItem, setHoveredItem] = useState<string | null>(null)
+
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setMobileOpen(false)
+        setSearchOpen(true)
+      }
+    }
+    window.addEventListener('keydown', handleShortcut)
+    return () => window.removeEventListener('keydown', handleShortcut)
+  }, [])
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -863,69 +959,68 @@ export default function DashboardSidebar({
           appVersion,
           onBack,
           backLabel,
+          onOpenSearch: () => setSearchOpen(true),
         })}
       </aside>
 
       {/* Mobile Top Bar */}
-      <MobileTopBar portalLabel={portalLabel} onOpenMenu={() => setMobileOpen(true)} />
+      <MobileTopBar
+        portalLabel={portalLabel}
+        onOpenMenu={() => setMobileOpen(true)}
+        onOpenSearch={() => setSearchOpen(true)}
+      />
 
-      {/* Mobile Sidebar */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-60 bg-black/60 lg:hidden"
-              onClick={() => setMobileOpen(false)}
-            />
-            <motion.aside
-              initial={{ x: '-100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="bg-sidebar border-sidebar-border fixed inset-y-0 left-0 z-70 flex w-72 flex-col border-r shadow-2xl lg:hidden"
-            >
-              <button
-                onClick={() => setMobileOpen(false)}
-                className="text-sidebar-foreground/60 absolute top-5 right-5 z-80 flex h-9 w-9 items-center justify-center rounded-xl bg-white/5 transition-all hover:bg-white/10 hover:text-white"
-                title="Close sidebar"
-                aria-label="Close sidebar"
-              >
-                <X className="h-5 w-5" aria-hidden="true" />
-              </button>
-              <div className="flex-1 overflow-y-auto">
-                {renderSidebarContent({
-                  isCollapsed,
-                  setIsCollapsed,
-                  links,
-                  basePath,
-                  portalLabel,
-                  portalColor,
-                  userName,
-                  userRole,
-                  userImage,
-                  userMenuItems,
-                  openGroups,
-                  toggleGroup,
-                  isActivePath,
-                  isGroupActive,
-                  setMobileOpen,
-                  hoveredItem,
-                  setHoveredItem,
-                  theme,
-                  setTheme,
-                  forceFull: true,
-                  appVersion,
-                  onBack,
-                  backLabel,
-                })}
-              </div>
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
+      {/* Mobile navigation uses a modal sheet for keyboard and focus management. */}
+      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+        <SheetContent
+          side="left"
+          className="bg-sidebar text-sidebar-foreground w-72 max-w-[90vw] gap-0 p-0 lg:hidden"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            if (!searchOpen)
+              document
+                .querySelector<HTMLButtonElement>('[aria-label="Open navigation menu"]')
+                ?.focus()
+          }}
+        >
+          <SheetTitle className="sr-only">{portalLabel} navigation</SheetTitle>
+          <SheetDescription className="sr-only">Browse pages in your portal.</SheetDescription>
+          <div className="h-full overflow-y-auto">
+            {renderSidebarContent({
+              isCollapsed,
+              setIsCollapsed,
+              links,
+              basePath,
+              portalLabel,
+              portalColor,
+              userName,
+              userRole,
+              userImage,
+              userMenuItems,
+              openGroups,
+              toggleGroup,
+              isActivePath,
+              isGroupActive,
+              setMobileOpen,
+              hoveredItem,
+              setHoveredItem,
+              theme,
+              setTheme,
+              forceFull: true,
+              appVersion,
+              onBack,
+              backLabel,
+              onOpenSearch: () => setSearchOpen(true),
+            })}
+          </div>
+        </SheetContent>
+      </Sheet>
+      <PortalNavigationSearch
+        links={links}
+        basePath={basePath}
+        open={searchOpen}
+        onOpenChange={setSearchOpen}
+      />
     </>
   )
 }

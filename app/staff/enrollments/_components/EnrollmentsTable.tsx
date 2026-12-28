@@ -144,7 +144,7 @@ export default function EnrollmentsTable({ enrollments, total }: EnrollmentsTabl
         />
       </div>
       <div className="rounded-md border bg-white shadow-sm dark:bg-slate-900">
-        <Table>
+        <Table data-responsive-table="cards">
           <TableHeader>
             <TableRow>
               <TableHead className="w-12 px-6">
@@ -187,7 +187,7 @@ export default function EnrollmentsTable({ enrollments, total }: EnrollmentsTabl
                   key={enrollment.id}
                   className={selectedIds.includes(enrollment.id) ? 'bg-aerojet-blue/5' : ''}
                 >
-                  <TableCell className="px-6">
+                  <TableCell data-cell-label="Select" className="px-6">
                     <button
                       id={`select-enrollment-${enrollment.id}`}
                       name={`select-enrollment-${enrollment.id}`}
@@ -204,7 +204,7 @@ export default function EnrollmentsTable({ enrollments, total }: EnrollmentsTabl
                       )}
                     </button>
                   </TableCell>
-                  <TableCell>
+                  <TableCell data-cell-label="Student">
                     <div className="flex flex-col text-sm">
                       <span className="text-aerojet-blue font-bold dark:text-white">
                         {enrollment.user.profile
@@ -222,7 +222,7 @@ export default function EnrollmentsTable({ enrollments, total }: EnrollmentsTabl
                       </span>
                     </div>
                   </TableCell>
-                  <TableCell>
+                  <TableCell data-cell-label="Course">
                     <div className="flex flex-col text-sm">
                       <span className="font-bold text-slate-700 dark:text-slate-200">
                         {enrollment.course.name}
@@ -232,15 +232,18 @@ export default function EnrollmentsTable({ enrollments, total }: EnrollmentsTabl
                       </span>
                     </div>
                   </TableCell>
-                  <TableCell>
+                  <TableCell data-cell-label="Status">
                     <Badge className={getStatusColor(enrollment.status)} variant="secondary">
                       {enrollment.status}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-sm">
+                  <TableCell data-cell-label="Enrolled Date" className="text-sm">
                     {format(new Date(enrollment.enrolledAt), 'MMM d, yyyy')}
                   </TableCell>
-                  <TableCell className="text-sm font-bold text-slate-700 dark:text-slate-200">
+                  <TableCell
+                    data-cell-label="Amount Paid"
+                    className="text-sm font-bold text-slate-700 dark:text-slate-200"
+                  >
                     {enrollment.amountPaid !== null && enrollment.amountPaid !== undefined
                       ? `€${Number(enrollment.amountPaid).toFixed(2)}`
                       : '€0.00'}

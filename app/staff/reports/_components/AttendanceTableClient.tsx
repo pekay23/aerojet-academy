@@ -91,7 +91,7 @@ export function AttendanceTableClient({
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
+        <table data-responsive-table="cards" className="w-full text-left text-sm">
           <thead className="bg-slate-50/50 text-[10px] font-black tracking-widest text-slate-400 uppercase dark:bg-slate-800/20">
             <tr>
               <th className="px-6 py-4">Date</th>
@@ -117,18 +117,27 @@ export function AttendanceTableClient({
                   key={record.id}
                   className="group transition-all duration-150 ease-out hover:bg-slate-50/50 dark:hover:bg-slate-800/40"
                 >
-                  <td className="px-6 py-4 font-mono text-xs font-bold text-slate-400">
+                  <td
+                    data-cell-label="Date"
+                    className="px-6 py-4 font-mono text-xs font-bold text-slate-400"
+                  >
                     {format(new Date(record.date), 'MMM d, yyyy')}
                   </td>
-                  <td className="text-aerojet-blue px-6 py-4 font-black dark:text-slate-100">
+                  <td
+                    data-cell-label="Student"
+                    className="text-aerojet-blue px-6 py-4 font-black dark:text-slate-100"
+                  >
                     {record.user.profile
                       ? `${record.user.profile.firstName} ${record.user.profile.lastName}`
                       : record.user.email}
                   </td>
-                  <td className="px-6 py-4 font-bold text-slate-400">
+                  <td
+                    data-cell-label="Module / Event"
+                    className="px-6 py-4 font-bold text-slate-400"
+                  >
                     {record.class?.name || 'Unknown Class'}
                   </td>
-                  <td className="px-6 py-4 text-center">
+                  <td data-cell-label="Status" className="px-6 py-4 text-center">
                     <span
                       className={`rounded-lg px-2 py-0.5 text-[10px] font-black uppercase ${
                         record.status === 'PRESENT'
@@ -141,7 +150,10 @@ export function AttendanceTableClient({
                       {record.status}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-right font-mono text-xs text-slate-400">
+                  <td
+                    data-cell-label="Time"
+                    className="px-6 py-4 text-right font-mono text-xs text-slate-400"
+                  >
                     {format(new Date(record.createdAt), 'HH:mm')}
                   </td>
                 </tr>

@@ -1,4 +1,5 @@
 'use client'
+import { confirmAction } from '@/lib/ui/confirm-action'
 
 import { useState, useEffect } from 'react'
 
@@ -32,7 +33,10 @@ export function BundlePurchaseCard() {
   }, [])
 
   const handlePurchase = async (bundleType: 'TWO_SEAT' | 'FOUR_SEAT') => {
-    if (!confirm(`Purchase ${bundleType === 'TWO_SEAT' ? '2-Seat' : '4-Seat'} bundle?`)) return
+    if (
+      !(await confirmAction(`Purchase ${bundleType === 'TWO_SEAT' ? '2-Seat' : '4-Seat'} bundle?`))
+    )
+      return
     setPurchasing(bundleType)
     try {
       const res = await fetch('/api/applicant/exam-only/bundles', {

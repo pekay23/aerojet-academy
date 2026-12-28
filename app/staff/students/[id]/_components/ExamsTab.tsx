@@ -813,22 +813,25 @@ export default function ExamsTab({
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-slate-100 dark:border-slate-800">
-          <table className="w-full text-sm">
+          <table data-responsive-table="cards" className="w-full text-sm">
             <thead>
               <tr className="border-b border-slate-100 bg-slate-50/80 dark:border-slate-800 dark:bg-slate-900/50">
-                <th
-                  className="hover:text-aerojet-blue cursor-pointer px-4 py-3 text-left text-[10px] font-black tracking-widest text-slate-400 uppercase"
-                  onClick={() => handleSort('moduleCode')}
-                >
-                  <span className="flex items-center gap-1">
-                    Module
-                    {sortBy === 'moduleCode' &&
-                      (sortOrder === 'asc' ? (
-                        <ArrowUp className="h-3 w-3" />
-                      ) : (
-                        <ArrowDown className="h-3 w-3" />
-                      ))}
-                  </span>
+                <th className="hover:text-aerojet-blue cursor-pointer px-4 py-3 text-left text-[10px] font-black tracking-widest text-slate-400 uppercase">
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1.5 rounded focus-visible:outline-2"
+                    onClick={() => handleSort('moduleCode')}
+                  >
+                    <span className="flex items-center gap-1">
+                      Module
+                      {sortBy === 'moduleCode' &&
+                        (sortOrder === 'asc' ? (
+                          <ArrowUp className="h-3 w-3" />
+                        ) : (
+                          <ArrowDown className="h-3 w-3" />
+                        ))}
+                    </span>
+                  </button>
                 </th>
                 <th className="px-4 py-3 text-left text-[10px] font-black tracking-widest text-slate-400 uppercase">
                   Exam / Event
@@ -839,47 +842,56 @@ export default function ExamsTab({
                 <th className="px-4 py-3 text-center text-[10px] font-black tracking-widest text-slate-400 uppercase">
                   Attempt
                 </th>
-                <th
-                  className="hover:text-aerojet-blue cursor-pointer px-4 py-3 text-left text-[10px] font-black tracking-widest text-slate-400 uppercase"
-                  onClick={() => handleSort('examDate')}
-                >
-                  <span className="flex items-center gap-1">
-                    Date
-                    {sortBy === 'examDate' &&
-                      (sortOrder === 'asc' ? (
-                        <ArrowUp className="h-3 w-3" />
-                      ) : (
-                        <ArrowDown className="h-3 w-3" />
-                      ))}
-                  </span>
+                <th className="hover:text-aerojet-blue cursor-pointer px-4 py-3 text-left text-[10px] font-black tracking-widest text-slate-400 uppercase">
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1.5 rounded focus-visible:outline-2"
+                    onClick={() => handleSort('examDate')}
+                  >
+                    <span className="flex items-center gap-1">
+                      Date
+                      {sortBy === 'examDate' &&
+                        (sortOrder === 'asc' ? (
+                          <ArrowUp className="h-3 w-3" />
+                        ) : (
+                          <ArrowDown className="h-3 w-3" />
+                        ))}
+                    </span>
+                  </button>
                 </th>
-                <th
-                  className="hover:text-aerojet-blue cursor-pointer px-4 py-3 text-center text-[10px] font-black tracking-widest text-slate-400 uppercase"
-                  onClick={() => handleSort('score')}
-                >
-                  <span className="flex items-center justify-center gap-1">
-                    Score
-                    {sortBy === 'score' &&
-                      (sortOrder === 'asc' ? (
-                        <ArrowUp className="h-3 w-3" />
-                      ) : (
-                        <ArrowDown className="h-3 w-3" />
-                      ))}
-                  </span>
+                <th className="hover:text-aerojet-blue cursor-pointer px-4 py-3 text-center text-[10px] font-black tracking-widest text-slate-400 uppercase">
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1.5 rounded focus-visible:outline-2"
+                    onClick={() => handleSort('score')}
+                  >
+                    <span className="flex items-center justify-center gap-1">
+                      Score
+                      {sortBy === 'score' &&
+                        (sortOrder === 'asc' ? (
+                          <ArrowUp className="h-3 w-3" />
+                        ) : (
+                          <ArrowDown className="h-3 w-3" />
+                        ))}
+                    </span>
+                  </button>
                 </th>
-                <th
-                  className="hover:text-aerojet-blue cursor-pointer px-4 py-3 text-center text-[10px] font-black tracking-widest text-slate-400 uppercase"
-                  onClick={() => handleSort('result')}
-                >
-                  <span className="flex items-center justify-center gap-1">
-                    Result
-                    {sortBy === 'result' &&
-                      (sortOrder === 'asc' ? (
-                        <ArrowUp className="h-3 w-3" />
-                      ) : (
-                        <ArrowDown className="h-3 w-3" />
-                      ))}
-                  </span>
+                <th className="hover:text-aerojet-blue cursor-pointer px-4 py-3 text-center text-[10px] font-black tracking-widest text-slate-400 uppercase">
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1.5 rounded focus-visible:outline-2"
+                    onClick={() => handleSort('result')}
+                  >
+                    <span className="flex items-center justify-center gap-1">
+                      Result
+                      {sortBy === 'result' &&
+                        (sortOrder === 'asc' ? (
+                          <ArrowUp className="h-3 w-3" />
+                        ) : (
+                          <ArrowDown className="h-3 w-3" />
+                        ))}
+                    </span>
+                  </button>
                 </th>
                 <th className="px-4 py-3 text-center text-[10px] font-black tracking-widest text-slate-400 uppercase">
                   Booking
@@ -898,7 +910,7 @@ export default function ExamsTab({
                   key={record.id}
                   className="transition-all duration-150 ease-out hover:bg-white/80 dark:hover:bg-slate-800/40"
                 >
-                  <td className="px-4 py-3">
+                  <td data-cell-label="Module" className="px-4 py-3">
                     {editingId === record.id ? (
                       <select
                         value={editData.moduleCode ?? record.moduleCode}
@@ -931,7 +943,10 @@ export default function ExamsTab({
                       })()
                     )}
                   </td>
-                  <td className="max-w-50 px-4 py-3 text-xs text-slate-500">
+                  <td
+                    data-cell-label="Exam / Event"
+                    className="max-w-50 px-4 py-3 text-xs text-slate-500"
+                  >
                     <div className="flex flex-col">
                       <span className="truncate font-medium text-slate-800 dark:text-slate-200">
                         {record.examName}
@@ -948,7 +963,7 @@ export default function ExamsTab({
                       )}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-center">
+                  <td data-cell-label="Category" className="px-4 py-3 text-center">
                     {editingId === record.id ? (
                       <select
                         value={editData.examCategory ?? record.examCategory ?? 'OFFICIAL_EASA'}
@@ -975,7 +990,7 @@ export default function ExamsTab({
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-center">
+                  <td data-cell-label="Attempt" className="px-4 py-3 text-center">
                     {editingId === record.id ? (
                       <select
                         value={
@@ -1005,7 +1020,7 @@ export default function ExamsTab({
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-xs text-slate-500">
+                  <td data-cell-label="Date" className="px-4 py-3 text-xs text-slate-500">
                     {editingId === record.id ? (
                       <input
                         type="date"
@@ -1028,7 +1043,7 @@ export default function ExamsTab({
                       '—'
                     )}
                   </td>
-                  <td className="px-4 py-3 text-center">
+                  <td data-cell-label="Score" className="px-4 py-3 text-center">
                     {editingId === record.id ? (
                       <input
                         type="number"
@@ -1055,7 +1070,7 @@ export default function ExamsTab({
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-center">
+                  <td data-cell-label="Result" className="px-4 py-3 text-center">
                     {record.result ? (
                       <span
                         className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase ${
@@ -1072,7 +1087,7 @@ export default function ExamsTab({
                       <span className="text-xs text-slate-400">—</span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-center">
+                  <td data-cell-label="Booking" className="px-4 py-3 text-center">
                     {editingId === record.id ? (
                       <select
                         value={editData.attemptType}
@@ -1094,7 +1109,7 @@ export default function ExamsTab({
                       </span>
                     ) : null}
                   </td>
-                  <td className="px-4 py-3 text-center">
+                  <td data-cell-label="Status" className="px-4 py-3 text-center">
                     <div className="flex flex-col items-center gap-1">
                       {isMissedBooking(record) && (
                         <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[9px] font-black text-amber-700 uppercase">
@@ -1131,7 +1146,7 @@ export default function ExamsTab({
                       )}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td data-cell-label="Actions" className="px-4 py-3 text-right">
                     {record.source === 'booking' && (
                       <div className="flex items-center justify-end gap-1">
                         {editingId === record.id ? (

@@ -8,7 +8,7 @@ await mkdir(dir, { recursive: true })
 const vars = {
   NODE_ENV: 'production', DATABASE_URL: database, NEXTAUTH_URL: origin,
   NEXT_PUBLIC_APP_URL: origin, NEXTAUTH_SECRET: crypto.randomUUID(), CRON_SECRET: crypto.randomUUID(),
-  GOOGLE_CLIENT_ID: 'test', GOOGLE_CLIENT_SECRET: 'test', RESEND_API_KEY: 're_test',
+  RESEND_API_KEY: 're_test',
   UPLOADTHING_SECRET: 'test', UPLOADTHING_APP_ID: 'test', SUPABASE_BACKUP_ENABLED: 'false',
 }
 const config = JSON.parse(await readFile('wrangler.jsonc','utf8'))

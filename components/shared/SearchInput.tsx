@@ -29,6 +29,8 @@ export function SearchInput({
     <div className={`relative ${className || ''}`}>
       <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
       <Input
+        type="search"
+        aria-label={placeholder.replace(/\.{3}$|…$/, '')}
         value={value}
         onChange={(e) => setValue(e.target.value)}
         placeholder={placeholder}
@@ -36,6 +38,7 @@ export function SearchInput({
       />
       {value && (
         <button
+          type="button"
           aria-label="Clear search"
           onClick={() => setValue('')}
           className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2"

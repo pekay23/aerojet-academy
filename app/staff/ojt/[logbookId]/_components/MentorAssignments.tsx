@@ -1,4 +1,5 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 import { useState } from 'react'
 import { toast } from 'sonner'
@@ -185,9 +186,7 @@ export default function MentorAssignments({
             </div>
           )
         })}
-        {mentorAssignments.length === 0 && (
-          <p className="text-xs text-slate-400">No mentors assigned yet.</p>
-        )}
+        {mentorAssignments.length === 0 && <EmptyState compact title="No mentors assigned yet" />}
       </div>
       <div className="mt-4 flex gap-2">
         <select

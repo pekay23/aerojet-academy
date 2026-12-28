@@ -89,11 +89,20 @@ export default function ClassSchedulePage({ bankId }: { bankId: string }) {
       if (!cancelled) setLoading(false)
     }
     load()
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+    }
   }, [fetchSchedules, fetchAvailableClasses, fetchBankSebConfig])
 
   const resetForm = () => {
-    setForm({ classId: '', scheduledStart: '', scheduledEnd: '', allowLateStart: false, isActive: true, sebRequired: false })
+    setForm({
+      classId: '',
+      scheduledStart: '',
+      scheduledEnd: '',
+      allowLateStart: false,
+      isActive: true,
+      sebRequired: false,
+    })
     setEditingId(null)
     setShowForm(false)
   }
@@ -157,7 +166,9 @@ export default function ClassSchedulePage({ bankId }: { bankId: string }) {
             <Shield className="h-5 w-5 text-blue-700 dark:text-blue-300" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">SEB Configuration</h3>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              SEB Configuration
+            </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Lockdown settings applied to all SEB-required sessions for this exam bank.
             </p>
@@ -165,10 +176,17 @@ export default function ClassSchedulePage({ bankId }: { bankId: string }) {
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Lockdown Level</label>
+            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              Lockdown Level
+            </label>
             <select
               value={bankConfig.lockdownLevel || 'strict'}
-              onChange={(e) => setBankConfig({ ...bankConfig, lockdownLevel: e.target.value as BankSebConfig['lockdownLevel'] })}
+              onChange={(e) =>
+                setBankConfig({
+                  ...bankConfig,
+                  lockdownLevel: e.target.value as BankSebConfig['lockdownLevel'],
+                })
+              }
               className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
             >
               <option value="standard">Standard</option>
@@ -181,7 +199,9 @@ export default function ClassSchedulePage({ bankId }: { bankId: string }) {
               <input
                 type="checkbox"
                 checked={bankConfig.enablePrintScreen ?? false}
-                onChange={(e) => setBankConfig({ ...bankConfig, enablePrintScreen: e.target.checked })}
+                onChange={(e) =>
+                  setBankConfig({ ...bankConfig, enablePrintScreen: e.target.checked })
+                }
                 className="h-4 w-4 rounded border-slate-300 text-blue-600"
               />
               Block Print Screen
@@ -190,7 +210,9 @@ export default function ClassSchedulePage({ bankId }: { bankId: string }) {
               <input
                 type="checkbox"
                 checked={bankConfig.enableClipboard ?? false}
-                onChange={(e) => setBankConfig({ ...bankConfig, enableClipboard: e.target.checked })}
+                onChange={(e) =>
+                  setBankConfig({ ...bankConfig, enableClipboard: e.target.checked })
+                }
                 className="h-4 w-4 rounded border-slate-300 text-blue-600"
               />
               Block Clipboard
@@ -201,7 +223,9 @@ export default function ClassSchedulePage({ bankId }: { bankId: string }) {
               <input
                 type="checkbox"
                 checked={bankConfig.enableExitSequencer ?? false}
-                onChange={(e) => setBankConfig({ ...bankConfig, enableExitSequencer: e.target.checked })}
+                onChange={(e) =>
+                  setBankConfig({ ...bankConfig, enableExitSequencer: e.target.checked })
+                }
                 className="h-4 w-4 rounded border-slate-300 text-blue-600"
               />
               Enable Exit Sequencer
@@ -210,7 +234,9 @@ export default function ClassSchedulePage({ bankId }: { bankId: string }) {
               <input
                 type="checkbox"
                 checked={bankConfig.enableDeveloperTools ?? false}
-                onChange={(e) => setBankConfig({ ...bankConfig, enableDeveloperTools: e.target.checked })}
+                onChange={(e) =>
+                  setBankConfig({ ...bankConfig, enableDeveloperTools: e.target.checked })
+                }
                 className="h-4 w-4 rounded border-slate-300 text-blue-600"
               />
               Block Dev Tools
@@ -237,20 +263,34 @@ export default function ClassSchedulePage({ bankId }: { bankId: string }) {
             </label>
           </div>
           <div className="md:col-span-2">
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Allowed Applications (one per line)</label>
+            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              Allowed Applications (one per line)
+            </label>
             <textarea
               value={(bankConfig.allowedApplications || []).join('\n')}
-              onChange={(e) => setBankConfig({ ...bankConfig, allowedApplications: e.target.value.split('\n').filter(Boolean) })}
+              onChange={(e) =>
+                setBankConfig({
+                  ...bankConfig,
+                  allowedApplications: e.target.value.split('\n').filter(Boolean),
+                })
+              }
               rows={3}
               placeholder="e.g.&#10;calc.exe&#10;notepad.exe"
               className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
             />
           </div>
           <div className="md:col-span-2">
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Blocked Applications (one per line)</label>
+            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              Blocked Applications (one per line)
+            </label>
             <textarea
               value={(bankConfig.blockedApplications || []).join('\n')}
-              onChange={(e) => setBankConfig({ ...bankConfig, blockedApplications: e.target.value.split('\n').filter(Boolean) })}
+              onChange={(e) =>
+                setBankConfig({
+                  ...bankConfig,
+                  blockedApplications: e.target.value.split('\n').filter(Boolean),
+                })
+              }
               rows={3}
               placeholder="e.g.&#10;chrome.exe&#10;firefox.exe"
               className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
@@ -272,11 +312,15 @@ export default function ClassSchedulePage({ bankId }: { bankId: string }) {
         <div>
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">Class Scheduling</h2>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Schedule exams for specific classes. Students can only start exams within the scheduled window.
+            Schedule exams for specific classes. Students can only start exams within the scheduled
+            window.
           </p>
         </div>
         <button
-          onClick={() => { resetForm(); setShowForm(true) }}
+          onClick={() => {
+            resetForm()
+            setShowForm(true)
+          }}
           className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-700"
         >
           <Plus className="h-4 w-4" />
@@ -291,12 +335,14 @@ export default function ClassSchedulePage({ bankId }: { bankId: string }) {
           </h3>
           <div className="grid gap-4 md:grid-cols-2">
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Class</label>
+              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                Class
+              </label>
               <select
                 value={form.classId}
                 onChange={(e) => setForm({ ...form, classId: e.target.value })}
                 disabled={!!editingId}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white disabled:opacity-50"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
               >
                 <option value="">Select a class...</option>
                 {availableClasses
@@ -309,7 +355,9 @@ export default function ClassSchedulePage({ bankId }: { bankId: string }) {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Start (UTC)</label>
+              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                Start (UTC)
+              </label>
               <input
                 type="datetime-local"
                 value={form.scheduledStart}
@@ -318,7 +366,9 @@ export default function ClassSchedulePage({ bankId }: { bankId: string }) {
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">End (UTC)</label>
+              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                End (UTC)
+              </label>
               <input
                 type="datetime-local"
                 value={form.scheduledEnd}
@@ -357,7 +407,8 @@ export default function ClassSchedulePage({ bankId }: { bankId: string }) {
                 <div>
                   <span className="font-bold">Require Safe Exam Browser (SEB)</span>
                   <span className="ml-2 text-xs text-amber-600 dark:text-amber-400">
-                    Students must use SEB to start this exam. Config files will be generated per session.
+                    Students must use SEB to start this exam. Config files will be generated per
+                    session.
                   </span>
                 </div>
               </label>
@@ -382,46 +433,69 @@ export default function ClassSchedulePage({ bankId }: { bankId: string }) {
       )}
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700">
-        <table className="w-full text-left text-sm">
+        <table data-responsive-table="cards" className="w-full text-left text-sm">
           <thead className="bg-slate-50 dark:bg-slate-800">
             <tr>
               <th className="px-4 py-3 font-semibold text-slate-600 dark:text-slate-300">Class</th>
               <th className="px-4 py-3 font-semibold text-slate-600 dark:text-slate-300">Start</th>
               <th className="px-4 py-3 font-semibold text-slate-600 dark:text-slate-300">End</th>
-              <th className="px-4 py-3 font-semibold text-slate-600 dark:text-slate-300">Late Start</th>
+              <th className="px-4 py-3 font-semibold text-slate-600 dark:text-slate-300">
+                Late Start
+              </th>
               <th className="px-4 py-3 font-semibold text-slate-600 dark:text-slate-300">SEB</th>
               <th className="px-4 py-3 font-semibold text-slate-600 dark:text-slate-300">Status</th>
-              <th className="px-4 py-3 font-semibold text-slate-600 dark:text-slate-300">Actions</th>
+              <th className="px-4 py-3 font-semibold text-slate-600 dark:text-slate-300">
+                Actions
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
             {schedules.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-slate-500 dark:text-slate-400">
+                <td
+                  colSpan={7}
+                  className="px-4 py-8 text-center text-slate-500 dark:text-slate-400"
+                >
                   No schedules yet. Click "Add Schedule" to create one.
                 </td>
               </tr>
             ) : (
               schedules.map((schedule) => (
                 <tr key={schedule.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                  <td className="px-4 py-3">
-                    <div className="font-medium text-slate-900 dark:text-white">{schedule.class.name}</div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">{schedule.class.course.code}</div>
+                  <td data-cell-label="Class" className="px-4 py-3">
+                    <div className="font-medium text-slate-900 dark:text-white">
+                      {schedule.class.name}
+                    </div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                      {schedule.class.course.code}
+                    </div>
                   </td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                  <td
+                    data-cell-label="Start"
+                    className="px-4 py-3 text-slate-600 dark:text-slate-300"
+                  >
                     {schedule.scheduledStart ? formatDateTime(schedule.scheduledStart) : '—'}
                   </td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                  <td
+                    data-cell-label="End"
+                    className="px-4 py-3 text-slate-600 dark:text-slate-300"
+                  >
                     {schedule.scheduledEnd ? formatDateTime(schedule.scheduledEnd) : '—'}
                   </td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                  <td
+                    data-cell-label="Late Start"
+                    className="px-4 py-3 text-slate-600 dark:text-slate-300"
+                  >
                     {schedule.allowLateStart ? (
                       <CheckCircle2 className="h-4 w-4 text-green-600" />
                     ) : (
                       <XCircle className="h-4 w-4 text-slate-400" />
                     )}
                   </td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                  <td
+                    data-cell-label="SEB"
+                    className="px-4 py-3 text-slate-600 dark:text-slate-300"
+                  >
                     {schedule.sebRequired ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2 py-1 text-xs font-medium text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
                         <Lock className="h-3 w-3" />
@@ -431,7 +505,7 @@ export default function ClassSchedulePage({ bankId }: { bankId: string }) {
                       <span className="text-slate-400">—</span>
                     )}
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-cell-label="Status" className="px-4 py-3">
                     <span
                       className={`rounded-full px-2 py-1 text-xs font-medium ${
                         schedule.isActive
@@ -442,7 +516,7 @@ export default function ClassSchedulePage({ bankId }: { bankId: string }) {
                       {schedule.isActive ? 'Active' : 'Inactive'}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-cell-label="Actions" className="px-4 py-3">
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => handleEdit(schedule)}

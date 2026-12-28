@@ -223,7 +223,7 @@ function EventsTabContent({
 
       <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table data-responsive-table="cards" className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-xs font-bold text-slate-500 uppercase dark:bg-slate-800/50 dark:text-slate-400">
               <tr>
                 <th className="px-6 py-4">Event</th>
@@ -264,12 +264,12 @@ function EventsTabContent({
                       key={event.id}
                       className="group transition-all duration-150 ease-out hover:bg-white/80 dark:hover:bg-slate-800/40"
                     >
-                      <td className="px-6 py-4">
+                      <td data-cell-label="Event" className="px-6 py-4">
                         <div className="font-bold text-slate-900 dark:text-slate-100">
                           {event.name}
                         </div>
                       </td>
-                      <td className="px-6 py-4">
+                      <td data-cell-label="Status" className="px-6 py-4">
                         <span
                           className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-black tracking-wide uppercase ${
                             event.status === 'OPEN'
@@ -284,20 +284,20 @@ function EventsTabContent({
                           {event.status}
                         </span>
                       </td>
-                      <td className="px-6 py-4">
+                      <td data-cell-label="Date & Venue" className="px-6 py-4">
                         <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
                           <Calendar className="text-aerojet-blue h-3.5 w-3.5" />
                           {format(new Date(event.startDate), 'MMM d')} –{' '}
                           {format(new Date(event.endDate), 'MMM d, yyyy')}
                         </div>
                       </td>
-                      <td className="px-6 py-4">
+                      <td data-cell-label="Pools / Candidates" className="px-6 py-4">
                         <div className="font-medium text-slate-700">{event._count.pools} Pools</div>
                         <div className="text-xs text-slate-500 dark:text-slate-400">
                           {totalCandidates} / {totalCapacity} Pool Occupancy
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-right">
+                      <td data-cell-label="Actions" className="px-6 py-4 text-right">
                         <Link
                           href={`/staff/exams/events/${event.id}`}
                           className="hover:border-aerojet-blue/30 hover:bg-aerojet-blue/5 hover:text-aerojet-blue dark:hover:border-aerojet-blue/50 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[10px] font-black tracking-wider text-slate-600 uppercase shadow-sm transition-all dark:border-slate-800 dark:bg-slate-900"
@@ -462,7 +462,7 @@ function ResultsTabContent({
 
       <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table data-responsive-table="cards" className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-xs font-bold text-slate-500 uppercase dark:bg-slate-800/50 dark:text-slate-400">
               <tr>
                 <th className="px-6 py-4">Student</th>
@@ -497,7 +497,7 @@ function ResultsTabContent({
                     key={result.id}
                     className="group transition-all duration-150 ease-out hover:bg-white/80 dark:hover:bg-slate-800/40"
                   >
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Student" className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div className="text-aerojet-blue flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 font-bold">
                           {result.user.profile?.firstName?.charAt(0)}
@@ -513,7 +513,7 @@ function ResultsTabContent({
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Module / Exam" className="px-6 py-4">
                       <div className="flex items-center gap-2">
                         <BookOpen className="text-aerojet-blue h-4 w-4" />
                         <span className="font-medium text-slate-700">
@@ -521,7 +521,7 @@ function ResultsTabContent({
                         </span>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-center">
+                    <td data-cell-label="Dates" className="px-6 py-4 text-center">
                       <div className="flex flex-col items-center justify-center gap-0.5">
                         <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
                           <Calendar className="text-aerojet-blue h-3 w-3" />
@@ -529,12 +529,12 @@ function ResultsTabContent({
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-center">
+                    <td data-cell-label="Score" className="px-6 py-4 text-center">
                       <div className="font-bold text-slate-900 dark:text-slate-100">
                         {result.score !== null ? `${result.score}%` : '—'}
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-center">
+                    <td data-cell-label="Type" className="px-6 py-4 text-center">
                       <span
                         className={`inline-flex rounded-lg px-2 py-0.5 text-[10px] font-bold uppercase ${
                           result.type === 'FORMAL'
@@ -545,7 +545,7 @@ function ResultsTabContent({
                         {result.type}
                       </span>
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Result" className="px-6 py-4">
                       <span
                         className={`inline-flex items-center rounded-full px-2 py-1 text-[10px] font-bold uppercase ${
                           result.passed ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
@@ -554,7 +554,7 @@ function ResultsTabContent({
                         {result.passed ? 'PASS' : 'FAIL'}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td data-cell-label="Certificate" className="px-6 py-4 text-right">
                       {result.certificateUrl ? (
                         <a
                           href={result.certificateUrl}

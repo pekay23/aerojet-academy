@@ -86,7 +86,7 @@ export default async function PoolsPage() {
             </h3>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table data-responsive-table="cards" className="w-full text-left text-sm">
               <caption className="sr-only">
                 Exam booking pool details showing name, event, exam date, status, and utilization
               </caption>
@@ -119,16 +119,22 @@ export default async function PoolsPage() {
                         key={pool.id}
                         className="group transition-all duration-150 ease-out hover:bg-slate-50/50 dark:hover:bg-slate-800/40"
                       >
-                        <td className="text-aerojet-blue px-6 py-4 text-base font-black dark:text-white">
+                        <td
+                          data-cell-label="Booking Name"
+                          className="text-aerojet-blue px-6 py-4 text-base font-black dark:text-white"
+                        >
                           {pool.name}
                         </td>
-                        <td className="px-6 py-4 font-bold text-slate-400">
+                        <td data-cell-label="Event" className="px-6 py-4 font-bold text-slate-400">
                           {pool.event?.name || 'N/A'}
                         </td>
-                        <td className="px-6 py-4 font-mono text-xs text-slate-400">
+                        <td
+                          data-cell-label="Exam Date"
+                          className="px-6 py-4 font-mono text-xs text-slate-400"
+                        >
                           {format(new Date(pool.examDate), 'MMM d, yyyy')}
                         </td>
-                        <td className="px-6 py-4">
+                        <td data-cell-label="Status" className="px-6 py-4">
                           <span
                             className={`rounded-lg px-2 py-0.5 text-[11px] font-black uppercase ${
                               pool.status === 'CONFIRMED'
@@ -141,7 +147,7 @@ export default async function PoolsPage() {
                             {pool.status}
                           </span>
                         </td>
-                        <td className="px-6 py-4">
+                        <td data-cell-label="Utilization" className="px-6 py-4">
                           <div className="flex flex-col items-end gap-1.5">
                             <div className="flex items-center gap-2">
                               <span className="text-aerojet-blue text-lg font-black dark:text-slate-100">

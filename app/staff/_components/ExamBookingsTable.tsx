@@ -231,7 +231,7 @@ export default function ExamBookingsTable({ bookings }: ExamBookingsTableProps) 
       </div>
       <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table data-responsive-table="cards" className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-xs font-bold text-slate-500 uppercase dark:bg-slate-800/50 dark:text-slate-400">
               <tr>
                 <th className="w-12 px-6 py-4">
@@ -319,7 +319,7 @@ export default function ExamBookingsTable({ bookings }: ExamBookingsTableProps) 
                         selectedIds.includes(booking.id) ? 'bg-aerojet-blue/5' : ''
                       }`}
                     >
-                      <td className="px-6 py-4">
+                      <td data-cell-label="Select" className="px-6 py-4">
                         <button
                           onClick={() => toggleOne(booking.id)}
                           className="hover:text-aerojet-blue text-slate-300 transition-colors"
@@ -331,7 +331,7 @@ export default function ExamBookingsTable({ bookings }: ExamBookingsTableProps) 
                           )}
                         </button>
                       </td>
-                      <td className="px-6 py-4">
+                      <td data-cell-label="Student" className="px-6 py-4">
                         <div className="flex items-center gap-3">
                           <div className="text-aerojet-blue flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 font-bold">
                             {booking.user.profile?.firstName?.charAt(0)}
@@ -353,7 +353,7 @@ export default function ExamBookingsTable({ bookings }: ExamBookingsTableProps) 
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4">
+                      <td data-cell-label="Module / Type" className="px-6 py-4">
                         <div className="flex flex-col">
                           <span className="font-medium text-slate-900 dark:text-slate-100">
                             {booking.moduleCode}
@@ -365,7 +365,7 @@ export default function ExamBookingsTable({ bookings }: ExamBookingsTableProps) 
                           </span>
                         </div>
                       </td>
-                      <td className="px-6 py-4">
+                      <td data-cell-label="Event / Date" className="px-6 py-4">
                         {isPooled ? (
                           <div>
                             <div className="font-medium text-slate-700">{poolName}</div>
@@ -391,14 +391,14 @@ export default function ExamBookingsTable({ bookings }: ExamBookingsTableProps) 
                           <span className="text-slate-400 italic">Not scheduled</span>
                         )}
                       </td>
-                      <td className="px-6 py-4">
+                      <td data-cell-label="Status" className="px-6 py-4">
                         <span
                           className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-black tracking-wide uppercase ${statusColorClass}`}
                         >
                           {displayStatus}
                         </span>
                       </td>
-                      <td className="px-6 py-4">
+                      <td data-cell-label="Pricing" className="px-6 py-4">
                         <div className="flex flex-col">
                           <div className="font-bold text-slate-700 dark:text-slate-300">
                             {resolvePricing(booking).amount}
@@ -408,7 +408,7 @@ export default function ExamBookingsTable({ bookings }: ExamBookingsTableProps) 
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4">
+                      <td data-cell-label="Combo / Group" className="px-6 py-4">
                         {isComboBooking(booking) ? (
                           <div className="flex flex-col gap-1">
                             {resolvePricing(booking).comboLabel ? (
@@ -434,7 +434,7 @@ export default function ExamBookingsTable({ bookings }: ExamBookingsTableProps) 
                           <span className="text-[10px] text-slate-300">—</span>
                         )}
                       </td>
-                      <td className="px-6 py-4">
+                      <td data-cell-label="Actions" className="px-6 py-4">
                         <button
                           onClick={() => setEditingBooking(booking)}
                           className="hover:text-aerojet-blue rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-100"

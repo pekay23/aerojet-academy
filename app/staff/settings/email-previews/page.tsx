@@ -1,4 +1,5 @@
 'use client'
+import { confirmAction } from '@/lib/ui/confirm-action'
 
 import { useState, useEffect, useCallback } from 'react'
 import {
@@ -211,7 +212,11 @@ export default function EmailPreviewsPage() {
   }
 
   const handleReset = async () => {
-    if (!confirm('Are you sure you want to reset to default? This will delete your custom layout.'))
+    if (
+      !(await confirmAction(
+        'Are you sure you want to reset to default? This will delete your custom layout.'
+      ))
+    )
       return
 
     try {

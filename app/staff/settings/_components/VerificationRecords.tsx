@@ -51,7 +51,7 @@ export default function VerificationRecords() {
   }, [])
 
   const handleReasonChange = (id: string, value: string) => {
-    setReasons(prev => ({ ...prev, [id]: value }))
+    setReasons((prev) => ({ ...prev, [id]: value }))
   }
 
   const handleRevoke = async (record: VerificationRecord) => {
@@ -64,7 +64,7 @@ export default function VerificationRecords() {
     try {
       await revokeVerificationAction(record.code, reason)
       toast.success(`Verification ${record.code} revoked`)
-      setReasons(prev => ({ ...prev, [record.id]: '' }))
+      setReasons((prev) => ({ ...prev, [record.id]: '' }))
       load()
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to revoke verification')
@@ -102,7 +102,11 @@ export default function VerificationRecords() {
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center py-12 text-slate-500" role="status" aria-live="polite">
+        <div
+          className="flex items-center justify-center py-12 text-slate-500"
+          role="status"
+          aria-live="polite"
+        >
           Loading verification records…
         </div>
       ) : error ? (
@@ -122,33 +126,78 @@ export default function VerificationRecords() {
         </div>
       ) : (
         <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
-          <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
+          <table
+            data-responsive-table="cards"
+            className="min-w-full divide-y divide-slate-200 dark:divide-slate-800"
+          >
             <thead className="bg-slate-50 dark:bg-slate-900">
               <tr>
-                <th scope="col" className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">Code</th>
-                <th scope="col" className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">Type</th>
-                <th scope="col" className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">Recipient</th>
-                <th scope="col" className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">Issued</th>
-                <th scope="col" className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">Status</th>
-                <th scope="col" className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">Revoke</th>
+                <th
+                  scope="col"
+                  className="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-500 uppercase"
+                >
+                  Code
+                </th>
+                <th
+                  scope="col"
+                  className="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-500 uppercase"
+                >
+                  Type
+                </th>
+                <th
+                  scope="col"
+                  className="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-500 uppercase"
+                >
+                  Recipient
+                </th>
+                <th
+                  scope="col"
+                  className="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-500 uppercase"
+                >
+                  Issued
+                </th>
+                <th
+                  scope="col"
+                  className="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-500 uppercase"
+                >
+                  Status
+                </th>
+                <th
+                  scope="col"
+                  className="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-500 uppercase"
+                >
+                  Revoke
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 bg-white dark:divide-slate-800 dark:bg-slate-950">
               {records.map((record) => (
                 <tr key={record.id} className={record.revokedAt ? 'opacity-60' : ''}>
-                  <td className="whitespace-nowrap px-4 py-3 text-sm font-mono font-medium text-slate-900 dark:text-slate-100">
+                  <td
+                    data-cell-label="Code"
+                    className="px-4 py-3 font-mono text-sm font-medium whitespace-nowrap text-slate-900 dark:text-slate-100"
+                  >
                     {record.code}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-sm text-slate-700 dark:text-slate-300">
+                  <td
+                    data-cell-label="Type"
+                    className="px-4 py-3 text-sm whitespace-nowrap text-slate-700 dark:text-slate-300"
+                  >
                     {record.documentType}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-sm text-slate-700 dark:text-slate-300">
+                  <td
+                    data-cell-label="Recipient"
+                    className="px-4 py-3 text-sm whitespace-nowrap text-slate-700 dark:text-slate-300"
+                  >
                     {record.recipientName}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-sm text-slate-700 dark:text-slate-300">
+                  <td
+                    data-cell-label="Issued"
+                    className="px-4 py-3 text-sm whitespace-nowrap text-slate-700 dark:text-slate-300"
+                  >
                     {formatDate(record.issueDate)}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-sm">
+                  <td data-cell-label="Status" className="px-4 py-3 text-sm whitespace-nowrap">
                     {record.revokedAt ? (
                       <span className="inline-flex items-center rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-800 dark:bg-red-900/30 dark:text-red-300">
                         Revoked
@@ -159,7 +208,7 @@ export default function VerificationRecords() {
                       </span>
                     )}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-sm">
+                  <td data-cell-label="Revoke" className="px-4 py-3 text-sm whitespace-nowrap">
                     {!record.revokedAt && (
                       <div className="flex items-center gap-2">
                         <label htmlFor={`reason-${record.id}`} className="sr-only">

@@ -1,3 +1,4 @@
+import { EmptyState } from '@/components/shared/EmptyState'
 import { redirectToLogin } from '@/lib/auth/redirect-to-login'
 import { Metadata } from 'next'
 import { Users, UserPlus, Gift, Target } from 'lucide-react'
@@ -116,9 +117,7 @@ export default async function AmbassadorPage() {
             {user.referralsMade.length === 0 ? (
               <div className="p-12 text-center">
                 <UserPlus className="mx-auto mb-3 h-8 w-8 text-slate-300 dark:text-slate-600" />
-                <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                  No referrals yet
-                </p>
+                <EmptyState compact title="No referrals yet" />
                 <p className="mt-1 text-xs text-slate-500">
                   Share your email with friends so they can add you as their referrer.
                 </p>

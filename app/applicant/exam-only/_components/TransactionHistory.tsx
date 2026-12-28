@@ -1,4 +1,6 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
+
 import { formatDate } from '@/lib/utils/formatters'
 
 import { useState } from 'react'
@@ -140,7 +142,7 @@ export default function TransactionHistory({ transactions, payments }: Transacti
           <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
             <Wallet className="h-8 w-8 text-slate-300" />
           </div>
-          <p className="font-medium text-slate-500">No transactions yet</p>
+          <EmptyState compact title="No transactions yet" />
           <p className="text-sm text-slate-400">Your wallet transactions will appear here</p>
         </div>
       </div>

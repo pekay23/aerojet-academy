@@ -1,4 +1,5 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { cn } from '@/lib/utils'
@@ -54,21 +55,24 @@ export default function SupervisedExamInterface({
   const [extensionMinutes, setExtensionMinutes] = useState(15)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
-  const logActivity = useCallback((type: string, description: string) => {
-    const entry: ActivityLogEntry = {
-      timestamp: new Date().toISOString(),
-      type,
-      description,
-    }
-    setActivityLog((prev) => [...prev, entry])
+  const logActivity = useCallback(
+    (type: string, description: string) => {
+      const entry: ActivityLogEntry = {
+        timestamp: new Date().toISOString(),
+        type,
+        description,
+      }
+      setActivityLog((prev) => [...prev, entry])
 
-    // Call the API route to log the activity on the server
-    fetch(`/api/staff/exams/internal/sessions/${sessionId}/supervise/activity`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type, description, studentName, studentEmail, bankName, className }),
-    }).catch(() => {})
-  }, [sessionId, studentName, studentEmail, bankName, className])
+      // Call the API route to log the activity on the server
+      fetch(`/api/staff/exams/internal/sessions/${sessionId}/supervise/activity`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type, description, studentName, studentEmail, bankName, className }),
+      }).catch(() => {})
+    },
+    [sessionId, studentName, studentEmail, bankName, className]
+  )
 
   const startExam = useCallback(async () => {
     setIsStarting(true)
@@ -138,7 +142,10 @@ export default function SupervisedExamInterface({
         return
       }
       setTimeLeft((prev) => prev + extensionMinutes * 60)
-      logActivity('TIME_EXTENDED', `Invigilator extended exam time by ${extensionMinutes} minutes for ${studentName}`)
+      logActivity(
+        'TIME_EXTENDED',
+        `Invigilator extended exam time by ${extensionMinutes} minutes for ${studentName}`
+      )
     } catch (_err) {
       setError('Failed to extend time')
     } finally {
@@ -146,19 +153,22 @@ export default function SupervisedExamInterface({
     }
   }, [sessionId, extensionMinutes, studentName, logActivity])
 
-  const handleAnswerChange = useCallback((questionId: string, answer: string) => {
-    setSavedAnswers((prev) => {
-      const next = { ...prev, [questionId]: answer }
-      return next
-    })
-    logActivity('ANSWER_CHANGED', `Answer changed for question ${questionId}`)
+  const handleAnswerChange = useCallback(
+    (questionId: string, answer: string) => {
+      setSavedAnswers((prev) => {
+        const next = { ...prev, [questionId]: answer }
+        return next
+      })
+      logActivity('ANSWER_CHANGED', `Answer changed for question ${questionId}`)
 
-    fetch(`/api/staff/exams/internal/sessions/${sessionId}/supervise/answer`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ questionId, selectedAnswer: answer }),
-    }).catch(() => {})
-  }, [sessionId, logActivity])
+      fetch(`/api/staff/exams/internal/sessions/${sessionId}/supervise/answer`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ questionId, selectedAnswer: answer }),
+      }).catch(() => {})
+    },
+    [sessionId, logActivity]
+  )
 
   const submitExamRef = useRef(submitExam)
   useEffect(() => {
@@ -201,52 +211,52 @@ export default function SupervisedExamInterface({
   const progressPct = totalQuestions > 0 ? Math.round((answeredCount / totalQuestions) * 100) : 0
 
   return (
-    <div className="max-w-5xl mx-auto p-6">
-      <div className="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-6">
+    <div className="mx-auto max-w-5xl p-6">
+      <div className="mb-6 border-l-4 border-yellow-500 bg-yellow-50 p-4">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-xl font-bold text-yellow-900">Supervised Session</h1>
-            <p className="text-yellow-700 mt-1">
+            <p className="mt-1 text-yellow-700">
               Candidate: <span className="font-semibold">{studentName}</span> ({studentEmail})
             </p>
-            {className && (
-              <p className="text-yellow-700">Class: {className}</p>
-            )}
+            {className && <p className="text-yellow-700">Class: {className}</p>}
             <p className="text-yellow-700">Bank: {bankName}</p>
           </div>
           <div className="text-right">
-            <p className="text-3xl font-mono font-bold text-yellow-900">{formatTime(timeLeft)}</p>
+            <p className="font-mono text-3xl font-bold text-yellow-900">{formatTime(timeLeft)}</p>
             <p className="text-sm text-yellow-600">Time Remaining</p>
           </div>
         </div>
       </div>
 
-      <div className="flex gap-4 mb-4">
-        <div className="bg-white rounded-lg shadow p-4 flex-1">
+      <div className="mb-4 flex gap-4">
+        <div className="flex-1 rounded-lg bg-white p-4 shadow">
           <p className="text-sm text-gray-500">Progress</p>
-          <p className="text-2xl font-bold">{answeredCount} / {totalQuestions}</p>
-          <div className="w-full bg-gray-200 rounded-full h-2 mt-2">
+          <p className="text-2xl font-bold">
+            {answeredCount} / {totalQuestions}
+          </p>
+          <div className="mt-2 h-2 w-full rounded-full bg-gray-200">
             <div
-              className="bg-blue-600 h-2 rounded-full transition-all"
+              className="h-2 rounded-full bg-blue-600 transition-all"
               style={{ width: `${progressPct}%` }}
             />
           </div>
         </div>
         <button
           onClick={() => setShowActivityLog((prev) => !prev)}
-          className="bg-white rounded-lg shadow px-4 py-2 text-sm font-medium hover:bg-gray-50"
+          className="rounded-lg bg-white px-4 py-2 text-sm font-medium shadow hover:bg-gray-50"
         >
           {showActivityLog ? 'Hide' : 'Show'} Activity Log ({activityLog.length})
         </button>
       </div>
 
       {!session && !isStarting && (
-        <div className="bg-white rounded-lg shadow p-8 text-center">
-          <p className="text-lg mb-4">Ready to begin the supervised exam for {studentName}.</p>
+        <div className="rounded-lg bg-white p-8 text-center shadow">
+          <p className="mb-4 text-lg">Ready to begin the supervised exam for {studentName}.</p>
           <button
             onClick={startExam}
             disabled={isStarting}
-            className="bg-green-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-green-700 disabled:opacity-50"
+            className="rounded-lg bg-green-600 px-6 py-3 font-medium text-white hover:bg-green-700 disabled:opacity-50"
           >
             {isStarting ? 'Starting...' : 'Start Exam'}
           </button>
@@ -254,7 +264,7 @@ export default function SupervisedExamInterface({
       )}
 
       {session && !isSubmitted && (
-        <div className="bg-white rounded-lg shadow">
+        <div className="rounded-lg bg-white shadow">
           {questions.length > 0 && currentQuestionIndex < questions.length && (
             <div>
               {(() => {
@@ -262,19 +272,19 @@ export default function SupervisedExamInterface({
                 const selected = savedAnswers[q.id] || ''
                 return (
                   <div className="p-6">
-                    <div className="flex items-center justify-between mb-4">
+                    <div className="mb-4 flex items-center justify-between">
                       <span className="text-sm text-gray-500">
                         Question {currentQuestionIndex + 1} of {totalQuestions}
                       </span>
                       <span className="text-sm text-gray-500">{q.subTopic}</span>
                     </div>
-                    <p className="text-lg font-medium mb-6">{q.text}</p>
+                    <p className="mb-6 text-lg font-medium">{q.text}</p>
                     <div className="space-y-3">
                       {q.options.map((opt) => (
                         <label
                           key={opt}
                           className={cn(
-                            'flex items-center p-4 border-2 rounded-lg cursor-pointer transition-colors',
+                            'flex cursor-pointer items-center rounded-lg border-2 p-4 transition-colors',
                             selected === opt
                               ? 'border-blue-500 bg-blue-50'
                               : 'border-gray-200 hover:border-gray-300'
@@ -292,18 +302,20 @@ export default function SupervisedExamInterface({
                         </label>
                       ))}
                     </div>
-                    <div className="flex justify-between mt-6">
+                    <div className="mt-6 flex justify-between">
                       <button
                         onClick={() => setCurrentQuestionIndex((prev) => Math.max(0, prev - 1))}
                         disabled={currentQuestionIndex === 0}
-                        className="px-4 py-2 border rounded-lg disabled:opacity-50 hover:bg-gray-50"
+                        className="rounded-lg border px-4 py-2 hover:bg-gray-50 disabled:opacity-50"
                       >
                         Previous
                       </button>
                       <button
-                        onClick={() => setCurrentQuestionIndex((prev) => Math.min(totalQuestions - 1, prev + 1))}
+                        onClick={() =>
+                          setCurrentQuestionIndex((prev) => Math.min(totalQuestions - 1, prev + 1))
+                        }
                         disabled={currentQuestionIndex === totalQuestions - 1}
-                        className="px-4 py-2 border rounded-lg disabled:opacity-50 hover:bg-gray-50"
+                        className="rounded-lg border px-4 py-2 hover:bg-gray-50 disabled:opacity-50"
                       >
                         Next
                       </button>
@@ -314,12 +326,12 @@ export default function SupervisedExamInterface({
             </div>
           )}
 
-          <div className="border-t p-4 flex flex-wrap gap-2 items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t p-4">
             <div className="flex gap-2">
               <button
                 onClick={submitExam}
                 disabled={isSubmitted}
-                className="bg-red-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-red-700 disabled:opacity-50"
+                className="rounded-lg bg-red-600 px-4 py-2 font-medium text-white hover:bg-red-700 disabled:opacity-50"
               >
                 Force Submit
               </button>
@@ -328,14 +340,14 @@ export default function SupervisedExamInterface({
                   type="number"
                   value={extensionMinutes}
                   onChange={(e) => setExtensionMinutes(Math.max(1, parseInt(e.target.value) || 15))}
-                  className="w-16 border rounded px-2 py-2 text-center"
+                  className="w-16 rounded border px-2 py-2 text-center"
                   min="1"
                 />
                 <span className="text-sm text-gray-500">min</span>
                 <button
                   onClick={extendTime}
                   disabled={isExtending}
-                  className="bg-yellow-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-yellow-700 disabled:opacity-50"
+                  className="rounded-lg bg-yellow-600 px-4 py-2 font-medium text-white hover:bg-yellow-700 disabled:opacity-50"
                 >
                   {isExtending ? 'Extending...' : 'Extend Time'}
                 </button>
@@ -346,33 +358,35 @@ export default function SupervisedExamInterface({
       )}
 
       {isSubmitted && (
-        <div className="bg-white rounded-lg shadow p-8 text-center">
-          <h2 className="text-2xl font-bold text-green-600 mb-2">Exam Submitted</h2>
+        <div className="rounded-lg bg-white p-8 text-center shadow">
+          <h2 className="mb-2 text-2xl font-bold text-green-600">Exam Submitted</h2>
           <p className="text-gray-600">The supervised exam has been submitted successfully.</p>
         </div>
       )}
 
       {error && (
-        <div className="mt-4 bg-red-50 border border-red-200 rounded-lg p-4 text-red-700">
+        <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">
           {error}
-          <button onClick={() => setError(null)} className="ml-4 underline text-sm">Dismiss</button>
+          <button onClick={() => setError(null)} className="ml-4 text-sm underline">
+            Dismiss
+          </button>
         </div>
       )}
 
       {showActivityLog && (
-        <div className="mt-6 bg-white rounded-lg shadow p-4">
-          <h3 className="font-semibold mb-3">Activity Log</h3>
-          <div className="max-h-96 overflow-y-auto space-y-1">
+        <div className="mt-6 rounded-lg bg-white p-4 shadow">
+          <h3 className="mb-3 font-semibold">Activity Log</h3>
+          <div className="max-h-96 space-y-1 overflow-y-auto">
             {activityLog.map((entry, idx) => (
-              <div key={idx} className="text-sm border-b pb-1">
-                <span className="text-gray-500 font-mono">{new Date(entry.timestamp).toLocaleTimeString()}</span>
+              <div key={idx} className="border-b pb-1 text-sm">
+                <span className="font-mono text-gray-500">
+                  {new Date(entry.timestamp).toLocaleTimeString()}
+                </span>
                 <span className="ml-2 font-medium">{entry.type}</span>
                 <span className="ml-2 text-gray-600">{entry.description}</span>
               </div>
             ))}
-            {activityLog.length === 0 && (
-              <p className="text-gray-400 text-sm">No activity recorded yet.</p>
-            )}
+            {activityLog.length === 0 && <EmptyState compact title="No activity recorded yet" />}
           </div>
         </div>
       )}

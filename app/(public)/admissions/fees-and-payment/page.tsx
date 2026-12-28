@@ -92,7 +92,7 @@ export default async function FeesPage() {
             </h3>
             <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
               <div className="overflow-x-auto">
-                <table className="w-full min-w-150 text-left">
+                <table data-responsive-table="cards" className="w-full min-w-150 text-left">
                   <thead className="border-b border-slate-100 bg-slate-50 text-sm font-black tracking-widest text-slate-400 uppercase">
                     <tr>
                       <th className="p-6">Option</th>
@@ -104,10 +104,30 @@ export default async function FeesPage() {
                   <tbody className="divide-y divide-slate-50">
                     {milestones.map((row) => (
                       <tr key={row.id} className="transition-colors hover:bg-slate-50/50">
-                        <td className="text-aerojet-sky p-6 text-base font-black">{row.id}</td>
-                        <td className="p-6 text-base font-bold text-slate-800">{row.name}</td>
-                        <td className="text-aerojet-blue p-6 text-base font-bold">{row.deposit}</td>
-                        <td className="p-6 text-sm font-medium text-slate-500">{row.balance}</td>
+                        <td
+                          data-cell-label="Option"
+                          className="text-aerojet-sky p-6 text-base font-black"
+                        >
+                          {row.id}
+                        </td>
+                        <td
+                          data-cell-label="Programme"
+                          className="p-6 text-base font-bold text-slate-800"
+                        >
+                          {row.name}
+                        </td>
+                        <td
+                          data-cell-label="Initial Confirmation"
+                          className="text-aerojet-blue p-6 text-base font-bold"
+                        >
+                          {row.deposit}
+                        </td>
+                        <td
+                          data-cell-label="Balance Schedule"
+                          className="p-6 text-sm font-medium text-slate-500"
+                        >
+                          {row.balance}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

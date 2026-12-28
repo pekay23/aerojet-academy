@@ -1,4 +1,7 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
+
+import { requestInput } from '@/lib/ui/confirm-action'
 
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
@@ -63,10 +66,13 @@ export function ExamDetailClient({ examId }: { examId: string }) {
   }, [examId, fetchExam])
 
   const handleCreateSession = async () => {
-    const startTime = prompt('Session start time (ISO format):', new Date().toISOString())
+    const startTime = await requestInput(
+      'Session start time (ISO format):',
+      new Date().toISOString()
+    )
     if (!startTime) return
 
-    const endTime = prompt(
+    const endTime = await requestInput(
       'Session end time (ISO format):',
       new Date(Date.now() + 90 * 60 * 1000).toISOString()
     )
@@ -235,16 +241,17 @@ export function ExamDetailClient({ examId }: { examId: string }) {
           {sessions.length === 0 ? (
             <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
               <Calendar className="mx-auto mb-4 h-12 w-12 text-slate-300 dark:text-slate-600" />
-              <p className="text-lg font-medium text-slate-600 dark:text-slate-400">
-                No sessions yet
-              </p>
+              <EmptyState compact title="No sessions yet" />
               <p className="mt-1 text-sm text-slate-500 dark:text-slate-500">
                 Create a session to generate access codes for candidates.
               </p>
             </div>
           ) : (
             <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
-              <table className="min-w-full divide-y divide-slate-200 bg-white dark:divide-slate-800 dark:bg-slate-900">
+              <table
+                data-responsive-table="cards"
+                className="min-w-full divide-y divide-slate-200 bg-white dark:divide-slate-800 dark:bg-slate-900"
+              >
                 <thead className="bg-slate-50 dark:bg-slate-800">
                   <tr>
                     <th className="px-6 py-3 text-left text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
@@ -270,26 +277,41 @@ export function ExamDetailClient({ examId }: { examId: string }) {
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                   {sessions.map((s) => (
                     <tr key={s.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                      <td className="px-6 py-4 text-sm whitespace-nowrap text-slate-500 dark:text-slate-400">
+                      <td
+                        data-cell-label="Start Time"
+                        className="px-6 py-4 text-sm whitespace-nowrap text-slate-500 dark:text-slate-400"
+                      >
                         {new Date(s.startTime).toLocaleString()}
                       </td>
-                      <td className="px-6 py-4 text-sm whitespace-nowrap text-slate-500 dark:text-slate-400">
+                      <td
+                        data-cell-label="End Time"
+                        className="px-6 py-4 text-sm whitespace-nowrap text-slate-500 dark:text-slate-400"
+                      >
                         {new Date(s.endTime).toLocaleString()}
                       </td>
-                      <td className="px-6 py-4 text-sm text-slate-500 dark:text-slate-400">
+                      <td
+                        data-cell-label="Location"
+                        className="px-6 py-4 text-sm text-slate-500 dark:text-slate-400"
+                      >
                         {s.location || '-'}
                       </td>
-                      <td className="px-6 py-4 text-sm">
+                      <td data-cell-label="Status" className="px-6 py-4 text-sm">
                         <span
                           className={`rounded-full px-2 py-1 text-xs font-bold ${s.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-800'}`}
                         >
                           {s.status}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-sm text-slate-500 dark:text-slate-400">
+                      <td
+                        data-cell-label="Attempts"
+                        className="px-6 py-4 text-sm text-slate-500 dark:text-slate-400"
+                      >
                         {s._count.attempts}
                       </td>
-                      <td className="px-6 py-4 text-sm text-slate-500 dark:text-slate-400">
+                      <td
+                        data-cell-label="Access Codes"
+                        className="px-6 py-4 text-sm text-slate-500 dark:text-slate-400"
+                      >
                         {s._count.accessCodes}
                       </td>
                     </tr>

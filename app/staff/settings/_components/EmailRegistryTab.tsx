@@ -1,4 +1,5 @@
 'use client'
+import { confirmAction } from '@/lib/ui/confirm-action'
 
 import { useEffect, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
@@ -108,7 +109,7 @@ export default function EmailRegistryTab() {
   }
 
   const onDelete = async (entry: RegistryEntry) => {
-    if (!confirm(`Remove "${entry.title}" from the registry?`)) return
+    if (!(await confirmAction(`Remove "${entry.title}" from the registry?`))) return
     const res = await fetch(`/api/staff/settings/email-registry/${entry.id}`, {
       method: 'DELETE',
     })
@@ -122,7 +123,8 @@ export default function EmailRegistryTab() {
   }
 
   const onCleanupDuplicates = async () => {
-    if (!confirm('Remove all duplicate system auto-senders? This cannot be undone.')) return
+    if (!(await confirmAction('Remove all duplicate system auto-senders? This cannot be undone.')))
+      return
     const res = await fetch('/api/staff/settings/email-registry?cleanup=duplicates', {
       method: 'GET',
     })

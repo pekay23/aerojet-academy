@@ -279,7 +279,7 @@ async function WalletTopupsTab({ sort, order }: { sort?: string; order?: string 
           Recent Top-ups History
         </h2>
         <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <Table>
+          <Table data-responsive-table="cards">
             <TableHeader className="bg-slate-50 dark:bg-slate-800/50">
               <TableRow>
                 <SortableTh sortKey="student" label="Student" />
@@ -303,7 +303,7 @@ async function WalletTopupsTab({ sort, order }: { sort?: string; order?: string 
                     : user.email
                   return (
                     <TableRow key={tx.id}>
-                      <TableCell>
+                      <TableCell data-cell-label="Student">
                         <div className="flex flex-col">
                           <span className="font-bold text-slate-900 dark:text-slate-100">
                             {userName}
@@ -311,12 +311,12 @@ async function WalletTopupsTab({ sort, order }: { sort?: string; order?: string 
                           <span className="text-xs text-slate-500">{user.email}</span>
                         </div>
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-cell-label="Amount Credited">
                         <span className="font-bold text-emerald-600 dark:text-emerald-400">
                           +{tx.wallet.currency} {Number(tx.amount).toFixed(2)}
                         </span>
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-cell-label="Type">
                         <Badge
                           variant="outline"
                           className="bg-slate-50 text-slate-600 dark:bg-slate-800"
@@ -324,7 +324,7 @@ async function WalletTopupsTab({ sort, order }: { sort?: string; order?: string 
                           {tx.referenceType || 'Manual'}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-xs text-slate-500">
+                      <TableCell data-cell-label="Date Approved" className="text-xs text-slate-500">
                         {format(new Date(tx.createdAt), 'MMM d, yyyy HH:mm')}
                       </TableCell>
                     </TableRow>

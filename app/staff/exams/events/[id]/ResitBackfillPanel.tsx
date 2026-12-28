@@ -1,4 +1,5 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 import { useState, useTransition } from 'react'
 import {
@@ -187,9 +188,7 @@ export default function ResitBackfillPanel({ eventId }: { eventId: string }) {
           {result.proposals.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-8 text-center">
               <CheckCircle2 className="mb-3 h-10 w-10 text-slate-200 dark:text-slate-800" />
-              <p className="text-sm font-medium text-slate-500">
-                No new backfill opportunities found.
-              </p>
+              <EmptyState compact title="No new backfill opportunities found" />
               <p className="mt-1 text-xs text-slate-400">
                 All resit candidates are either assigned or no compatible seats exist.
               </p>

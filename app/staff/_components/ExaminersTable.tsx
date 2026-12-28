@@ -60,7 +60,7 @@ export default function ExaminersTable() {
 
       <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table data-responsive-table="cards" className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-xs font-bold text-slate-500 uppercase dark:bg-slate-800/50 dark:text-slate-400">
               <tr>
                 <th className="w-12 px-6 py-4">
@@ -99,10 +99,10 @@ export default function ExaminersTable() {
                     key={examiner.id}
                     className="group transition-all duration-150 hover:bg-slate-50/50 hover:shadow-[0_1px_4px_rgba(0,0,0,0.06)] dark:hover:bg-slate-800/50"
                   >
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Select" className="px-6 py-4">
                       <Square className="h-4 w-4 text-slate-200" />
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Examiner" className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div className="bg-aerojet-blue/10 text-aerojet-blue flex h-10 w-10 items-center justify-center rounded-full font-bold uppercase">
                           {examiner.profile?.firstName?.charAt(0)}
@@ -116,7 +116,7 @@ export default function ExaminersTable() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-center">
+                    <td data-cell-label="Status" className="px-6 py-4 text-center">
                       <span
                         className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-black tracking-wider uppercase ${
                           examiner.status === 'ACTIVE'
@@ -127,7 +127,7 @@ export default function ExaminersTable() {
                         {examiner.status}
                       </span>
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Notes / Background" className="px-6 py-4">
                       <div className="max-w-xs truncate text-xs text-slate-600 dark:text-slate-400">
                         {examiner.examinerProfile?.notes || 'No notes available'}
                       </div>
@@ -136,7 +136,7 @@ export default function ExaminersTable() {
                         Sitting(s)
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td data-cell-label="Actions" className="px-6 py-4 text-right">
                       <button
                         onClick={() => router.push(`/staff/users/${examiner.id}`)}
                         className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[10px] font-black tracking-widest text-slate-600 uppercase hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800"

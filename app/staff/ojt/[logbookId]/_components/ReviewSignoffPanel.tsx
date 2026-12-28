@@ -108,7 +108,7 @@ export default function ReviewSignoffPanel({ entries }: Props) {
     <div className="mt-6 rounded-2xl border border-slate-100 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
       <h3 className="text-lg font-black text-slate-900 dark:text-white">Entry Review & Sign-off</h3>
       <div className="mt-4 overflow-x-auto">
-        <table className="min-w-full text-left text-sm">
+        <table data-responsive-table="cards" className="min-w-full text-left text-sm">
           <thead>
             <tr className="border-b border-slate-100 dark:border-slate-800">
               <th className="px-3 py-2 font-bold text-slate-500 dark:text-slate-400">Date</th>
@@ -123,23 +123,40 @@ export default function ReviewSignoffPanel({ entries }: Props) {
           <tbody>
             {entries.map((entry) => (
               <tr key={entry.id} className="border-b border-slate-50 dark:border-slate-800/50">
-                <td className="px-3 py-3 text-xs text-slate-600 dark:text-slate-300">
+                <td
+                  data-cell-label="Date"
+                  className="px-3 py-3 text-xs text-slate-600 dark:text-slate-300"
+                >
                   {new Date(entry.date).toLocaleDateString('en-GB')}
                 </td>
-                <td className="px-3 py-3 text-xs font-bold text-slate-700 dark:text-slate-200">
+                <td
+                  data-cell-label="ATA"
+                  className="px-3 py-3 text-xs font-bold text-slate-700 dark:text-slate-200"
+                >
                   {entry.ataChapter.code}
                 </td>
-                <td className="max-w-60 truncate px-3 py-3 text-xs text-slate-600 dark:text-slate-300">
+                <td
+                  data-cell-label="Task"
+                  className="max-w-60 truncate px-3 py-3 text-xs text-slate-600 dark:text-slate-300"
+                >
                   {entry.taskDescription}
                 </td>
-                <td className="px-3 py-3 text-xs text-slate-500 dark:text-slate-400">
+                <td
+                  data-cell-label="Type"
+                  className="px-3 py-3 text-xs text-slate-500 dark:text-slate-400"
+                >
                   {entry.maintenanceType}
                 </td>
-                <td className="px-3 py-3 text-xs font-bold text-slate-700 dark:text-slate-200">
+                <td
+                  data-cell-label="Hours"
+                  className="px-3 py-3 text-xs font-bold text-slate-700 dark:text-slate-200"
+                >
                   {entry.durationHours.toFixed(1)}
                 </td>
-                <td className="px-3 py-3">{statusBadge(entry)}</td>
-                <td className="px-3 py-3">
+                <td data-cell-label="Status" className="px-3 py-3">
+                  {statusBadge(entry)}
+                </td>
+                <td data-cell-label="Actions" className="px-3 py-3">
                   <div className="flex flex-wrap gap-2">
                     {!entry.supervisorSignature && (
                       <div className="flex flex-col gap-1">

@@ -162,7 +162,7 @@ export default function ReconciliationQueue() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left">
+          <table data-responsive-table="cards" className="w-full text-left">
             <thead>
               <tr className="bg-slate-50 dark:bg-slate-800/50">
                 <th className="w-12 px-6 py-4">
@@ -231,7 +231,7 @@ export default function ReconciliationQueue() {
                     key={p.id}
                     className="group transition-all duration-150 ease-out hover:bg-white/80 hover:shadow-[0_1px_4px_rgba(0,0,0,0.06)] dark:hover:bg-slate-800/40"
                   >
-                    <td className="px-6 py-5">
+                    <td data-cell-label="Select all for reconciliation" className="px-6 py-5">
                       <label htmlFor={`select-payment-${p.id}`} className="sr-only">
                         Select payment for reconciliation
                       </label>
@@ -244,7 +244,7 @@ export default function ReconciliationQueue() {
                         className="h-4 w-4 rounded border-slate-300 transition-all checked:bg-blue-600"
                       />
                     </td>
-                    <td className="px-6 py-5 text-sm">
+                    <td data-cell-label="Student" className="px-6 py-5 text-sm">
                       <div className="font-bold text-slate-900 dark:text-slate-100">
                         {p.user.profile
                           ? `${p.user.profile.firstName} ${p.user.profile.lastName}`
@@ -252,7 +252,7 @@ export default function ReconciliationQueue() {
                       </div>
                       <div className="text-xs text-slate-500">{p.user.email}</div>
                     </td>
-                    <td className="px-6 py-5">
+                    <td data-cell-label="Payment Details" className="px-6 py-5">
                       <div className="text-aerojet-blue text-sm font-black dark:text-blue-400">
                         {p.paymentCurrency || p.currency}{' '}
                         {Number(p.originalAmount ?? p.amount).toFixed(2)}
@@ -268,7 +268,7 @@ export default function ReconciliationQueue() {
                         <span className="font-mono">{p.referenceCode || 'No Ref'}</span>
                       </div>
                     </td>
-                    <td className="px-6 py-5">
+                    <td data-cell-label="Approval" className="px-6 py-5">
                       <div className="flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-400">
                         <Calendar className="h-3 w-3" />
                         {p.approvedAt ? format(new Date(p.approvedAt), 'MMM d, yyyy') : '—'}
@@ -284,7 +284,7 @@ export default function ReconciliationQueue() {
                         </a>
                       )}
                     </td>
-                    <td className="px-6 py-5 text-right">
+                    <td data-cell-label="Action" className="px-6 py-5 text-right">
                       <button
                         onClick={() => toggleSelect(p.id)}
                         className={`rounded-xl px-4 py-2 text-[10px] font-black tracking-widest uppercase transition-all ${

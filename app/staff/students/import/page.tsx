@@ -504,7 +504,7 @@ export default function ImportStudentsPage() {
                   </CardHeader>
                   <CardContent>
                     <div className="overflow-x-auto rounded-md border">
-                      <Table>
+                      <Table data-responsive-table="cards">
                         <TableHeader>
                           <TableRow>
                             <TableHead>Name</TableHead>
@@ -518,20 +518,27 @@ export default function ImportStudentsPage() {
                         <TableBody>
                           {parsedData.slice(0, 10).map((s, i) => (
                             <TableRow key={i}>
-                              <TableCell className="font-medium">
+                              <TableCell data-cell-label="Name" className="font-medium">
                                 {s.firstName} {s.middleName || ''} {s.lastName}
                               </TableCell>
-                              <TableCell className="text-xs">{s.email}</TableCell>
-                              <TableCell>
+                              <TableCell data-cell-label="Email" className="text-xs">
+                                {s.email}
+                              </TableCell>
+                              <TableCell data-cell-label="Pathway">
                                 <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-900 dark:text-blue-300">
                                   {s.programmeChoice || s.enrollmentType || 'EXAM_ONLY'}
                                 </span>
                               </TableCell>
-                              <TableCell>
+                              <TableCell data-cell-label="Wallet EUR">
                                 {s.walletCreditEur ? `€${s.walletCreditEur}` : '-'}
                               </TableCell>
-                              <TableCell>{s.completedModules?.length || 0} modules</TableCell>
-                              <TableCell className="max-w-32 truncate text-xs text-slate-500">
+                              <TableCell data-cell-label="Completed">
+                                {s.completedModules?.length || 0} modules
+                              </TableCell>
+                              <TableCell
+                                data-cell-label="Notes"
+                                className="max-w-32 truncate text-xs text-slate-500"
+                              >
                                 {s.notes || '-'}
                               </TableCell>
                             </TableRow>
@@ -1304,7 +1311,7 @@ export default function ImportStudentsPage() {
               </CardHeader>
               <CardContent>
                 <div className="overflow-x-auto rounded-md border">
-                  <Table>
+                  <Table data-responsive-table="cards">
                     <TableHeader>
                       <TableRow>
                         <TableHead>Name</TableHead>
@@ -1318,20 +1325,24 @@ export default function ImportStudentsPage() {
                     <TableBody>
                       {importResult.credentials.map((c, i) => (
                         <TableRow key={i}>
-                          <TableCell className="font-medium">
+                          <TableCell data-cell-label="Name" className="font-medium">
                             {c.firstName} {c.lastName}
                             <br />
                             <span className="text-xs text-slate-400">{c.personalEmail}</span>
                           </TableCell>
-                          <TableCell className="font-mono text-xs">{c.studentId}</TableCell>
-                          <TableCell className="text-xs">{c.academyEmail}</TableCell>
-                          <TableCell>€{c.walletBalanceEur}</TableCell>
-                          <TableCell>
+                          <TableCell data-cell-label="Student ID" className="font-mono text-xs">
+                            {c.studentId}
+                          </TableCell>
+                          <TableCell data-cell-label="Academy Email" className="text-xs">
+                            {c.academyEmail}
+                          </TableCell>
+                          <TableCell data-cell-label="Wallet">€{c.walletBalanceEur}</TableCell>
+                          <TableCell data-cell-label="Type">
                             <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-900 dark:text-blue-300">
                               {c.enrollmentType}
                             </span>
                           </TableCell>
-                          <TableCell>
+                          <TableCell data-cell-label="Actions">
                             <Button
                               variant="ghost"
                               size="sm"

@@ -188,7 +188,7 @@ export default function StudentLogbook({ data }: { data: LogbookData }) {
 
       {/* Entries Table */}
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <table className="w-full text-left text-sm">
+        <table data-responsive-table="cards" className="w-full text-left text-sm">
           <thead className="bg-slate-50 text-slate-500 dark:bg-slate-800/50 dark:text-slate-400">
             <tr>
               <SortHeader
@@ -261,34 +261,43 @@ export default function StudentLogbook({ data }: { data: LogbookData }) {
                     onClick={() => setExpandedEntry(expandedEntry === entry.id ? null : entry.id)}
                     className="cursor-pointer transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50"
                   >
-                    <td className="px-4 py-3 text-right font-medium text-slate-700 tabular-nums dark:text-slate-300">
+                    <td
+                      data-cell-label="Date"
+                      className="px-4 py-3 text-right font-medium text-slate-700 tabular-nums dark:text-slate-300"
+                    >
                       {format(new Date(entry.date), 'MMM d, yyyy')}
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-cell-label="Aircraft" className="px-4 py-3">
                       <div className="truncate font-bold text-slate-800 dark:text-white">
                         {entry.aircraftType}
                       </div>
                       <div className="text-xs text-slate-500">{entry.aircraftRegistration}</div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-cell-label="ATA" className="px-4 py-3">
                       <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                         {entry.ataChapter.code}
                       </span>
                     </td>
-                    <td className="max-w-xs truncate px-4 py-3 text-slate-600 dark:text-slate-300">
+                    <td
+                      data-cell-label="Task"
+                      className="max-w-xs truncate px-4 py-3 text-slate-600 dark:text-slate-300"
+                    >
                       {entry.taskDescription}
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-cell-label="Type" className="px-4 py-3">
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${TYPE_COLORS[entry.maintenanceType] || ''}`}
                       >
                         {entry.maintenanceType.replace(/_/g, ' ')}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right font-bold text-slate-800 tabular-nums dark:text-white">
+                    <td
+                      data-cell-label="Hours"
+                      className="px-4 py-3 text-right font-bold text-slate-800 tabular-nums dark:text-white"
+                    >
                       {entry.durationHours}h
                     </td>
-                    <td className="px-4 py-3 text-center">
+                    <td data-cell-label="Signed" className="px-4 py-3 text-center">
                       <div className="flex items-center justify-center gap-1">
                         {entry.supervisorSignature ? (
                           <CheckCircle2 className="h-4 w-4 text-green-500" />
@@ -316,7 +325,7 @@ export default function StudentLogbook({ data }: { data: LogbookData }) {
                         )}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-slate-400">
+                    <td data-cell-label="Actions" className="px-4 py-3 text-slate-400">
                       {expandedEntry === entry.id ? (
                         <ChevronUp className="h-4 w-4" />
                       ) : (

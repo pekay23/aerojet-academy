@@ -1,4 +1,5 @@
 'use client'
+import { confirmAction } from '@/lib/ui/confirm-action'
 
 import { useState, useEffect } from 'react'
 import { toast } from 'sonner'
@@ -65,9 +66,9 @@ export default function CustomFieldsManager({
 
   const handleDelete = async (id: string) => {
     if (
-      !confirm(
+      !(await confirmAction(
         'Are you sure you want to delete this custom field? All data associated with it will be lost.'
-      )
+      ))
     )
       return
 
@@ -270,7 +271,7 @@ export default function CustomFieldsManager({
       )}
 
       <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <table className="w-full text-left text-sm">
+        <table data-responsive-table="cards" className="w-full text-left text-sm">
           <thead className="border-b border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
             <tr>
               <th className="p-4 font-semibold">Field Name</th>
@@ -294,35 +295,35 @@ export default function CustomFieldsManager({
                   key={field.id}
                   className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50"
                 >
-                  <td className="p-4">
+                  <td data-cell-label="Field Name" className="p-4">
                     <div className="font-bold text-slate-900 dark:text-white">{field.name}</div>
                     <div className="font-mono text-xs text-slate-500">{field.slug}</div>
                   </td>
-                  <td className="p-4">
+                  <td data-cell-label="Entity" className="p-4">
                     <span className="inline-flex rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-800 dark:bg-slate-800 dark:text-slate-300">
                       {field.appliesTo}
                     </span>
                   </td>
-                  <td className="p-4">
+                  <td data-cell-label="Type" className="p-4">
                     <span className="bg-aerojet-blue/10 text-aerojet-blue dark:bg-aerojet-sky/10 dark:text-aerojet-sky inline-flex rounded-md px-2.5 py-0.5 text-xs font-medium">
                       {field.fieldType}
                     </span>
                   </td>
-                  <td className="p-4 text-center">
+                  <td data-cell-label="Required" className="p-4 text-center">
                     {field.isRequired ? (
                       <CheckCircle2 className="mx-auto h-5 w-5 text-green-500" />
                     ) : (
                       <span className="text-slate-300 dark:text-slate-600">-</span>
                     )}
                   </td>
-                  <td className="p-4 text-center">
+                  <td data-cell-label="Active" className="p-4 text-center">
                     {field.isActive ? (
                       <CheckCircle2 className="mx-auto h-5 w-5 text-green-500" />
                     ) : (
                       <XCircle className="mx-auto h-5 w-5 text-slate-300 dark:text-slate-600" />
                     )}
                   </td>
-                  <td className="p-4 text-right">
+                  <td data-cell-label="Actions" className="p-4 text-right">
                     <div className="flex items-center justify-end gap-2">
                       <button
                         onClick={() => startEdit(field)}

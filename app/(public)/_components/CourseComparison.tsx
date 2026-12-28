@@ -74,7 +74,36 @@ export default function CourseComparison() {
       transition={{ duration: 0.6 }}
       className="overflow-x-auto"
     >
-      <table className="w-full min-w-150 text-left text-sm">
+      <div className="grid gap-4 sm:grid-cols-2 md:hidden">
+        {pathways.map((pathway) => (
+          <section key={pathway.name} className="rounded-2xl border border-slate-200 bg-white p-5">
+            <h3 className="text-lg font-bold text-slate-900">{pathway.name}</h3>
+            <p className="text-sm text-slate-500">{pathway.duration}</p>
+            <ul className="my-4 space-y-2">
+              {featureNames.map((feature) => (
+                <li key={feature} className="flex items-center gap-2 text-sm text-slate-700">
+                  {pathway.features[feature as keyof typeof pathway.features] ? (
+                    <CheckCircle2
+                      aria-label="Included"
+                      className="h-4 w-4 shrink-0 text-green-600"
+                    />
+                  ) : (
+                    <X aria-label="Not included" className="h-4 w-4 shrink-0 text-slate-400" />
+                  )}
+                  {feature}
+                </li>
+              ))}
+            </ul>
+            <Link
+              href={pathway.href}
+              className="bg-aerojet-blue inline-flex min-h-11 items-center rounded-xl px-4 py-2 text-sm font-bold text-white"
+            >
+              View details
+            </Link>
+          </section>
+        ))}
+      </div>
+      <table className="hidden w-full min-w-150 text-left text-sm md:table">
         <thead>
           <tr>
             <th className="p-4 text-xs font-bold tracking-widest text-slate-400 uppercase">

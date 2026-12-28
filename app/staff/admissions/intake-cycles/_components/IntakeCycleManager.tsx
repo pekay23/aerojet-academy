@@ -1,4 +1,7 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
+
+import { confirmAction } from '@/lib/ui/confirm-action'
 
 import { useState, useEffect, useCallback } from 'react'
 import { Plus, Pencil, Trash2, Check, X, Calendar, Users, Loader2 } from 'lucide-react'
@@ -121,7 +124,7 @@ export default function IntakeCycleManager() {
   }
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Delete this intake cycle?')) return
+    if (!(await confirmAction('Delete this intake cycle?'))) return
     await fetch(`/api/staff/admissions/intake-cycles/${id}`, { method: 'DELETE' })
     fetchCycles()
   }
@@ -291,7 +294,7 @@ export default function IntakeCycleManager() {
       {cycles.length === 0 ? (
         <div className="rounded-2xl border border-slate-100 bg-white px-6 py-16 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <Calendar className="mx-auto mb-3 h-12 w-12 text-slate-300" />
-          <p className="text-sm font-bold text-slate-400">No intake cycles yet.</p>
+          <EmptyState compact title="No intake cycles yet" />
           <p className="mt-1 text-xs text-slate-400">
             Create your first intake cycle to start grouping applicants.
           </p>

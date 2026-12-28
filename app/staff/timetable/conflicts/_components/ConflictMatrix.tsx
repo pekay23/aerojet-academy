@@ -203,7 +203,7 @@ export default function ConflictMatrix({
 
       {filtered.length > 0 && (
         <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white dark:border-slate-800 dark:bg-slate-900">
-          <table className="w-full text-sm">
+          <table data-responsive-table="cards" className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-[10px] font-black tracking-widest text-slate-400 uppercase dark:bg-slate-800">
               <tr>
                 <th className="px-3 py-2">Type</th>
@@ -219,16 +219,20 @@ export default function ConflictMatrix({
                   key={`${c.kind}-${c.resourceId}-${i}`}
                   className="border-t border-slate-100 dark:border-slate-800"
                 >
-                  <td className="px-3 py-2 text-xs">
+                  <td data-cell-label="Type" className="px-3 py-2 text-xs">
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-black tracking-widest uppercase ${c.kind === 'INSTRUCTOR' ? 'bg-indigo-50 text-indigo-700' : c.kind === 'CLASSROOM' ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-red-700'}`}
                     >
                       {c.kind}
                     </span>
                   </td>
-                  <td className="px-3 py-2 font-bold">{c.resourceLabel}</td>
-                  <td className="px-3 py-2 text-xs text-slate-500">{c.date}</td>
-                  <td className="px-3 py-2">
+                  <td data-cell-label="Resource" className="px-3 py-2 font-bold">
+                    {c.resourceLabel}
+                  </td>
+                  <td data-cell-label="Date" className="px-3 py-2 text-xs text-slate-500">
+                    {c.date}
+                  </td>
+                  <td data-cell-label="Class A" className="px-3 py-2">
                     <a
                       href={`/staff/classes/${c.a.classId}`}
                       className="text-aerojet-blue hover:underline"
@@ -247,7 +251,7 @@ export default function ConflictMatrix({
                       })}
                     </p>
                   </td>
-                  <td className="px-3 py-2">
+                  <td data-cell-label="Class B" className="px-3 py-2">
                     <a
                       href={`/staff/classes/${c.b.classId}`}
                       className="text-aerojet-blue hover:underline"

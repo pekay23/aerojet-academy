@@ -64,14 +64,14 @@ export default function RetentionEditor({ policies }: { policies: Policy[] }) {
         <button
           onClick={onSave}
           disabled={isPending || !dirty}
-          className="flex items-center gap-1.5 rounded-lg bg-aerojet-blue px-3 py-2 text-sm font-bold text-white hover:bg-aerojet-blue/90 disabled:opacity-50"
+          className="bg-aerojet-blue hover:bg-aerojet-blue/90 flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-bold text-white disabled:opacity-50"
         >
           <Save className="h-4 w-4" /> Save changes
           <FormDirtyIndicator isDirty={dirty} />
         </button>
       </div>
       <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <table className="w-full text-sm">
+        <table data-responsive-table="cards" className="w-full text-sm">
           <thead className="bg-slate-50 text-left text-[10px] font-black tracking-widest text-slate-400 uppercase dark:bg-slate-800">
             <tr>
               <th className="px-3 py-2">Entity</th>
@@ -84,18 +84,24 @@ export default function RetentionEditor({ policies }: { policies: Policy[] }) {
           <tbody>
             {draft.map((p) => (
               <tr key={p.id} className="border-t border-slate-100 dark:border-slate-800">
-                <td className="px-3 py-2 font-mono text-xs font-black">{p.entity}</td>
-                <td className="px-3 py-2">
+                <td data-cell-label="Entity" className="px-3 py-2 font-mono text-xs font-black">
+                  {p.entity}
+                </td>
+                <td data-cell-label="Retention (days)" className="px-3 py-2">
                   <input
                     type="number"
                     min={1}
                     value={p.retentionDays}
-                    onChange={(e) => update(p.id, { retentionDays: parseInt(e.target.value, 10) || 0 })}
+                    onChange={(e) =>
+                      update(p.id, { retentionDays: parseInt(e.target.value, 10) || 0 })
+                    }
                     className="w-28 rounded-lg border border-slate-200 px-2 py-1 text-sm dark:border-slate-700 dark:bg-slate-800"
                   />
-                  <span className="ml-1 text-xs text-slate-400">≈ {Math.round(p.retentionDays / 365 * 10) / 10}y</span>
+                  <span className="ml-1 text-xs text-slate-400">
+                    ≈ {Math.round((p.retentionDays / 365) * 10) / 10}y
+                  </span>
                 </td>
-                <td className="px-3 py-2">
+                <td data-cell-label="Anchor" className="px-3 py-2">
                   <select
                     value={p.anchor}
                     onChange={(e) => update(p.id, { anchor: e.target.value as Policy['anchor'] })}
@@ -106,14 +112,14 @@ export default function RetentionEditor({ policies }: { policies: Policy[] }) {
                     <option value="GRADUATION">graduation</option>
                   </select>
                 </td>
-                <td className="px-3 py-2">
+                <td data-cell-label="Active" className="px-3 py-2">
                   <input
                     type="checkbox"
                     checked={p.isActive}
                     onChange={(e) => update(p.id, { isActive: e.target.checked })}
                   />
                 </td>
-                <td className="px-3 py-2">
+                <td data-cell-label="Description" className="px-3 py-2">
                   <input
                     value={p.description ?? ''}
                     onChange={(e) => update(p.id, { description: e.target.value })}

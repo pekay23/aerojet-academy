@@ -1,4 +1,5 @@
 'use client'
+import { confirmAction } from '@/lib/ui/confirm-action'
 
 import { useState } from 'react'
 import { toast } from 'sonner'
@@ -80,7 +81,7 @@ export default function MemberActions({
   }
 
   async function handleNoShow() {
-    if (!confirm(`Mark ${memberName} as NO_SHOW?`)) return
+    if (!(await confirmAction(`Mark ${memberName} as NO_SHOW?`))) return
     setLoading(true)
     try {
       const res = await fetch('/api/staff/exam-attendance', {
@@ -101,7 +102,7 @@ export default function MemberActions({
   }
 
   async function handlePresent() {
-    if (!confirm(`Mark ${memberName} as PRESENT?`)) return
+    if (!(await confirmAction(`Mark ${memberName} as PRESENT?`))) return
     setLoading(true)
     try {
       const res = await fetch('/api/staff/exam-attendance', {
@@ -122,7 +123,7 @@ export default function MemberActions({
   }
 
   async function handleExcused() {
-    if (!confirm(`Mark ${memberName} as EXCUSED?`)) return
+    if (!(await confirmAction(`Mark ${memberName} as EXCUSED?`))) return
     setLoading(true)
     try {
       const res = await fetch('/api/staff/exam-attendance', {

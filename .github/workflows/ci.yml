@@ -71,8 +71,6 @@ jobs:
           RESEND_API_KEY: re_ci_placeholder
           UPLOADTHING_SECRET: sk_ci_placeholder
           UPLOADTHING_APP_ID: ci_placeholder
-          GOOGLE_CLIENT_ID: ci_placeholder
-          GOOGLE_CLIENT_SECRET: ci_placeholder
           NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ci_placeholder
 
@@ -139,8 +137,6 @@ jobs:
           RESEND_API_KEY: re_ci_placeholder
           UPLOADTHING_SECRET: sk_ci_placeholder
           UPLOADTHING_APP_ID: ci_placeholder
-          GOOGLE_CLIENT_ID: ci_placeholder
-          GOOGLE_CLIENT_SECRET: ci_placeholder
           NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
 
       - run: bun run cf:validate

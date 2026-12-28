@@ -44,8 +44,6 @@ const envSchema = z.object({
   // Auth
   NEXTAUTH_URL: z.string().url(),
   NEXTAUTH_SECRET: z.string().min(1),
-  GOOGLE_CLIENT_ID: z.string().min(1),
-  GOOGLE_CLIENT_SECRET: z.string().min(1),
 
   // Third Party
   RESEND_API_KEY: z.string().min(1),
@@ -57,7 +55,7 @@ const envSchema = z.object({
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().optional(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
   SUPABASE_DATABASE_URL: z.string().url().optional(),
-   SUPABASE_BACKUP_ENABLED: z.boolean().optional().default(true),
+  SUPABASE_BACKUP_ENABLED: z.boolean().optional().default(true),
   SUPABASE_BACKUP_BUCKET: z.string().optional().default('backups'),
 
   // Application
@@ -85,7 +83,6 @@ const envSchema = z.object({
   // Admin seed credentials (dev only)
   ADMIN_EMAIL: z.string().email().optional(),
   ADMIN_PASSWORD: z.string().min(8).optional(),
-
 })
 
 // Build-time safe-checks
@@ -99,8 +96,6 @@ const processEnv = {
   DB_CONNECT_TIMEOUT_MS: process.env.DB_CONNECT_TIMEOUT_MS,
   NEXTAUTH_URL: process.env.NEXTAUTH_URL,
   NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET,
-  GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
-  GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
   RESEND_API_KEY: process.env.RESEND_API_KEY,
   UPLOADTHING_SECRET: process.env.UPLOADTHING_SECRET,
   UPLOADTHING_APP_ID: process.env.UPLOADTHING_APP_ID,

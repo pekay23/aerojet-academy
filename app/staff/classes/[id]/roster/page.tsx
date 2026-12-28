@@ -85,7 +85,7 @@ export default async function ClassRosterPage({ params }: Props) {
           </div>
 
           <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <table className="w-full text-left text-sm">
+            <table data-responsive-table="cards" className="w-full text-left text-sm">
               <thead className="bg-slate-50/50 text-[10px] font-black tracking-widest text-slate-400 uppercase dark:bg-slate-800/20">
                 <tr>
                   <th className="px-6 py-4">Student</th>
@@ -97,18 +97,24 @@ export default async function ClassRosterPage({ params }: Props) {
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {roster.map((student) => (
                   <tr key={student.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
-                    <td className="px-6 py-4 font-bold text-slate-900 dark:text-white">
+                    <td
+                      data-cell-label="Student"
+                      className="px-6 py-4 font-bold text-slate-900 dark:text-white"
+                    >
                       {student.user.profile?.firstName} {student.user.profile?.lastName}
                     </td>
-                    <td className="px-6 py-4 font-mono text-xs text-slate-500">
+                    <td
+                      data-cell-label="Student ID"
+                      className="px-6 py-4 font-mono text-xs text-slate-500"
+                    >
                       {student.studentId || '-'}
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Pathway" className="px-6 py-4">
                       <Badge variant="outline" className="text-[10px] font-black uppercase">
                         {student.pathwayRel?.name || 'Standard'}
                       </Badge>
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Status" className="px-6 py-4">
                       <Badge className="border-none bg-emerald-50 text-[10px] text-emerald-600 uppercase dark:bg-emerald-900/20 dark:text-emerald-400">
                         Active
                       </Badge>

@@ -1,4 +1,5 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 import React, { useState, useMemo } from 'react'
 import {
@@ -194,7 +195,7 @@ export default function FinanceOverview({
           <RevenueChart data={chartData} currency="EUR " />
         ) : (
           <div className="flex h-48 items-center justify-center">
-            <p className="text-sm font-bold text-slate-300">No revenue data yet</p>
+            <EmptyState compact title="No revenue data yet" />
           </div>
         )}
       </div>
@@ -207,15 +208,54 @@ export default function FinanceOverview({
           </h2>
         </div>
         <div className="hidden overflow-x-auto md:block">
-          <table className="w-full text-left">
+          <table data-responsive-table="cards" className="w-full text-left">
             <thead>
               <tr className="border-b border-slate-100 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/50">
-                <SortHeader label="User" sortKey="_userSort" currentSort={sortConfig} onSort={requestSort} className="px-5 py-3 text-[10px] font-black tracking-wider text-slate-400 uppercase" />
-                <SortHeader label="Type" sortKey="referenceType" currentSort={sortConfig} onSort={requestSort} className="px-5 py-3 text-[10px] font-black tracking-wider text-slate-400 uppercase" />
-                <SortHeader label="Amount" sortKey="amount" currentSort={sortConfig} onSort={requestSort} align="right" className="px-5 py-3 text-[10px] font-black tracking-wider text-slate-400 uppercase" />
-                <SortHeader label="Method" sortKey="paymentMethod" currentSort={sortConfig} onSort={requestSort} className="px-5 py-3 text-[10px] font-black tracking-wider text-slate-400 uppercase" />
-                <SortHeader label="Status" sortKey="status" currentSort={sortConfig} onSort={requestSort} align="center" className="px-5 py-3 text-[10px] font-black tracking-wider text-slate-400 uppercase" />
-                <SortHeader label="Date" sortKey="createdAt" currentSort={sortConfig} onSort={requestSort} align="right" className="px-5 py-3 text-[10px] font-black tracking-wider text-slate-400 uppercase" />
+                <SortHeader
+                  label="User"
+                  sortKey="_userSort"
+                  currentSort={sortConfig}
+                  onSort={requestSort}
+                  className="px-5 py-3 text-[10px] font-black tracking-wider text-slate-400 uppercase"
+                />
+                <SortHeader
+                  label="Type"
+                  sortKey="referenceType"
+                  currentSort={sortConfig}
+                  onSort={requestSort}
+                  className="px-5 py-3 text-[10px] font-black tracking-wider text-slate-400 uppercase"
+                />
+                <SortHeader
+                  label="Amount"
+                  sortKey="amount"
+                  currentSort={sortConfig}
+                  onSort={requestSort}
+                  align="right"
+                  className="px-5 py-3 text-[10px] font-black tracking-wider text-slate-400 uppercase"
+                />
+                <SortHeader
+                  label="Method"
+                  sortKey="paymentMethod"
+                  currentSort={sortConfig}
+                  onSort={requestSort}
+                  className="px-5 py-3 text-[10px] font-black tracking-wider text-slate-400 uppercase"
+                />
+                <SortHeader
+                  label="Status"
+                  sortKey="status"
+                  currentSort={sortConfig}
+                  onSort={requestSort}
+                  align="center"
+                  className="px-5 py-3 text-[10px] font-black tracking-wider text-slate-400 uppercase"
+                />
+                <SortHeader
+                  label="Date"
+                  sortKey="createdAt"
+                  currentSort={sortConfig}
+                  onSort={requestSort}
+                  align="right"
+                  className="px-5 py-3 text-[10px] font-black tracking-wider text-slate-400 uppercase"
+                />
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50">
@@ -232,7 +272,7 @@ export default function FinanceOverview({
               ) : !sortedTransactions.length ? (
                 <tr>
                   <td colSpan={6} className="py-12 text-center">
-                    <p className="text-sm font-bold text-slate-400">No transactions yet</p>
+                    <EmptyState compact title="No transactions yet" />
                   </td>
                 </tr>
               ) : (
@@ -254,27 +294,39 @@ export default function FinanceOverview({
                       key={tx.id}
                       className="transition-all duration-150 ease-out hover:bg-white/80 dark:hover:bg-slate-800/60"
                     >
-                      <td className="px-5 py-3.5">
+                      <td data-cell-label="User" className="px-5 py-3.5">
                         <p className="text-sm font-bold text-slate-700">{fullName}</p>
                         <p className="text-xs text-slate-400">{tx.user.email}</p>
                       </td>
-                      <td className="px-5 py-3.5 text-xs font-bold text-slate-600 dark:text-slate-400">
+                      <td
+                        data-cell-label="Type"
+                        className="px-5 py-3.5 text-xs font-bold text-slate-600 dark:text-slate-400"
+                      >
                         {tx.referenceType?.replace(/_/g, ' ') ?? '-'}
                       </td>
-                      <td className="text-aerojet-blue dark:text-aerojet-sky px-5 py-3.5 text-sm font-black">
+                      <td
+                        data-cell-label="Amount"
+                        className="text-aerojet-blue dark:text-aerojet-sky px-5 py-3.5 text-sm font-black"
+                      >
                         {formatCurrency(tx.amount, tx.currency)}
                       </td>
-                      <td className="px-5 py-3.5 text-xs text-slate-500 dark:text-slate-400">
+                      <td
+                        data-cell-label="Method"
+                        className="px-5 py-3.5 text-xs text-slate-500 dark:text-slate-400"
+                      >
                         {tx.paymentMethod.replace(/_/g, ' ')}
                       </td>
-                      <td className="px-5 py-3.5">
+                      <td data-cell-label="Status" className="px-5 py-3.5">
                         <span
                           className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black uppercase ${statusStyle}`}
                         >
                           <StatusIcon className="h-3 w-3" /> {statusLabel}
                         </span>
                       </td>
-                      <td className="px-5 py-3.5 text-xs text-slate-500 dark:text-slate-400">
+                      <td
+                        data-cell-label="Date"
+                        className="px-5 py-3.5 text-xs text-slate-500 dark:text-slate-400"
+                      >
                         {formatDate(tx.createdAt, 'SHORT')}
                       </td>
                     </tr>
@@ -296,7 +348,7 @@ export default function FinanceOverview({
             ))
           ) : !data?.recentTransactions?.length ? (
             <div className="py-12 text-center">
-              <p className="text-sm font-bold text-slate-400">No transactions yet</p>
+              <EmptyState compact title="No transactions yet" />
             </div>
           ) : (
             data.recentTransactions.map((tx) => {

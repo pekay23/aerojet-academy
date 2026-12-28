@@ -130,7 +130,7 @@ export default function PayoutsManager({ payouts }: { payouts: PayoutRow[] }) {
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <table className="w-full text-sm">
+        <table data-responsive-table="cards" className="w-full text-sm">
           <thead className="bg-slate-50 text-left text-[10px] font-black tracking-widest text-slate-400 uppercase dark:bg-slate-800">
             <tr>
               <th className="px-3 py-2">Referrer</th>
@@ -143,18 +143,18 @@ export default function PayoutsManager({ payouts }: { payouts: PayoutRow[] }) {
           <tbody>
             {payouts.map((p) => (
               <tr key={p.id} className="border-t border-slate-100 dark:border-slate-800">
-                <td className="px-3 py-2">
+                <td data-cell-label="Referrer" className="px-3 py-2">
                   <p className="font-bold text-slate-900 dark:text-slate-100">{p.referrerName}</p>
                   <p className="text-xs text-slate-500">{p.referrerEmail}</p>
                 </td>
-                <td className="px-3 py-2 text-xs text-slate-500">
+                <td data-cell-label="Period" className="px-3 py-2 text-xs text-slate-500">
                   {formatDate(p.periodStart)} → {formatDate(p.periodEnd)}
                 </td>
-                <td className="px-3 py-2 font-mono text-sm font-black">
+                <td data-cell-label="Amount" className="px-3 py-2 font-mono text-sm font-black">
                   <DollarSign className="inline h-3.5 w-3.5 text-emerald-600" />{' '}
                   {p.amount.toFixed(2)} {p.currency}
                 </td>
-                <td className="px-3 py-2">
+                <td data-cell-label="Status" className="px-3 py-2">
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-black tracking-widest uppercase ${STATUS_COLOR[p.status]}`}
                   >
@@ -164,7 +164,7 @@ export default function PayoutsManager({ payouts }: { payouts: PayoutRow[] }) {
                     <p className="mt-1 text-[10px] text-slate-400">paid {formatDate(p.paidAt)}</p>
                   )}
                 </td>
-                <td className="px-3 py-2">
+                <td data-cell-label="Actions" className="px-3 py-2">
                   <div className="flex flex-wrap gap-1">
                     {p.status === 'PENDING' && (
                       <>

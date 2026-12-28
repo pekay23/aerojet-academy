@@ -27,7 +27,7 @@ export default function ExamResultsTable({ results }: { results: ExamResult[] })
   const { items, requestSort, sortConfig } = useSort(results, { key: 'createdAt', order: 'desc' })
 
   return (
-    <table className="w-full text-sm">
+    <table data-responsive-table="cards" className="w-full text-sm">
       <thead>
         <tr className="border-b border-slate-100 text-left dark:border-slate-800">
           <SortHeader
@@ -80,20 +80,20 @@ export default function ExamResultsTable({ results }: { results: ExamResult[] })
       <tbody className="divide-y divide-slate-50 dark:divide-slate-800">
         {items.map((r, i) => (
           <tr key={i}>
-            <td className="px-3 py-2">
+            <td data-cell-label="Module" className="px-3 py-2">
               <span className="font-mono font-bold">{moduleCode(r)}</span>{' '}
               <span className="text-slate-500">{moduleName(r)}</span>
             </td>
-            <td className="px-3 py-2 text-xs text-slate-500">
+            <td data-cell-label="Category" className="px-3 py-2 text-xs text-slate-500">
               {r.examCategory === 'INTERNAL' ? 'Internal' : 'Official EASA'}
             </td>
-            <td className="px-3 py-2 text-xs text-slate-500">
+            <td data-cell-label="Attempt" className="px-3 py-2 text-xs text-slate-500">
               {(r.attemptType || 'FIRST').replace(/_/g, ' ')}
             </td>
-            <td className="px-3 py-2 text-center font-mono tabular-nums">
+            <td data-cell-label="Score" className="px-3 py-2 text-center font-mono tabular-nums">
               {r.percentage != null ? `${r.percentage}%` : '—'}
             </td>
-            <td className="px-3 py-2 text-center">
+            <td data-cell-label="Result" className="px-3 py-2 text-center">
               <span
                 className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase ${
                   r.passed ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
@@ -102,7 +102,10 @@ export default function ExamResultsTable({ results }: { results: ExamResult[] })
                 {r.passed ? 'Pass' : 'Fail'}
               </span>
             </td>
-            <td className="px-3 py-2 text-center text-xs text-slate-500 tabular-nums">
+            <td
+              data-cell-label="Date"
+              className="px-3 py-2 text-center text-xs text-slate-500 tabular-nums"
+            >
               {format(r.exam?.examDate ?? r.createdAt, 'MMM d, yyyy')}
             </td>
           </tr>

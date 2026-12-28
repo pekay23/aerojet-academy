@@ -177,7 +177,7 @@ export default function ResultsEntry({
 
       {/* Candidate result table */}
       <div className="overflow-x-auto rounded-2xl border border-slate-100 dark:border-slate-800">
-        <table className="w-full min-w-160 text-sm">
+        <table data-responsive-table="cards" className="w-full min-w-160 text-sm">
           <thead>
             <tr className="border-b border-slate-100 bg-slate-50/80 text-left dark:border-slate-800 dark:bg-slate-900/50">
               <SortHeader
@@ -225,15 +225,18 @@ export default function ResultsEntry({
               const ex = existingFor(a)
               return (
                 <tr key={a.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                  <td className="px-4 py-3 font-medium text-slate-800 dark:text-slate-200">
+                  <td
+                    data-cell-label="Candidate"
+                    className="px-4 py-3 font-medium text-slate-800 dark:text-slate-200"
+                  >
                     {a.user.profile
                       ? `${a.user.profile.firstName} ${a.user.profile.lastName}`
                       : a.userId}
                   </td>
-                  <td className="px-4 py-3 font-mono text-slate-500">
+                  <td data-cell-label="Module" className="px-4 py-3 font-mono text-slate-500">
                     {a.booking?.moduleCode ?? sitting.examComponent?.course?.code ?? '—'}
                   </td>
-                  <td className="px-4 py-3 text-center">
+                  <td data-cell-label="Existing" className="px-4 py-3 text-center">
                     {ex ? (
                       <span
                         className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-black uppercase ${
@@ -246,7 +249,7 @@ export default function ResultsEntry({
                       <span className="text-xs text-slate-400">—</span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-center">
+                  <td data-cell-label="Score (%)" className="px-4 py-3 text-center">
                     <input
                       type="number"
                       min={0}
@@ -265,7 +268,7 @@ export default function ResultsEntry({
                       className="w-20 rounded border border-slate-200 px-2 py-1 text-center font-mono text-xs disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800"
                     />
                   </td>
-                  <td className="px-4 py-3 text-center">
+                  <td data-cell-label="Absent" className="px-4 py-3 text-center">
                     <input
                       type="checkbox"
                       checked={!!absent[a.id]}

@@ -1,4 +1,6 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
+
 import { formatDate } from '@/lib/utils/formatters'
 
 import { useState, useEffect, useCallback } from 'react'
@@ -160,7 +162,7 @@ export default function InstructorDirectory() {
       ) : instructors.length === 0 ? (
         <div className="rounded-xl border border-slate-200 bg-white p-12 text-center dark:border-slate-800 dark:bg-slate-900">
           <Users className="mx-auto mb-4 h-12 w-12 text-slate-300" />
-          <p className="font-bold text-slate-500">No instructors found.</p>
+          <EmptyState compact title="No instructors found" />
         </div>
       ) : (
         <div className="space-y-3">
@@ -301,7 +303,7 @@ export default function InstructorDirectory() {
                           Qualifications
                         </h4>
                         <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-700">
-                          <table className="w-full text-left text-xs">
+                          <table data-responsive-table="cards" className="w-full text-left text-xs">
                             <thead className="border-b bg-slate-50 text-slate-500 dark:border-slate-700 dark:bg-slate-800">
                               <tr>
                                 <th className="p-3">Type</th>
@@ -321,19 +323,31 @@ export default function InstructorDirectory() {
                                     new Date(Date.now() + 90 * 24 * 60 * 60 * 1000)
                                 return (
                                   <tr key={q.id}>
-                                    <td className="p-3 font-medium text-slate-900 dark:text-white">
+                                    <td
+                                      data-cell-label="Type"
+                                      className="p-3 font-medium text-slate-900 dark:text-white"
+                                    >
                                       {q.qualificationType}
                                     </td>
-                                    <td className="p-3 text-slate-600 dark:text-slate-400">
+                                    <td
+                                      data-cell-label="Issued By"
+                                      className="p-3 text-slate-600 dark:text-slate-400"
+                                    >
                                       {q.issuedBy}
                                     </td>
-                                    <td className="p-3 text-slate-600 dark:text-slate-400">
+                                    <td
+                                      data-cell-label="Issue Date"
+                                      className="p-3 text-slate-600 dark:text-slate-400"
+                                    >
                                       {formatDate(q.issueDate)}
                                     </td>
-                                    <td className="p-3 text-slate-600 dark:text-slate-400">
+                                    <td
+                                      data-cell-label="Expiry"
+                                      className="p-3 text-slate-600 dark:text-slate-400"
+                                    >
                                       {q.expiryDate ? formatDate(q.expiryDate) : 'N/A'}
                                     </td>
-                                    <td className="p-3">
+                                    <td data-cell-label="Status" className="p-3">
                                       <span
                                         className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                                           expired

@@ -245,7 +245,7 @@ export default async function MaterialsPage({ params }: PageProps) {
 
           {hasAnyMaterial ? (
             <div className="overflow-x-auto rounded-2xl border border-slate-100 dark:border-slate-800">
-              <table className="w-full text-left text-sm">
+              <table data-responsive-table="cards" className="w-full text-left text-sm">
                 <thead className="bg-slate-50 text-xs font-black tracking-widest text-slate-600 uppercase dark:bg-slate-800/50">
                   <tr>
                     <th scope="col" className="w-12 px-4 py-3">
@@ -274,8 +274,13 @@ export default async function MaterialsPage({ params }: PageProps) {
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {hasLegacyMaterials && (
                     <tr className="transition-colors hover:bg-slate-50/60 dark:hover:bg-slate-800/30">
-                      <td className="px-4 py-3 text-xs font-bold text-slate-400">—</td>
-                      <td className="px-4 py-3">
+                      <td
+                        data-cell-label="#"
+                        className="px-4 py-3 text-xs font-bold text-slate-400"
+                      >
+                        —
+                      </td>
+                      <td data-cell-label="Name" className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                             <ExternalLink aria-hidden="true" className="h-4 w-4" />
@@ -290,15 +295,31 @@ export default async function MaterialsPage({ params }: PageProps) {
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
+                      <td
+                        data-cell-label="Description"
+                        className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400"
+                      >
                         External study guide portal
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
+                      <td
+                        data-cell-label="Category"
+                        className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400"
+                      >
                         External
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">Link</td>
-                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">—</td>
-                      <td className="px-4 py-3 text-right">
+                      <td
+                        data-cell-label="Type"
+                        className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400"
+                      >
+                        Link
+                      </td>
+                      <td
+                        data-cell-label="Uploaded"
+                        className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400"
+                      >
+                        —
+                      </td>
+                      <td data-cell-label="Action" className="px-4 py-3 text-right">
                         <a
                           href={course.materialsUrl!}
                           target="_blank"
@@ -315,10 +336,13 @@ export default async function MaterialsPage({ params }: PageProps) {
                       key={r.id}
                       className="transition-colors hover:bg-slate-50/60 dark:hover:bg-slate-800/30"
                     >
-                      <td className="px-4 py-3 text-xs font-bold text-slate-400">
+                      <td
+                        data-cell-label="#"
+                        className="px-4 py-3 text-xs font-bold text-slate-400"
+                      >
                         {hasLegacyMaterials ? idx + 2 : idx + 1}
                       </td>
-                      <td className="px-4 py-3">
+                      <td data-cell-label="Name" className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                             <FileText aria-hidden="true" className="h-4 w-4" />
@@ -328,7 +352,10 @@ export default async function MaterialsPage({ params }: PageProps) {
                           </p>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
+                      <td
+                        data-cell-label="Description"
+                        className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400"
+                      >
                         {r.description || (
                           <>
                             <span className="sr-only">Not applicable</span>
@@ -341,16 +368,25 @@ export default async function MaterialsPage({ params }: PageProps) {
                           </>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
+                      <td
+                        data-cell-label="Category"
+                        className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400"
+                      >
                         {humanCategory(r.category)}
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
+                      <td
+                        data-cell-label="Type"
+                        className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400"
+                      >
                         {fileTypeLabel(r.type)}
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
+                      <td
+                        data-cell-label="Uploaded"
+                        className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400"
+                      >
                         {formatDate(r.createdAt)}
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td data-cell-label="Action" className="px-4 py-3 text-right">
                         <a
                           href={r.url}
                           target="_blank"
@@ -455,7 +491,7 @@ function ResourceTable({
 
       {rows.length > 0 ? (
         <div className="overflow-x-auto rounded-2xl border border-slate-100 dark:border-slate-800">
-          <table className="w-full text-left text-sm">
+          <table data-responsive-table="cards" className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-xs font-black tracking-widest text-slate-600 uppercase dark:bg-slate-800/50">
               <tr>
                 <th scope="col" className="w-12 px-4 py-3">
@@ -481,8 +517,10 @@ function ResourceTable({
                   key={r.id}
                   className="transition-colors hover:bg-slate-50/60 dark:hover:bg-slate-800/30"
                 >
-                  <td className="px-4 py-3 text-xs font-bold text-slate-400">{idx + 1}</td>
-                  <td className="px-4 py-3">
+                  <td data-cell-label="#" className="px-4 py-3 text-xs font-bold text-slate-400">
+                    {idx + 1}
+                  </td>
+                  <td data-cell-label="Name" className="px-4 py-3">
                     <div className="flex items-center gap-3">
                       <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                         <FileText aria-hidden="true" className="h-4 w-4" />
@@ -492,7 +530,10 @@ function ResourceTable({
                       </p>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
+                  <td
+                    data-cell-label="Description"
+                    className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400"
+                  >
                     {r.description || (
                       <>
                         <span className="sr-only">Not applicable</span>
@@ -505,10 +546,13 @@ function ResourceTable({
                       </>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
+                  <td
+                    data-cell-label="Type"
+                    className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400"
+                  >
                     {fileTypeLabel(r.type)}
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td data-cell-label="Action" className="px-4 py-3 text-right">
                     <a
                       href={r.url}
                       target="_blank"

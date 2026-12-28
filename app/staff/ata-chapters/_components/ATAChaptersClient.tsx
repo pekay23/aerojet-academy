@@ -190,32 +190,44 @@ export default function ATAChaptersClient({ initialChapters }: { initialChapters
               </button>
 
               {isOpen && (
-                <table className="w-full text-sm">
+                <table data-responsive-table="cards" className="w-full text-sm">
                   <thead>
                     <tr className="border-y border-slate-200/60 bg-white dark:border-slate-700/60 dark:bg-slate-900">
-                      <th
-                        className="cursor-pointer px-4 py-3 text-left font-semibold text-slate-500 select-none hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
-                        onClick={() => handleSort('code')}
-                      >
-                        ATA Code <SortIndicator field="code" />
+                      <th className="cursor-pointer px-4 py-3 text-left font-semibold text-slate-500 select-none hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200">
+                        <button
+                          type="button"
+                          className="inline-flex items-center gap-1.5 rounded focus-visible:outline-2"
+                          onClick={() => handleSort('code')}
+                        >
+                          ATA Code <SortIndicator field="code" />
+                        </button>
                       </th>
-                      <th
-                        className="cursor-pointer px-4 py-3 text-left font-semibold text-slate-500 select-none hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
-                        onClick={() => handleSort('title')}
-                      >
-                        Title <SortIndicator field="title" />
+                      <th className="cursor-pointer px-4 py-3 text-left font-semibold text-slate-500 select-none hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200">
+                        <button
+                          type="button"
+                          className="inline-flex items-center gap-1.5 rounded focus-visible:outline-2"
+                          onClick={() => handleSort('title')}
+                        >
+                          Title <SortIndicator field="title" />
+                        </button>
                       </th>
-                      <th
-                        className="cursor-pointer px-4 py-3 text-center font-semibold text-slate-500 select-none hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
-                        onClick={() => handleSort('sortOrder')}
-                      >
-                        Order <SortIndicator field="sortOrder" />
+                      <th className="cursor-pointer px-4 py-3 text-center font-semibold text-slate-500 select-none hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200">
+                        <button
+                          type="button"
+                          className="inline-flex items-center gap-1.5 rounded focus-visible:outline-2"
+                          onClick={() => handleSort('sortOrder')}
+                        >
+                          Order <SortIndicator field="sortOrder" />
+                        </button>
                       </th>
-                      <th
-                        className="cursor-pointer px-4 py-3 text-center font-semibold text-slate-500 select-none hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
-                        onClick={() => handleSort('isActive')}
-                      >
-                        Status <SortIndicator field="isActive" />
+                      <th className="cursor-pointer px-4 py-3 text-center font-semibold text-slate-500 select-none hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200">
+                        <button
+                          type="button"
+                          className="inline-flex items-center gap-1.5 rounded focus-visible:outline-2"
+                          onClick={() => handleSort('isActive')}
+                        >
+                          Status <SortIndicator field="isActive" />
+                        </button>
                       </th>
                       <th className="px-4 py-3 text-right font-semibold text-slate-500 dark:text-slate-400">
                         Actions
@@ -228,10 +240,16 @@ export default function ATAChaptersClient({ initialChapters }: { initialChapters
                         key={chapter.id}
                         className="transition-colors hover:bg-slate-50/50 dark:hover:bg-slate-800/50"
                       >
-                        <td className="w-32 px-4 py-3 font-mono font-medium text-slate-900 dark:text-white">
+                        <td
+                          data-cell-label="ATA Code"
+                          className="w-32 px-4 py-3 font-mono font-medium text-slate-900 dark:text-white"
+                        >
                           {chapter.code}
                         </td>
-                        <td className="px-4 py-3 text-slate-700 dark:text-slate-300">
+                        <td
+                          data-cell-label="Title"
+                          className="px-4 py-3 text-slate-700 dark:text-slate-300"
+                        >
                           <div className="font-semibold">{chapter.title}</div>
                           {chapter.description && (
                             <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
@@ -239,10 +257,13 @@ export default function ATAChaptersClient({ initialChapters }: { initialChapters
                             </div>
                           )}
                         </td>
-                        <td className="w-24 px-4 py-3 text-center font-mono text-slate-500">
+                        <td
+                          data-cell-label="Order"
+                          className="w-24 px-4 py-3 text-center font-mono text-slate-500"
+                        >
                           {chapter.sortOrder}
                         </td>
-                        <td className="w-28 px-4 py-3 text-center">
+                        <td data-cell-label="Status" className="w-28 px-4 py-3 text-center">
                           <button
                             onClick={() => handleToggleStatus(chapter.id, chapter.isActive)}
                             disabled={isPending}
@@ -255,7 +276,7 @@ export default function ATAChaptersClient({ initialChapters }: { initialChapters
                             {chapter.isActive ? 'Active' : 'Inactive'}
                           </button>
                         </td>
-                        <td className="w-20 px-4 py-3 text-right">
+                        <td data-cell-label="Actions" className="w-20 px-4 py-3 text-right">
                           <button
                             onClick={() => openModal(chapter)}
                             className="inline-flex items-center rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-300"

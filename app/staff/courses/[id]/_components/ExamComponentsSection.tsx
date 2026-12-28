@@ -1,4 +1,5 @@
 'use client'
+import { confirmAction } from '@/lib/ui/confirm-action'
 
 import { useState, useMemo } from 'react'
 import { toast } from 'sonner'
@@ -175,7 +176,7 @@ export default function ExamComponentsSection({
     const msg = hasRelated
       ? `This component has ${comp?._count.exams || 0} exam(s) and ${comp?._count.bookings || 0} booking(s). Force-deleting will remove all related records. Continue?`
       : 'Delete this exam component? This cannot be undone.'
-    if (!confirm(msg)) return
+    if (!(await confirmAction(msg))) return
     setDeleting(componentId)
     try {
       const url = hasRelated

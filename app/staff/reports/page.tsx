@@ -334,7 +334,7 @@ async function EnrollmentTab() {
             </h3>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table data-responsive-table="cards" className="w-full text-left text-sm">
               <thead className="bg-slate-50/50 text-[10px] font-black tracking-widest text-slate-400 uppercase dark:bg-slate-800/20">
                 <tr>
                   <th className="px-6 py-4">Code</th>
@@ -358,15 +358,18 @@ async function EnrollmentTab() {
                       key={item.courseCode}
                       className="group transition-all duration-150 ease-out hover:bg-slate-50/50 dark:hover:bg-slate-800/40"
                     >
-                      <td className="px-6 py-4">
+                      <td data-cell-label="Code" className="px-6 py-4">
                         <span className="rounded-lg bg-slate-100 px-2 py-1 font-mono text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
                           {item.courseCode}
                         </span>
                       </td>
-                      <td className="text-aerojet-blue px-6 py-4 font-black dark:text-slate-100">
+                      <td
+                        data-cell-label="Course Name"
+                        className="text-aerojet-blue px-6 py-4 font-black dark:text-slate-100"
+                      >
                         {item.courseName}
                       </td>
-                      <td className="px-6 py-4 text-right">
+                      <td data-cell-label="Total Enrollments" className="px-6 py-4 text-right">
                         <div className="flex items-center justify-end gap-2">
                           <span className="text-aerojet-blue text-xl font-black dark:text-slate-100">
                             {item.count}
@@ -483,7 +486,7 @@ async function RevenueTab() {
           </h3>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table data-responsive-table="cards" className="w-full text-left text-sm">
             <thead className="bg-slate-50/50 text-[10px] font-black tracking-widest text-slate-400 uppercase dark:bg-slate-800/20">
               <tr>
                 <th className="px-6 py-4">Status</th>
@@ -509,13 +512,16 @@ async function RevenueTab() {
                     key={payment.id}
                     className="group transition-all duration-150 ease-out hover:bg-slate-50/50 dark:hover:bg-slate-800/40"
                   >
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Status" className="px-6 py-4">
                       <div className="flex h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
                     </td>
-                    <td className="px-6 py-4 font-mono text-xs font-bold text-slate-400">
+                    <td
+                      data-cell-label="Date"
+                      className="px-6 py-4 font-mono text-xs font-bold text-slate-400"
+                    >
                       {format(new Date(payment.updatedAt), 'MMM d, yyyy')}
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Student" className="px-6 py-4">
                       <div className="flex flex-col">
                         <span className="text-aerojet-blue font-black dark:text-slate-100">
                           {payment.user.profile
@@ -527,7 +533,7 @@ async function RevenueTab() {
                         </span>
                       </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-cell-label="Method" className="px-6 py-4">
                       <Badge
                         variant="secondary"
                         className="rounded-lg bg-slate-100 px-2 py-0.5 text-[10px] font-black text-slate-600 uppercase dark:bg-slate-800"
@@ -535,7 +541,10 @@ async function RevenueTab() {
                         {payment.paymentMethod || 'N/A'}
                       </Badge>
                     </td>
-                    <td className="text-aerojet-blue px-6 py-4 text-right font-black dark:text-slate-100">
+                    <td
+                      data-cell-label="Amount"
+                      className="text-aerojet-blue px-6 py-4 text-right font-black dark:text-slate-100"
+                    >
                       {formatCurrency(Number(payment.amount), currency)}
                     </td>
                   </tr>
@@ -620,7 +629,7 @@ async function PoolsTab() {
             </h3>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table data-responsive-table="cards" className="w-full text-left text-sm">
               <thead className="bg-slate-50/50 text-[10px] font-black tracking-widest text-slate-400 uppercase dark:bg-slate-800/20">
                 <tr>
                   <th className="px-6 py-4">Booking Name</th>
@@ -650,16 +659,22 @@ async function PoolsTab() {
                         key={pool.id}
                         className="group transition-all duration-150 ease-out hover:bg-slate-50/50 dark:hover:bg-slate-800/40"
                       >
-                        <td className="text-aerojet-blue px-6 py-4 text-base font-black dark:text-white">
+                        <td
+                          data-cell-label="Booking Name"
+                          className="text-aerojet-blue px-6 py-4 text-base font-black dark:text-white"
+                        >
                           {pool.name}
                         </td>
-                        <td className="px-6 py-4 font-bold text-slate-400">
+                        <td data-cell-label="Event" className="px-6 py-4 font-bold text-slate-400">
                           {pool.event?.name || 'N/A'}
                         </td>
-                        <td className="px-6 py-4 font-mono text-xs text-slate-400">
+                        <td
+                          data-cell-label="Exam Date"
+                          className="px-6 py-4 font-mono text-xs text-slate-400"
+                        >
                           {format(new Date(pool.examDate), 'MMM d, yyyy')}
                         </td>
-                        <td className="px-6 py-4">
+                        <td data-cell-label="Status" className="px-6 py-4">
                           <span
                             className={`rounded-lg px-2 py-0.5 text-[10px] font-black uppercase ${
                               pool.status === 'CONFIRMED'
@@ -672,7 +687,7 @@ async function PoolsTab() {
                             {pool.status}
                           </span>
                         </td>
-                        <td className="px-6 py-4">
+                        <td data-cell-label="Utilization" className="px-6 py-4">
                           <div className="flex flex-col items-end gap-1.5">
                             <div className="flex items-center gap-2">
                               <span className="text-aerojet-blue text-lg font-black dark:text-slate-100">
@@ -1040,7 +1055,7 @@ async function ExamsTab() {
             <p className="text-xs font-medium text-red-400/60">Lowest pass rates</p>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table data-responsive-table="cards" className="w-full text-left text-sm">
               <thead className="bg-slate-50/50 text-[10px] font-black tracking-widest text-slate-400 uppercase dark:bg-slate-800/20">
                 <tr>
                   <th className="px-5 py-3">Module</th>
@@ -1063,19 +1078,30 @@ async function ExamsTab() {
                       key={m.moduleCode}
                       className="transition-colors hover:bg-slate-50/50 dark:hover:bg-slate-800/30"
                     >
-                      <td className="px-5 py-3">
+                      <td data-cell-label="Module" className="px-5 py-3">
                         <span className="rounded-lg bg-slate-100 px-2 py-0.5 font-mono text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
                           {m.moduleCode}
                         </span>
                       </td>
-                      <td className="px-5 py-3 text-center font-bold text-slate-700 dark:text-slate-300">
+                      <td
+                        data-cell-label="Total"
+                        className="px-5 py-3 text-center font-bold text-slate-700 dark:text-slate-300"
+                      >
                         {m.total}
                       </td>
-                      <td className="px-5 py-3 text-center font-bold text-emerald-600">
+                      <td
+                        data-cell-label="Pass"
+                        className="px-5 py-3 text-center font-bold text-emerald-600"
+                      >
                         {m.passed}
                       </td>
-                      <td className="px-5 py-3 text-center font-bold text-red-500">{m.failed}</td>
-                      <td className="px-5 py-3 text-right">
+                      <td
+                        data-cell-label="Fail"
+                        className="px-5 py-3 text-center font-bold text-red-500"
+                      >
+                        {m.failed}
+                      </td>
+                      <td data-cell-label="Rate" className="px-5 py-3 text-right">
                         <div className="flex items-center justify-end gap-2">
                           <div className="h-1.5 w-12 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                             <div
@@ -1107,7 +1133,7 @@ async function ExamsTab() {
             <p className="text-xs font-medium text-emerald-400/60">Highest pass rates</p>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table data-responsive-table="cards" className="w-full text-left text-sm">
               <thead className="bg-slate-50/50 text-[10px] font-black tracking-widest text-slate-400 uppercase dark:bg-slate-800/20">
                 <tr>
                   <th className="px-5 py-3">Module</th>
@@ -1130,21 +1156,30 @@ async function ExamsTab() {
                       key={m.moduleCode}
                       className="transition-colors hover:bg-slate-50/50 dark:hover:bg-slate-800/30"
                     >
-                      <td className="px-5 py-3">
+                      <td data-cell-label="Module" className="px-5 py-3">
                         <span className="rounded-lg bg-slate-100 px-2 py-0.5 font-mono text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
                           {m.moduleCode}
                         </span>
                       </td>
-                      <td className="px-5 py-3 text-center font-bold text-slate-700 dark:text-slate-300">
+                      <td
+                        data-cell-label="Total"
+                        className="px-5 py-3 text-center font-bold text-slate-700 dark:text-slate-300"
+                      >
                         {m.total}
                       </td>
-                      <td className="px-5 py-3 text-center font-bold text-emerald-600">
+                      <td
+                        data-cell-label="Pass"
+                        className="px-5 py-3 text-center font-bold text-emerald-600"
+                      >
                         {m.passed}
                       </td>
-                      <td className="px-5 py-3 text-center font-bold text-blue-600">
+                      <td
+                        data-cell-label="Avg Score"
+                        className="px-5 py-3 text-center font-bold text-blue-600"
+                      >
                         {m.avgScore != null ? `${m.avgScore}%` : '—'}
                       </td>
-                      <td className="px-5 py-3 text-right">
+                      <td data-cell-label="Rate" className="px-5 py-3 text-right">
                         <div className="flex items-center justify-end gap-2">
                           <div className="h-1.5 w-12 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                             <div

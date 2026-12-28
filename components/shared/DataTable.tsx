@@ -82,7 +82,8 @@ export function DataTable<T>({
           ? String((row as Record<string, unknown>).id)
           : String(index)
 
-  const allSelected = selectedIds.length > 0 && data.every((row) => String(getRowId(row, 0)) === '')
+  const allSelected =
+    data.length > 0 && data.every((row, i) => selectedIds.includes(String(getRowId(row, i))))
 
   const toggleSelectAll = () => {
     if (onSelectionChange) {
@@ -94,122 +95,198 @@ export function DataTable<T>({
 
   return (
     <div className="rounded-md border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            {onSelectionChange && (
-              <TableHead className="w-12">
+      <div className="space-y-3 p-3 md:hidden">
+        {onSelectionChange && (
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <input type="checkbox" checked={allSelected} onChange={toggleSelectAll} /> Select all
+          </label>
+        )}
+        {columns.some((col) => col.sortable) && (
+          <div className="flex flex-wrap gap-2">
+            {columns
+              .filter((col) => col.sortable)
+              .map((col) => (
                 <button
-                  onClick={toggleSelectAll}
-                  className="hover:text-aerojet-blue text-slate-400 transition-colors"
-                  aria-label={allSelected ? 'Deselect all' : 'Select all'}
+                  key={col.key}
+                  type="button"
+                  onClick={() => onSort?.(col.key)}
+                  className="rounded-lg border px-3 py-2 text-xs font-semibold"
                 >
+                  {col.header} {sortKey === col.key && (sortOrder === 'asc' ? '↑' : '↓')}
+                </button>
+              ))}
+          </div>
+        )}
+        {data.map((row, i) => {
+          const id = String(getRowId(row, i))
+          const selected = selectedIds.includes(id)
+          return (
+            <div
+              key={id}
+              className={cn(
+                'space-y-3 rounded-xl border p-3 dark:border-slate-700',
+                selected && 'bg-aerojet-blue/5'
+              )}
+            >
+              {onSelectionChange && (
+                <label className="flex min-h-11 items-center gap-2 text-sm">
                   <input
                     type="checkbox"
-                    checked={allSelected}
-                    readOnly
-                    className="text-aerojet-blue h-4 w-4 cursor-pointer rounded border-slate-300"
-                  />
-                </button>
-              </TableHead>
-            )}
-            {columns.map((col) => {
-              const isSorted = col.sortable && sortKey === col.key
-              return (
-                <TableHead
-                  key={col.key}
-                  className={cn(col.className, col.headerClassName, 'select-none')}
-                >
-                  {col.sortable ? (
-                    <button
-                      onClick={() => onSort?.(col.key)}
-                      className="flex items-center gap-1 font-black uppercase"
-                    >
+                    checked={selected}
+                    onChange={() =>
+                      onSelectionChange(
+                        selected ? selectedIds.filter((item) => item !== id) : [...selectedIds, id]
+                      )
+                    }
+                  />{' '}
+                  Select row
+                </label>
+              )}
+              <dl className="space-y-2">
+                {columns.map((col) => (
+                  <div key={col.key} className="min-w-0">
+                    <dt className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                       {col.header}
-                      <span className="flex flex-col text-slate-300">
-                        {isSorted ? (
-                          sortOrder === 'asc' ? (
-                            <ChevronUp className="text-aerojet-blue h-3 w-3" />
-                          ) : (
-                            <ChevronDown className="text-aerojet-blue h-3 w-3" />
-                          )
-                        ) : (
-                          <ChevronUp className="h-3 w-3 opacity-30" />
-                        )}
-                      </span>
-                    </button>
-                  ) : (
-                    col.header
-                  )}
+                    </dt>
+                    <dd className="text-sm [overflow-wrap:anywhere]">
+                      {col.cell
+                        ? col.cell(row)
+                        : String((row as Record<string, unknown>)[col.key] ?? '—')}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              {onRowClick && (
+                <button
+                  type="button"
+                  className="min-h-11 rounded-lg border px-3 text-sm font-semibold"
+                  onClick={() => onRowClick(row)}
+                >
+                  View details
+                </button>
+              )}
+            </div>
+          )
+        })}
+      </div>
+      <div className="hidden md:block">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              {onSelectionChange && (
+                <TableHead className="w-12">
+                  <button
+                    onClick={toggleSelectAll}
+                    className="hover:text-aerojet-blue text-slate-400 transition-colors"
+                    aria-label={allSelected ? 'Deselect all' : 'Select all'}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={allSelected}
+                      readOnly
+                      className="text-aerojet-blue h-4 w-4 cursor-pointer rounded border-slate-300"
+                    />
+                  </button>
                 </TableHead>
+              )}
+              {columns.map((col) => {
+                const isSorted = col.sortable && sortKey === col.key
+                return (
+                  <TableHead
+                    key={col.key}
+                    className={cn(col.className, col.headerClassName, 'select-none')}
+                  >
+                    {col.sortable ? (
+                      <button
+                        onClick={() => onSort?.(col.key)}
+                        className="flex items-center gap-1 font-black uppercase"
+                      >
+                        {col.header}
+                        <span className="flex flex-col text-slate-300">
+                          {isSorted ? (
+                            sortOrder === 'asc' ? (
+                              <ChevronUp className="text-aerojet-blue h-3 w-3" />
+                            ) : (
+                              <ChevronDown className="text-aerojet-blue h-3 w-3" />
+                            )
+                          ) : (
+                            <ChevronUp className="h-3 w-3 opacity-30" />
+                          )}
+                        </span>
+                      </button>
+                    ) : (
+                      col.header
+                    )}
+                  </TableHead>
+                )
+              })}
+              {onRowClick && <th className="w-12" />}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {data.map((row, i) => {
+              const rowId = String(getRowId(row, i))
+              const isSelected = selectedIds.includes(rowId)
+              return (
+                <TableRow
+                  key={rowId}
+                  className={cn(
+                    'group',
+                    onRowClick ? 'cursor-pointer' : '',
+                    isSelected ? 'bg-aerojet-blue/5' : ''
+                  )}
+                  onClick={() => onRowClick?.(row)}
+                >
+                  {onSelectionChange && (
+                    <TableCell className="w-12" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        onClick={() => {
+                          if (onSelectionChange) {
+                            const newIds = isSelected
+                              ? selectedIds.filter((id) => id !== rowId)
+                              : [...selectedIds, rowId]
+                            onSelectionChange(newIds)
+                          }
+                        }}
+                        className="hover:text-aerojet-blue text-slate-300 transition-colors"
+                        aria-label={isSelected ? `Deselect ${rowId}` : `Select ${rowId}`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          readOnly
+                          className="text-aerojet-blue h-4 w-4 cursor-pointer rounded border-slate-300"
+                        />
+                      </button>
+                    </TableCell>
+                  )}
+                  {columns.map((col) => (
+                    <TableCell key={col.key} className={col.className}>
+                      {col.cell ? (
+                        col.cell(row)
+                      ) : (
+                        <span className="block max-w-50 truncate">
+                          {String((row as Record<string, unknown>)[col.key] ?? '—')}
+                        </span>
+                      )}
+                    </TableCell>
+                  ))}
+                </TableRow>
               )
             })}
-            {onRowClick && <th className="w-12" />}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {data.map((row, i) => {
-            const rowId = String(getRowId(row, i))
-            const isSelected = selectedIds.includes(rowId)
-            return (
-              <TableRow
-                key={rowId}
-                className={cn(
-                  'group',
-                  onRowClick ? 'cursor-pointer' : '',
-                  isSelected ? 'bg-aerojet-blue/5' : ''
-                )}
-                onClick={() => onRowClick?.(row)}
-              >
-                {onSelectionChange && (
-                  <TableCell className="w-12" onClick={(e) => e.stopPropagation()}>
-                    <button
-                      onClick={() => {
-                        if (onSelectionChange) {
-                          const newIds = isSelected
-                            ? selectedIds.filter((id) => id !== rowId)
-                            : [...selectedIds, rowId]
-                          onSelectionChange(newIds)
-                        }
-                      }}
-                      className="hover:text-aerojet-blue text-slate-300 transition-colors"
-                      aria-label={isSelected ? `Deselect ${rowId}` : `Select ${rowId}`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={isSelected}
-                        readOnly
-                        className="text-aerojet-blue h-4 w-4 cursor-pointer rounded border-slate-300"
-                      />
-                    </button>
-                  </TableCell>
-                )}
-                {columns.map((col) => (
-                  <TableCell key={col.key} className={col.className}>
-                    {col.cell ? (
-                      col.cell(row)
-                    ) : (
-                      <span className="block max-w-50 truncate">
-                        {String((row as Record<string, unknown>)[col.key] ?? '—')}
-                      </span>
-                    )}
-                  </TableCell>
-                ))}
-              </TableRow>
-            )
-          })}
-        </TableBody>
-      </Table>
+          </TableBody>
+        </Table>
+      </div>
 
       {pagination && pagination.total > 0 && (
         <div className="border-t border-slate-100 px-4 py-3 dark:border-slate-800">
-          <div className="flex items-center justify-between text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
             <div className="text-slate-500 dark:text-slate-400">
               Showing {Math.min((pagination.page - 1) * pagination.perPage + 1, pagination.total)}–
               {Math.min(pagination.page * pagination.perPage, pagination.total)} of{' '}
               {pagination.total}
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => pagination.onPageChange(pagination.page - 1)}
                 disabled={pagination.page <= 1}

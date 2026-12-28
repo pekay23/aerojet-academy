@@ -1,0 +1,60 @@
+name: Cloudflare staging gate
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  staging:
+    # Never expose the Cloudflare token or staging credential to fork code.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment: "Preview – aerojet-academy"
+    env:
+      STAGING_URL: https://aerojet-academy-staging.mazisiparkes.workers.dev
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Require isolated staging credentials
+        env:
+          STAGING_TOKEN: ${{ secrets.STAGING_TOKEN }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo '::error::Configure repository variable CLOUDFLARE_ACCOUNT_ID'; exit 1; }
+          test -n "$STAGING_TOKEN" || { echo '::error::Configure Preview – aerojet-academy secret STAGING_TOKEN'; exit 1; }
+          test -n "$CF_ACCESS_CLIENT_ID" || { echo '::error::Configure Preview – aerojet-academy secret CF_ACCESS_CLIENT_ID'; exit 1; }
+          test -n "$CF_ACCESS_CLIENT_SECRET" || { echo '::error::Configure Preview – aerojet-academy secret CF_ACCESS_CLIENT_SECRET'; exit 1; }
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.5.0'
+      - run: bun install --frozen-lockfile
+      - name: Test staging build environment isolation
+        run: bun --no-env-file test scripts/cloudflare-staging-build-env.test.mjs
+      - run: bun --no-env-file run cf:build --staging
+      - name: Validate staging packaging without deploying
+        run: bun --no-env-file x --no-install wrangler deploy --config cloudflare/staging.jsonc --dry-run
+      - name: Test fail-closed staging Access smoke checks
+        run: bun --no-env-file test scripts/cloudflare-smoke-access.test.mjs scripts/cloudflare-stage-public-smoke.test.mjs
+      - name: Verify only the protected staging public site and exact candidate proof when supplied
+        env:
+          STAGING_TOKEN: ${{ secrets.STAGING_TOKEN }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+          ACADEMY_STAGE_EXPECTED_PROOF: ${{ vars.ACADEMY_STAGE_EXPECTED_PROOF }}
+          ACADEMY_STAGE_PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: bun --no-env-file scripts/cloudflare-stage-public-smoke.mjs

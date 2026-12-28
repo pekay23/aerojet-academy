@@ -1,4 +1,5 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 import { useState, useCallback, useRef } from 'react'
 import { Download, TrendingUp, Award, CheckCircle2, BarChart3, Users } from 'lucide-react'
@@ -276,7 +277,7 @@ export default function ClassAnalyticsPage({
           Student Performance
         </h2>
         {students.length === 0 ? (
-          <p className="py-8 text-center text-sm text-slate-400">No completed sessions yet.</p>
+          <EmptyState compact title="No completed sessions yet" />
         ) : (
           <>
             {/* Fixed Header */}

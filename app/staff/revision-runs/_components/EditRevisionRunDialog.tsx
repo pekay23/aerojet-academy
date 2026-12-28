@@ -1,4 +1,5 @@
 'use client'
+import { confirmAction } from '@/lib/ui/confirm-action'
 
 import { useState } from 'react'
 import {
@@ -116,9 +117,9 @@ export default function EditRevisionRunDialog({ run }: EditRevisionRunDialogProp
 
   const handleDelete = async () => {
     if (
-      !confirm(
+      !(await confirmAction(
         'Are you sure you want to delete this revision run? This will delete all student bookings for this session.'
-      )
+      ))
     ) {
       return
     }

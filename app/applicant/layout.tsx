@@ -102,6 +102,7 @@ export default async function ApplicantLayout({ children }: { children: React.Re
       />
       <AppTour hasCompletedTour={dbUser.hasCompletedTour} userRole={userRole} />
       <main
+        data-portal-content
         id="main-content"
         className="relative min-h-screen min-w-0 flex-1 overflow-x-hidden pt-16 lg:pt-0"
       >

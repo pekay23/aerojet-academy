@@ -1,4 +1,8 @@
 'use client'
+import { requestInput } from '@/lib/ui/confirm-action'
+
+import { confirmAction } from '@/lib/ui/confirm-action'
+
 import { formatDate } from '@/lib/utils/formatters'
 
 import { useMemo, useState, useTransition } from 'react'
@@ -85,11 +89,11 @@ export default function PermissionManager({
   }
 
   const onCreatePermission = async () => {
-    const key = prompt('Permission key (SCREAMING_SNAKE_CASE):')
+    const key = await requestInput('Permission key (SCREAMING_SNAKE_CASE):')
     if (!key) return
-    const label = prompt('Label:', key.replace(/_/g, ' ').toLowerCase())
+    const label = await requestInput('Label:', key.replace(/_/g, ' ').toLowerCase())
     if (!label) return
-    const category = prompt('Category:', 'CUSTOM') || 'CUSTOM'
+    const category = (await requestInput('Category:', 'CUSTOM')) || 'CUSTOM'
     await call(
       '/api/staff/admin/permissions',
       {
@@ -101,7 +105,7 @@ export default function PermissionManager({
   }
 
   const onDeletePermission = async (key: string) => {
-    if (!confirm(`Delete permission "${key}"? Existing grants are removed.`)) return
+    if (!(await confirmAction(`Delete permission "${key}"? Existing grants are removed.`))) return
     await call(`/api/staff/admin/permissions/${key}`, { method: 'DELETE' }, 'Permission deleted')
   }
 
@@ -117,7 +121,7 @@ export default function PermissionManager({
   }
 
   const onRevoke = async (id: string) => {
-    if (!confirm('Revoke this grant?')) return
+    if (!(await confirmAction('Revoke this grant?'))) return
     await call(`/api/staff/admin/permissions/grants/${id}`, { method: 'DELETE' }, 'Grant revoked')
   }
 
@@ -219,7 +223,7 @@ export default function PermissionManager({
 
       {tab === 'routes' && (
         <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white dark:border-slate-800 dark:bg-slate-900">
-          <table className="w-full text-sm">
+          <table data-responsive-table="cards" className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-[10px] font-black tracking-widest text-slate-400 uppercase dark:bg-slate-800">
               <tr>
                 <th className="px-4 py-2">Route prefix</th>
@@ -230,11 +234,18 @@ export default function PermissionManager({
             <tbody>
               {routeBindings.map((b) => (
                 <tr key={b.prefix} className="border-t border-slate-100 dark:border-slate-800">
-                  <td className="px-4 py-2 font-mono text-xs">{b.prefix}</td>
-                  <td className="text-aerojet-blue px-4 py-2 font-mono text-xs font-bold">
+                  <td data-cell-label="Route prefix" className="px-4 py-2 font-mono text-xs">
+                    {b.prefix}
+                  </td>
+                  <td
+                    data-cell-label="Requires"
+                    className="text-aerojet-blue px-4 py-2 font-mono text-xs font-bold"
+                  >
                     {b.permission}
                   </td>
-                  <td className="px-4 py-2 text-xs text-slate-500">{b.description}</td>
+                  <td data-cell-label="Notes" className="px-4 py-2 text-xs text-slate-500">
+                    {b.description}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -319,7 +330,7 @@ function GrantsTab({
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <table className="w-full text-sm">
+        <table data-responsive-table="cards" className="w-full text-sm">
           <thead className="bg-slate-50 text-left text-[10px] font-black tracking-widest text-slate-400 uppercase dark:bg-slate-800">
             <tr>
               <th className="px-4 py-2">Scope</th>
@@ -333,22 +344,29 @@ function GrantsTab({
           <tbody>
             {grants.map((g) => (
               <tr key={g.id} className="border-t border-slate-100 dark:border-slate-800">
-                <td className="px-4 py-2">
+                <td data-cell-label="Scope" className="px-4 py-2">
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-black tracking-widest uppercase ${g.scope === 'ROLE' ? 'bg-indigo-50 text-indigo-700' : 'bg-amber-50 text-amber-700'}`}
                   >
                     {g.scope}
                   </span>
                 </td>
-                <td className="px-4 py-2 font-mono text-xs">{g.targetKey}</td>
-                <td className="text-aerojet-blue px-4 py-2 font-mono text-xs font-bold">
+                <td data-cell-label="Target" className="px-4 py-2 font-mono text-xs">
+                  {g.targetKey}
+                </td>
+                <td
+                  data-cell-label="Permission"
+                  className="text-aerojet-blue px-4 py-2 font-mono text-xs font-bold"
+                >
                   {g.permissionKey}
                 </td>
-                <td className="px-4 py-2 text-xs">{g.grantedByName ?? '—'}</td>
-                <td className="px-4 py-2 text-xs">
+                <td data-cell-label="Granted by" className="px-4 py-2 text-xs">
+                  {g.grantedByName ?? '—'}
+                </td>
+                <td data-cell-label="Expires" className="px-4 py-2 text-xs">
                   {g.expiresAt ? formatDate(g.expiresAt) : 'Never'}
                 </td>
-                <td className="px-4 py-2 text-right">
+                <td data-cell-label="Actions" className="px-4 py-2 text-right">
                   <button
                     disabled={isPending}
                     onClick={() => onRevoke(g.id)}

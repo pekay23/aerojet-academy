@@ -1,4 +1,5 @@
 'use client'
+import { confirmAction } from '@/lib/ui/confirm-action'
 
 import { useState } from 'react'
 import { toast } from 'sonner'
@@ -29,9 +30,9 @@ export default function ClassActionsMenu({
 
   const handleDelete = async () => {
     if (
-      !confirm(
+      !(await confirmAction(
         `Are you sure you want to delete the class "${className}"? This action cannot be undone.`
-      )
+      ))
     ) {
       return
     }

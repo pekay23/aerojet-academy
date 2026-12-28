@@ -17,6 +17,7 @@ export function redirectToPortal(req: NextRequest, role: string) {
     ADMIN: '/staff',
     STAFF: '/staff',
     INSTRUCTOR: '/instructor',
+    EXAMINER: '/examiner',
     STUDENT: '/student',
     APPLICANT: '/applicant',
   }

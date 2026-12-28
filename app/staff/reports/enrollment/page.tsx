@@ -83,7 +83,7 @@ export default async function EnrollmentPage() {
             </h3>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table data-responsive-table="cards" className="w-full text-left text-sm">
               <caption className="sr-only">
                 Module enrollment details showing course code, name, and total enrollments
               </caption>
@@ -110,15 +110,18 @@ export default async function EnrollmentPage() {
                       key={item.courseCode}
                       className="group transition-all duration-150 ease-out hover:bg-slate-50/50 dark:hover:bg-slate-800/40"
                     >
-                      <td className="px-6 py-4">
+                      <td data-cell-label="Code" className="px-6 py-4">
                         <span className="rounded-lg bg-slate-100 px-2 py-1 font-mono text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
                           {item.courseCode}
                         </span>
                       </td>
-                      <td className="text-aerojet-blue px-6 py-4 font-black dark:text-slate-100">
+                      <td
+                        data-cell-label="Course Name"
+                        className="text-aerojet-blue px-6 py-4 font-black dark:text-slate-100"
+                      >
                         {item.courseName}
                       </td>
-                      <td className="px-6 py-4 text-right">
+                      <td data-cell-label="Total Enrollments" className="px-6 py-4 text-right">
                         <div className="flex items-center justify-end gap-2">
                           <span className="text-aerojet-blue text-xl font-black dark:text-slate-100">
                             {item.count}

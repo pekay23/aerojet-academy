@@ -872,7 +872,7 @@ export default function ExamOperations() {
                             ))}
                           </div>
                         ) : (
-                          <table className="w-full text-xs">
+                          <table data-responsive-table="cards" className="w-full text-xs">
                             <thead>
                               <tr className="border-b border-slate-200 dark:border-slate-700">
                                 <th className="px-2 py-1.5 text-left font-bold text-slate-400">
@@ -901,14 +901,22 @@ export default function ExamOperations() {
                                   key={ans.id}
                                   className="border-b border-slate-100 dark:border-slate-800"
                                 >
-                                  <td className="px-2 py-1.5 text-slate-500">{idx + 1}</td>
-                                  <td className="px-2 py-1.5 font-mono text-slate-500">
+                                  <td data-cell-label="#" className="px-2 py-1.5 text-slate-500">
+                                    {idx + 1}
+                                  </td>
+                                  <td
+                                    data-cell-label="Ref"
+                                    className="px-2 py-1.5 font-mono text-slate-500"
+                                  >
                                     {ans.questionRef || '—'}
                                   </td>
-                                  <td className="max-w-50 truncate px-2 py-1.5 text-slate-700 dark:text-slate-300">
+                                  <td
+                                    data-cell-label="Question"
+                                    className="max-w-50 truncate px-2 py-1.5 text-slate-700 dark:text-slate-300"
+                                  >
                                     {ans.questionText}
                                   </td>
-                                  <td className="px-2 py-1.5">
+                                  <td data-cell-label="Student Answer" className="px-2 py-1.5">
                                     <span
                                       className={
                                         ans.selectedAnswer
@@ -919,10 +927,13 @@ export default function ExamOperations() {
                                       {ans.selectedAnswer || 'No answer'}
                                     </span>
                                   </td>
-                                  <td className="px-2 py-1.5 text-slate-500">
+                                  <td
+                                    data-cell-label="Correct"
+                                    className="px-2 py-1.5 text-slate-500"
+                                  >
                                     {ans.correctAnswer}
                                   </td>
-                                  <td className="px-2 py-1.5 text-center">
+                                  <td data-cell-label="Status" className="px-2 py-1.5 text-center">
                                     {ans.isCorrect === null ? (
                                       <span className="text-slate-400">—</span>
                                     ) : ans.isCorrect ? (

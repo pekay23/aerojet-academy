@@ -1,3 +1,4 @@
+import { EmptyState } from '@/components/shared/EmptyState'
 import { redirectToLogin } from '@/lib/auth/redirect-to-login'
 import { Metadata } from 'next'
 import Link from 'next/link'
@@ -50,7 +51,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white dark:border-slate-800 dark:bg-slate-900">
         {grades.length > 0 ? (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-200">
+            <table data-responsive-table="cards" className="w-full min-w-200">
               <thead>
                 <tr className="border-b border-slate-50 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/50">
                   <th className="px-6 py-4 text-left text-xs font-bold tracking-widest text-slate-400 uppercase">
@@ -86,7 +87,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                       key={grade.id}
                       className="transition-colors hover:bg-slate-50/50 dark:hover:bg-slate-800/30"
                     >
-                      <td className="px-6 py-4">
+                      <td data-cell-label="Student Name" className="px-6 py-4">
                         <div className="flex items-center gap-3">
                           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-[10px] font-bold text-slate-500 uppercase dark:bg-slate-800">
                             {grade.user.profile?.firstName?.[0]}
@@ -97,18 +98,24 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                           </span>
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-sm font-medium text-slate-700 dark:text-slate-300">
+                      <td
+                        data-cell-label="Assessment"
+                        className="px-6 py-4 text-sm font-medium text-slate-700 dark:text-slate-300"
+                      >
                         {grade.assessmentName}
                       </td>
-                      <td className="px-6 py-4">
+                      <td data-cell-label="Type" className="px-6 py-4">
                         <span className="inline-flex rounded-lg bg-slate-100 px-2.5 py-1 text-[10px] font-bold tracking-widest text-slate-500 uppercase dark:bg-slate-800 dark:text-slate-400">
                           {grade.assessmentType}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-right text-sm font-bold text-slate-700 tabular-nums dark:text-slate-300">
+                      <td
+                        data-cell-label="Score / Max"
+                        className="px-6 py-4 text-right text-sm font-bold text-slate-700 tabular-nums dark:text-slate-300"
+                      >
                         {Number(grade.score)} / {Number(grade.maxScore)}
                       </td>
-                      <td className="px-6 py-4 text-right">
+                      <td data-cell-label="Percentage" className="px-6 py-4 text-right">
                         <span
                           className={`text-sm font-black tabular-nums ${
                             passing
@@ -119,7 +126,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                           {pct.toFixed(1)}%
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-center">
+                      <td data-cell-label="Grade" className="px-6 py-4 text-center">
                         <span
                           className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-xs font-black ${
                             passing
@@ -130,7 +137,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                           {grade.grade}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-right text-xs font-medium text-slate-400">
+                      <td
+                        data-cell-label="Date"
+                        className="px-6 py-4 text-right text-xs font-medium text-slate-400"
+                      >
                         {grade.assessmentDate
                           ? new Date(grade.assessmentDate).toLocaleDateString('en-GB', {
                               day: '2-digit',
@@ -148,7 +158,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         ) : (
           <div className="p-12 text-center text-slate-400">
             <ClipboardCheck className="mx-auto mb-4 h-12 w-12 opacity-10" />
-            <p className="text-sm font-medium">No grades recorded for this class yet.</p>
+            <EmptyState compact title="No grades recorded for this class yet" />
           </div>
         )}
       </div>

@@ -139,7 +139,42 @@ export default function LicenseRequirementsClient({
         </p>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
+      <div className="space-y-3 md:hidden">
+        {sortedCourses.map((course) => (
+          <section
+            key={course.id}
+            className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900"
+          >
+            <h2 className="mb-3 font-bold text-slate-900 dark:text-white">
+              {course.code} · {course.name}
+            </h2>
+            <div className="space-y-2">
+              {licenseCategories.map((category) => {
+                const key = `${category.id}:${course.id}`
+                const required = requiredSet.has(key)
+                return (
+                  <button
+                    key={category.id}
+                    type="button"
+                    aria-pressed={required}
+                    disabled={toggling === key}
+                    onClick={() => handleToggle(category.id, course.id, required)}
+                    className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2 text-left text-sm dark:border-slate-700"
+                  >
+                    <span>
+                      {category.code} · {category.name}
+                    </span>
+                    <span className={required ? 'font-semibold text-blue-600' : 'text-slate-500'}>
+                      {toggling === key ? 'Saving…' : required ? 'Required' : 'Not required'}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+      <div className="hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm md:block dark:border-slate-700 dark:bg-slate-900">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-slate-200/60 dark:border-slate-700/60">

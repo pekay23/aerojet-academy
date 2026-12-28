@@ -1,4 +1,5 @@
 'use client'
+import { confirmAction } from '@/lib/ui/confirm-action'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
@@ -58,7 +59,9 @@ export default function SecureExamClient({ sessionId }: { sessionId: string }) {
 
         const json = await res.json()
         if (json.success) {
-          toast.success(autoSubmitted ? 'Exam auto-submitted due to violation' : 'Exam submitted successfully')
+          toast.success(
+            autoSubmitted ? 'Exam auto-submitted due to violation' : 'Exam submitted successfully'
+          )
           router.push(`/student/exams/internal/results/${sessionId}`)
         } else {
           toast.error(json.error || 'Failed to submit exam')
@@ -136,7 +139,7 @@ export default function SecureExamClient({ sessionId }: { sessionId: string }) {
     return (
       <div className="flex h-screen items-center justify-center bg-slate-50 dark:bg-black">
         <div className="text-center">
-          <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-4 border-aerojet-blue border-t-transparent" />
+          <div className="border-aerojet-blue mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-4 border-t-transparent" />
           <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
             Loading secure exam environment...
           </p>
@@ -150,7 +153,9 @@ export default function SecureExamClient({ sessionId }: { sessionId: string }) {
       <div className="flex h-screen items-center justify-center bg-slate-50 dark:bg-black">
         <div className="text-center">
           <AlertTriangle className="mx-auto mb-4 h-12 w-12 text-red-500" />
-          <p className="text-lg font-bold text-slate-900 dark:text-white">{error || 'Failed to load exam'}</p>
+          <p className="text-lg font-bold text-slate-900 dark:text-white">
+            {error || 'Failed to load exam'}
+          </p>
         </div>
       </div>
     )
@@ -176,11 +181,15 @@ export default function SecureExamClient({ sessionId }: { sessionId: string }) {
       </div>
 
       {/* Security Status Bar */}
-      <div className="flex items-center justify-between border-b border-slate-200 bg-red-50 px-4 py-2 dark:border-red-900 dark:bg-red-900/20" role="status" aria-label="Exam security status">
+      <div
+        className="flex items-center justify-between border-b border-slate-200 bg-red-50 px-4 py-2 dark:border-red-900 dark:bg-red-900/20"
+        role="status"
+        aria-label="Exam security status"
+      >
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-1.5">
             <ShieldAlert className="h-4 w-4 text-red-600 dark:text-red-400" />
-            <span className="text-xs font-bold uppercase tracking-wider text-red-700 dark:text-red-300">
+            <span className="text-xs font-bold tracking-wider text-red-700 uppercase dark:text-red-300">
               Secure Mode
             </span>
           </div>
@@ -197,7 +206,9 @@ export default function SecureExamClient({ sessionId }: { sessionId: string }) {
         </div>
         <div className="flex items-center gap-2">
           <Clock className="h-4 w-4 text-slate-500" />
-          <span className={`text-sm font-mono font-bold ${timeLeft < 60 ? 'text-red-600' : 'text-slate-700 dark:text-slate-300'}`}>
+          <span
+            className={`font-mono text-sm font-bold ${timeLeft < 60 ? 'text-red-600' : 'text-slate-700 dark:text-slate-300'}`}
+          >
             {formatTime(timeLeft)}
           </span>
         </div>
@@ -216,7 +227,9 @@ export default function SecureExamClient({ sessionId }: { sessionId: string }) {
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <p className="text-lg leading-relaxed text-slate-900 dark:text-white">{currentQ.text}</p>
+            <p className="text-lg leading-relaxed text-slate-900 dark:text-white">
+              {currentQ.text}
+            </p>
 
             <div className="mt-8 space-y-3">
               {currentQ.options.map((option, idx) => {
@@ -226,7 +239,10 @@ export default function SecureExamClient({ sessionId }: { sessionId: string }) {
                     key={idx}
                     onClick={() => {
                       setAnswers((prev) => ({ ...prev, [currentQ.id]: option }))
-                      logViolation('ANSWER_SELECTED', `Selected option ${String.fromCharCode(65 + idx)}`)
+                      logViolation(
+                        'ANSWER_SELECTED',
+                        `Selected option ${String.fromCharCode(65 + idx)}`
+                      )
                     }}
                     className={`w-full rounded-xl border-2 px-6 py-4 text-left transition-all ${
                       isSelected
@@ -244,7 +260,9 @@ export default function SecureExamClient({ sessionId }: { sessionId: string }) {
                       >
                         {String.fromCharCode(65 + idx)}
                       </span>
-                      <span className={`text-base ${isSelected ? 'font-medium text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-300'}`}>
+                      <span
+                        className={`text-base ${isSelected ? 'font-medium text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-300'}`}
+                      >
                         {option}
                       </span>
                     </span>
@@ -257,7 +275,11 @@ export default function SecureExamClient({ sessionId }: { sessionId: string }) {
       </main>
 
       {/* Footer Navigation */}
-      <footer className="border-t border-slate-200 bg-white px-4 py-4 dark:border-slate-800 dark:bg-slate-900" role="navigation" aria-label="Exam navigation">
+      <footer
+        className="border-t border-slate-200 bg-white px-4 py-4 dark:border-slate-800 dark:bg-slate-900"
+        role="navigation"
+        aria-label="Exam navigation"
+      >
         <div className="mx-auto flex max-w-3xl items-center justify-between">
           <button
             onClick={() => setCurrentIdx((prev) => Math.max(0, prev - 1))}
@@ -278,21 +300,35 @@ export default function SecureExamClient({ sessionId }: { sessionId: string }) {
             <button
               onClick={() => setCurrentIdx((prev) => Math.min(data.questions.length - 1, prev + 1))}
               aria-label={`Next question. Currently on question ${currentIdx + 1} of ${data.questions.length}`}
-              className="flex items-center gap-2 rounded-xl bg-aerojet-blue px-5 py-2.5 font-bold text-white shadow-md transition-all hover:bg-blue-700"
+              className="bg-aerojet-blue flex items-center gap-2 rounded-xl px-5 py-2.5 font-bold text-white shadow-md transition-all hover:bg-blue-700"
             >
               Next <ChevronRight className="h-5 w-5" aria-hidden="true" />
             </button>
           ) : (
             <button
-              onClick={() => {
-                if (!allAnswered && !confirm('You have unanswered questions. Are you sure you want to submit?')) return
+              onClick={async () => {
+                if (
+                  !allAnswered &&
+                  !(await confirmAction(
+                    'You have unanswered questions. Are you sure you want to submit?'
+                  ))
+                )
+                  return
                 handleSubmit()
               }}
               disabled={submitting}
-              aria-label={allAnswered ? 'Submit exam' : `Submit exam with ${data.questions.length - answeredCount} unanswered questions`}
+              aria-label={
+                allAnswered
+                  ? 'Submit exam'
+                  : `Submit exam with ${data.questions.length - answeredCount} unanswered questions`
+              }
               className="flex items-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 font-bold text-white shadow-md transition-all hover:bg-red-700 disabled:opacity-50"
             >
-              {submitting ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : 'Submit Exam'}
+              {submitting ? (
+                <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+              ) : (
+                'Submit Exam'
+              )}
             </button>
           )}
         </div>

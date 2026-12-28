@@ -65,7 +65,15 @@ interface ResourcesViewProps {
   }
 }
 
-function SortIcon({ field, sortBy, sortOrder }: { field: string; sortBy: string; sortOrder: 'asc' | 'desc' }) {
+function SortIcon({
+  field,
+  sortBy,
+  sortOrder,
+}: {
+  field: string
+  sortBy: string
+  sortOrder: 'asc' | 'desc'
+}) {
   if (sortBy !== field) {
     return (
       <ArrowUpDown className="h-3.5 w-3.5 text-slate-400 opacity-40 transition-opacity group-hover:opacity-100" />
@@ -246,63 +254,110 @@ export default function ResourcesView({
 
       {/* Table */}
       <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <Table>
+        <Table data-responsive-table="cards">
           <TableHeader>
             <TableRow className="bg-slate-50/50 dark:bg-slate-800/50">
               <TableHead
-                onClick={() => handleSort('name')}
                 aria-label={`Sort by resource, ${sortOrder === 'asc' ? 'ascending' : 'descending'}`}
-                aria-sort={sortBy === 'name' ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'}
+                aria-sort={
+                  sortBy === 'name' ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'
+                }
                 className="group cursor-pointer text-[10px] font-bold tracking-wider uppercase select-none hover:text-slate-900 dark:hover:text-white"
               >
-                <div className="flex items-center gap-1.5">
-                  Resource
-                  <SortIcon field="name" sortBy={sortBy} sortOrder={sortOrder} />
-                </div>
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1.5 rounded focus-visible:outline-2"
+                  onClick={() => handleSort('name')}
+                >
+                  <div className="flex items-center gap-1.5">
+                    Resource
+                    <SortIcon field="name" sortBy={sortBy} sortOrder={sortOrder} />
+                  </div>
+                </button>
               </TableHead>
               <TableHead
-                onClick={() => handleSort('category')}
                 aria-label={`Sort by category, ${sortOrder === 'asc' ? 'ascending' : 'descending'}`}
-                aria-sort={sortBy === 'category' ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'}
+                aria-sort={
+                  sortBy === 'category'
+                    ? sortOrder === 'asc'
+                      ? 'ascending'
+                      : 'descending'
+                    : 'none'
+                }
                 className="group hidden cursor-pointer text-[10px] font-bold tracking-wider uppercase select-none hover:text-slate-900 md:table-cell dark:hover:text-white"
               >
-                <div className="flex items-center gap-1.5">
-                  Category
-                  <SortIcon field="category" sortBy={sortBy} sortOrder={sortOrder} />
-                </div>
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1.5 rounded focus-visible:outline-2"
+                  onClick={() => handleSort('category')}
+                >
+                  <div className="flex items-center gap-1.5">
+                    Category
+                    <SortIcon field="category" sortBy={sortBy} sortOrder={sortOrder} />
+                  </div>
+                </button>
               </TableHead>
               <TableHead
-                onClick={() => handleSort('type')}
                 aria-label={`Sort by type, ${sortOrder === 'asc' ? 'ascending' : 'descending'}`}
-                aria-sort={sortBy === 'type' ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'}
+                aria-sort={
+                  sortBy === 'type' ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'
+                }
                 className="group hidden cursor-pointer text-[10px] font-bold tracking-wider uppercase select-none hover:text-slate-900 lg:table-cell dark:hover:text-white"
               >
-                <div className="flex items-center gap-1.5">
-                  Type
-                  <SortIcon field="type" sortBy={sortBy} sortOrder={sortOrder} />
-                </div>
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1.5 rounded focus-visible:outline-2"
+                  onClick={() => handleSort('type')}
+                >
+                  <div className="flex items-center gap-1.5">
+                    Type
+                    <SortIcon field="type" sortBy={sortBy} sortOrder={sortOrder} />
+                  </div>
+                </button>
               </TableHead>
               <TableHead
-                onClick={() => handleSort('courseCode')}
                 aria-label={`Sort by module, ${sortOrder === 'asc' ? 'ascending' : 'descending'}`}
-                aria-sort={sortBy === 'courseCode' ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'}
+                aria-sort={
+                  sortBy === 'courseCode'
+                    ? sortOrder === 'asc'
+                      ? 'ascending'
+                      : 'descending'
+                    : 'none'
+                }
                 className="group hidden cursor-pointer text-[10px] font-bold tracking-wider uppercase select-none hover:text-slate-900 lg:table-cell dark:hover:text-white"
               >
-                <div className="flex items-center gap-1.5">
-                  Module
-                  <SortIcon field="courseCode" sortBy={sortBy} sortOrder={sortOrder} />
-                </div>
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1.5 rounded focus-visible:outline-2"
+                  onClick={() => handleSort('courseCode')}
+                >
+                  <div className="flex items-center gap-1.5">
+                    Module
+                    <SortIcon field="courseCode" sortBy={sortBy} sortOrder={sortOrder} />
+                  </div>
+                </button>
               </TableHead>
               <TableHead
-                onClick={() => handleSort('updatedAt')}
                 aria-label={`Sort by updated date, ${sortOrder === 'asc' ? 'ascending' : 'descending'}`}
-                aria-sort={sortBy === 'updatedAt' ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'}
+                aria-sort={
+                  sortBy === 'updatedAt'
+                    ? sortOrder === 'asc'
+                      ? 'ascending'
+                      : 'descending'
+                    : 'none'
+                }
                 className="group hidden cursor-pointer text-[10px] font-bold tracking-wider uppercase select-none hover:text-slate-900 sm:table-cell dark:hover:text-white"
               >
-                <div className="flex items-center gap-1.5">
-                  Updated
-                  <SortIcon field="updatedAt" sortBy={sortBy} sortOrder={sortOrder} />
-                </div>
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1.5 rounded focus-visible:outline-2"
+                  onClick={() => handleSort('updatedAt')}
+                >
+                  <div className="flex items-center gap-1.5">
+                    Updated
+                    <SortIcon field="updatedAt" sortBy={sortBy} sortOrder={sortOrder} />
+                  </div>
+                </button>
               </TableHead>
               <TableHead className="text-right text-[10px] font-bold tracking-wider uppercase">
                 Actions
@@ -322,7 +377,7 @@ export default function ResourcesView({
                   key={resource.id}
                   className="group transition-all duration-150 ease-out hover:bg-white/80 dark:hover:bg-slate-800/40"
                 >
-                  <TableCell>
+                  <TableCell data-cell-label="Resource">
                     <div className="flex items-center gap-3">
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
                         {getFileIcon(resource.type)}
@@ -339,7 +394,7 @@ export default function ResourcesView({
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="hidden md:table-cell">
+                  <TableCell data-cell-label="Category" className="hidden md:table-cell">
                     <Badge
                       variant="outline"
                       className={cn(
@@ -350,17 +405,17 @@ export default function ResourcesView({
                       {humanCategory(resource.category)}
                     </Badge>
                   </TableCell>
-                  <TableCell className="hidden lg:table-cell">
+                  <TableCell data-cell-label="Type" className="hidden lg:table-cell">
                     <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                       {resource.type}
                     </span>
                   </TableCell>
-                  <TableCell className="hidden lg:table-cell">
+                  <TableCell data-cell-label="Module" className="hidden lg:table-cell">
                     <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
                       {resource.courseCode || '—'}
                     </span>
                   </TableCell>
-                  <TableCell className="hidden sm:table-cell">
+                  <TableCell data-cell-label="Updated" className="hidden sm:table-cell">
                     <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                       {new Date(resource.updatedAt).toLocaleDateString([], {
                         month: 'short',
@@ -369,7 +424,7 @@ export default function ResourcesView({
                       })}
                     </span>
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell data-cell-label="Actions" className="text-right">
                     <a
                       href={resource.url}
                       target="_blank"

@@ -1,3 +1,4 @@
+import { EmptyState } from '@/components/shared/EmptyState'
 import { BookOpen, ChevronUp, ChevronDown, Loader2 } from 'lucide-react'
 import { ExamComponent, GroupedCourse, WalletInfo } from './examOnlyTypes'
 
@@ -32,7 +33,9 @@ export default function IndividualBookingModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
       <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-xl dark:bg-slate-900">
         <div className="border-b border-slate-100 p-6 dark:border-slate-800">
-          <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100">Select Exam Module</h3>
+          <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+            Select Exam Module
+          </h3>
           <p className="mt-1 text-sm text-slate-500">
             Choose an exam component to book an individual seat ({fmt(individualPrice)})
           </p>
@@ -42,7 +45,7 @@ export default function IndividualBookingModal({
           {Object.keys(groupedComponents).length === 0 ? (
             <div className="py-8 text-center">
               <BookOpen className="mx-auto mb-3 h-10 w-10 text-slate-300" />
-              <p className="text-sm text-slate-500">No exam components available</p>
+              <EmptyState compact title="No exam components available" />
             </div>
           ) : (
             <div className="space-y-2">
@@ -56,9 +59,7 @@ export default function IndividualBookingModal({
                       className="rounded-xl border border-slate-200 dark:border-slate-700"
                     >
                       <button
-                        onClick={() =>
-                          setExpandedCourse(isExpanded ? null : `ind_${course.code}`)
-                        }
+                        onClick={() => setExpandedCourse(isExpanded ? null : `ind_${course.code}`)}
                         className="flex w-full items-center justify-between p-4 text-left"
                       >
                         <div>
@@ -79,7 +80,9 @@ export default function IndividualBookingModal({
                         <div className="border-t border-slate-100 px-4 pb-4 dark:border-slate-800">
                           <div className="mt-3 space-y-2">
                             {course.components
-                              .sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }))
+                              .sort((a, b) =>
+                                a.code.localeCompare(b.code, undefined, { numeric: true })
+                              )
                               .map((component: ExamComponent) => (
                                 <div
                                   key={component.id}
@@ -96,7 +99,9 @@ export default function IndividualBookingModal({
                                         {component.type}
                                       </span>
                                     </div>
-                                    <p className="mt-0.5 text-xs text-slate-500">{component.duration}m</p>
+                                    <p className="mt-0.5 text-xs text-slate-500">
+                                      {component.duration}m
+                                    </p>
                                   </div>
                                   <button
                                     onClick={() => {
@@ -104,7 +109,7 @@ export default function IndividualBookingModal({
                                       onBook(component.id)
                                     }}
                                     disabled={bookingExam === component.id || !wallet}
-                                    className="rounded-lg bg-aerojet-blue px-3 py-1.5 text-xs font-bold text-white transition-all hover:bg-[#003875] disabled:opacity-50"
+                                    className="bg-aerojet-blue rounded-lg px-3 py-1.5 text-xs font-bold text-white transition-all hover:bg-[#003875] disabled:opacity-50"
                                   >
                                     {bookingExam === component.id ? (
                                       <Loader2 className="h-3 w-3 animate-spin" />

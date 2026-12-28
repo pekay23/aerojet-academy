@@ -41,7 +41,11 @@ export default async function ExaminerLayout({ children }: { children: React.Rea
         data={{ pendingExamReports, unreadNotifications }}
       />
       <ExaminerSidebar />
-      <main id="main-content" className="flex-1 overflow-y-auto pt-16 lg:pt-0">
+      <main
+        data-portal-content
+        id="main-content"
+        className="min-w-0 flex-1 overflow-y-auto pt-16 lg:pt-0"
+      >
         <PortalTopbar
           itemsEndpoint="/api/examiner/topbar-items"
           notificationsHref="/examiner/notifications"

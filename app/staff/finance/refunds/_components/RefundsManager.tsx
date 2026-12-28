@@ -277,12 +277,20 @@ export default function RefundsManager({
                 role="listbox"
               >
                 {searching && (
-                  <div className="px-3 py-2 text-xs text-slate-400" role="option" aria-selected={false}>
+                  <div
+                    className="px-3 py-2 text-xs text-slate-400"
+                    role="option"
+                    aria-selected={false}
+                  >
                     Searching…
                   </div>
                 )}
                 {!searching && options.length === 0 && studentQuery.length > 0 && (
-                  <div className="px-3 py-2 text-xs text-slate-400" role="option" aria-selected={false}>
+                  <div
+                    className="px-3 py-2 text-xs text-slate-400"
+                    role="option"
+                    aria-selected={false}
+                  >
                     No matches.
                   </div>
                 )}
@@ -403,7 +411,7 @@ export default function RefundsManager({
       )}
 
       <div className="overflow-x-auto rounded-2xl border border-slate-100 dark:border-slate-800">
-        <table className="w-full text-sm" role="grid">
+        <table data-responsive-table="cards" className="w-full text-sm" role="grid">
           <thead>
             <tr className="border-b border-slate-100 bg-slate-50/80 text-left dark:border-slate-800 dark:bg-slate-900/50">
               <th
@@ -452,29 +460,35 @@ export default function RefundsManager({
 
               return (
                 <tr key={r.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                  <td className="px-4 py-3">
+                  <td data-cell-label="Student" className="px-4 py-3">
                     <div className="font-medium text-slate-800 dark:text-slate-200">{name}</div>
                     <div className="text-xs text-slate-400">
                       {r.user.studentProfile?.studentId ?? r.user.email}
                     </div>
                   </td>
-                  <td className="px-4 py-3 font-mono font-black text-slate-800 dark:text-slate-200">
+                  <td
+                    data-cell-label="Amount"
+                    className="px-4 py-3 font-mono font-black text-slate-800 dark:text-slate-200"
+                  >
                     {r.currency} {Number(r.amount).toFixed(2)}
                   </td>
-                  <td className="max-w-70 px-4 py-3 text-slate-600 dark:text-slate-300">
+                  <td
+                    data-cell-label="Reason"
+                    className="max-w-70 px-4 py-3 text-slate-600 dark:text-slate-300"
+                  >
                     <p className="line-clamp-2">{r.reason}</p>
                     {r.rejectedReason && (
                       <p className="mt-1 text-xs text-red-500">Note: {r.rejectedReason}</p>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-center">
+                  <td data-cell-label="Status" className="px-4 py-3 text-center">
                     <span
                       className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-black uppercase ${getRefundStatusStyle(r.status)}`}
                     >
                       {r.status.replace('_', ' ')}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-cell-label="Actions" className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1.5">
                       {canConfirm && (
                         <button

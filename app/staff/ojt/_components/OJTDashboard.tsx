@@ -164,7 +164,7 @@ export default function OJTDashboard({
 
       {/* Table */}
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <table className="w-full text-left text-sm">
+        <table data-responsive-table="cards" className="w-full text-left text-sm">
           <thead className="bg-slate-50 text-slate-500 dark:bg-slate-800/50 dark:text-slate-400">
             <tr>
               <th className="px-4 py-3 font-medium">Student</th>
@@ -207,18 +207,18 @@ export default function OJTDashboard({
                     key={lb.id}
                     className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50"
                   >
-                    <td className="px-4 py-3">
+                    <td data-cell-label="Student" className="px-4 py-3">
                       <div className="font-bold text-slate-800 dark:text-white">
                         {lb.studentName}
                       </div>
                       <div className="text-xs text-slate-500">{lb.studentId}</div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-cell-label="Licence Cat." className="px-4 py-3">
                       <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400">
                         {lb.licenceCategory}
                       </span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-cell-label="Facility" className="px-4 py-3">
                       <div className="flex items-center gap-1.5">
                         <Building2 className="h-3.5 w-3.5 text-slate-400" />
                         <span className="text-slate-700 dark:text-slate-300">
@@ -229,7 +229,7 @@ export default function OJTDashboard({
                         <div className="text-[10px] text-slate-400">{lb.facilityApprovalNo}</div>
                       )}
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-cell-label="Hours" className="px-4 py-3">
                       <div className="flex items-center gap-1.5">
                         <Clock className="h-3.5 w-3.5 text-slate-400" />
                         <span className="font-bold text-slate-800 dark:text-white">
@@ -237,10 +237,13 @@ export default function OJTDashboard({
                         </span>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                    <td
+                      data-cell-label="Entries"
+                      className="px-4 py-3 text-slate-600 dark:text-slate-300"
+                    >
                       {lb.entryCount}
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-cell-label="Status" className="px-4 py-3">
                       <span
                         className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${cfg.bg} ${cfg.color}`}
                       >
@@ -248,10 +251,13 @@ export default function OJTDashboard({
                         {cfg.label}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                    <td
+                      data-cell-label="Start Date"
+                      className="px-4 py-3 text-slate-600 dark:text-slate-300"
+                    >
                       {format(new Date(lb.startDate), 'MMM d, yyyy')}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td data-cell-label="Actions" className="px-4 py-3 text-right">
                       <Link
                         href={`/staff/ojt/${lb.id}`}
                         className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"

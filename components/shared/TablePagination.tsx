@@ -24,7 +24,7 @@ export default function TablePagination({
   const end = Math.min(page * perPage, total)
 
   return (
-    <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3 dark:border-slate-800">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-3 py-3 sm:px-5 dark:border-slate-800">
       {/* Left: entries selector */}
       <div className="flex items-center gap-2">
         <span className="text-xs text-slate-500 dark:text-slate-400">Show</span>
@@ -35,7 +35,7 @@ export default function TablePagination({
             onPageChange(1)
           }}
           aria-label="Rows per page"
-          className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-600 outline-none transition-colors focus:ring-2 focus:ring-aerojet-sky dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+          className="focus:ring-aerojet-sky rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-600 transition-colors outline-none focus:ring-2 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
         >
           {PER_PAGE_OPTIONS.map((n) => (
             <option key={n} value={n}>
@@ -56,7 +56,7 @@ export default function TablePagination({
         <button
           onClick={() => onPageChange(Math.max(1, page - 1))}
           disabled={page <= 1}
-          className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:bg-slate-50 disabled:opacity-30 disabled:hover:bg-transparent dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800"
+          className="flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:bg-slate-50 disabled:opacity-30 disabled:hover:bg-transparent dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800"
           aria-label="Previous page"
         >
           <ChevronLeft className="h-3.5 w-3.5" />
@@ -67,7 +67,7 @@ export default function TablePagination({
         <button
           onClick={() => onPageChange(Math.min(totalPages, page + 1))}
           disabled={page >= totalPages}
-          className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:bg-slate-50 disabled:opacity-30 disabled:hover:bg-transparent dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800"
+          className="flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:bg-slate-50 disabled:opacity-30 disabled:hover:bg-transparent dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800"
           aria-label="Next page"
         >
           <ChevronRight className="h-3.5 w-3.5" />

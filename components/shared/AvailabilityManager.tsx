@@ -152,7 +152,7 @@ export default function AvailabilityManager({
       </div>
 
       <div className="overflow-x-auto rounded-2xl border border-slate-100 dark:border-slate-800">
-        <table className="w-full text-sm">
+        <table data-responsive-table="cards" className="w-full text-sm">
           <thead>
             <tr className="border-b border-slate-100 bg-slate-50/80 text-left dark:border-slate-800 dark:bg-slate-900/50">
               <th className="px-4 py-3 text-[10px] font-black tracking-widest text-slate-400 uppercase">
@@ -173,17 +173,20 @@ export default function AvailabilityManager({
           <tbody className="divide-y divide-slate-50 dark:divide-slate-800">
             {slots.map((s) => (
               <tr key={s.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                <td className="px-4 py-3 font-medium text-slate-800 dark:text-slate-200">
+                <td
+                  data-cell-label="When"
+                  className="px-4 py-3 font-medium text-slate-800 dark:text-slate-200"
+                >
                   {s.kind === 'RECURRING_WEEKLY'
                     ? `Every ${DAYS[s.dayOfWeek ?? 0]}`
                     : s.date
                       ? new Date(s.date).toLocaleDateString('en-GB')
                       : '—'}
                 </td>
-                <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                <td data-cell-label="Time" className="px-4 py-3 text-slate-600 dark:text-slate-300">
                   {s.startTime} – {s.endTime}
                 </td>
-                <td className="px-4 py-3 text-center">
+                <td data-cell-label="Status" className="px-4 py-3 text-center">
                   <span
                     className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase ${
                       s.available ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
@@ -192,8 +195,10 @@ export default function AvailabilityManager({
                     {s.available ? 'Available' : 'Unavailable'}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-xs text-slate-500">{s.notes ?? '—'}</td>
-                <td className="px-4 py-3 text-right">
+                <td data-cell-label="Notes" className="px-4 py-3 text-xs text-slate-500">
+                  {s.notes ?? '—'}
+                </td>
+                <td data-cell-label="Actions" className="px-4 py-3 text-right">
                   <button
                     disabled={isPending}
                     onClick={() => run(() => deleteAvailabilitySlot(s.id), 'Removed')}

@@ -1,4 +1,5 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
@@ -30,12 +31,15 @@ import {
   bulkBypassPasswordChange,
 } from '../actions/index'
 import { toast } from 'sonner'
+import UserActionsMenu from './UserActionsMenu'
+import { ROLE_STYLE, STATUS_STYLE } from './users-table/types'
 
 export default function UsersTable({ initialTotal }: { initialTotal: number }) {
   const searchParams = useSearchParams()
   const [users, setUsers] = useState<User[]>([])
   const [total, setTotal] = useState(initialTotal)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [role, setRole] = useState('all')
   const [status, setStatus] = useState('all')
   const [search, setSearch] = useState('')
@@ -45,6 +49,7 @@ export default function UsersTable({ initialTotal }: { initialTotal: number }) {
 
   const fetchUsers = useCallback(async () => {
     setLoading(true)
+    setLoadError(false)
     try {
       const params = new URLSearchParams({
         role,
@@ -60,13 +65,14 @@ export default function UsersTable({ initialTotal }: { initialTotal: number }) {
       const res = await fetch(`/api/staff/users?${params}`)
       const data = await res.json()
 
-      if (data.success) {
+      if (res.ok && data.success) {
         setUsers(data.data ?? [])
         setTotal(data.meta?.total ?? 0)
       } else {
-        setUsers([])
-        setTotal(0)
+        setLoadError(true)
       }
+    } catch {
+      setLoadError(true)
     } finally {
       setLoading(false)
     }
@@ -241,86 +247,181 @@ export default function UsersTable({ initialTotal }: { initialTotal: number }) {
       />
 
       {/* Table */}
-      <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="hidden overflow-x-auto md:block">
-          <table className="w-full text-left">
-            <thead>
-              <tr className="border-b border-slate-100 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/50">
-                <th className="w-12 px-5 py-3">
-                  <button
-                    onClick={() => setSelectedIds(allSelected ? [] : users.map((u) => u.id))}
-                    className="hover:text-aerojet-blue text-slate-400 transition-colors"
-                    aria-label="Select all users"
-                  >
-                    {allSelected ? (
-                      <CheckSquare className="text-aerojet-blue h-4 w-4" />
-                    ) : (
-                      <Square className="h-4 w-4" />
-                    )}
-                  </button>
-                </th>
-                <SortableTh sortKey="name" label="User" />
-                <SortableTh sortKey="role" label="Role" />
-                <SortableTh sortKey="status" label="Status" />
-                <SortableTh sortKey="joined" label="Joined" />
-                <th
-                  key="actions"
-                  className="px-5 py-3 text-[10px] font-black tracking-wider text-slate-500 uppercase"
-                >
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-50">
-              {loading ? (
-                Array.from({ length: 8 }).map((_, i) => (
-                  <tr key={i}>
-                    <td className="px-5 py-3.5">
-                      <div className="h-4 w-4 animate-pulse rounded bg-slate-100" />
-                    </td>
-                    {Array.from({ length: 5 }).map((_, j) => (
-                      <td key={j} className="px-5 py-3.5">
-                        <div className="h-4 w-3/4 animate-pulse rounded bg-slate-100" />
-                      </td>
-                    ))}
-                  </tr>
-                ))
-              ) : users.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="py-16 text-center">
-                    <Users className="mx-auto mb-2 h-10 w-10 text-slate-200" />
-                    <p className="text-sm font-bold text-slate-400">No users found</p>
-                  </td>
-                </tr>
-              ) : (
-                users.map((user) => (
-                  <UsersTableRow
-                    key={user.id}
-                    user={user}
-                    isSelected={selectedIds.includes(user.id)}
-                    onToggleSelect={() =>
-                      setSelectedIds((prev) =>
-                        prev.includes(user.id)
-                          ? prev.filter((id) => id !== user.id)
-                          : [...prev, user.id]
-                      )
-                    }
-                    onActionComplete={fetchUsers}
-                  />
-                ))
-              )}
-            </tbody>
-          </table>
+      {loadError ? (
+        <div role="alert" className="rounded-xl border p-4">
+          <p className="text-sm">Could not load users.</p>
+          <button
+            type="button"
+            onClick={fetchUsers}
+            className="mt-2 min-h-11 rounded-lg border px-4 text-sm font-semibold"
+          >
+            Try again
+          </button>
         </div>
+      ) : (
+        <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="space-y-3 p-3 md:hidden">
+            {loading ? (
+              <p role="status" className="text-muted-foreground p-4 text-sm">
+                Loading users…
+              </p>
+            ) : users.length === 0 ? (
+              <EmptyState
+                compact
+                title="No users found"
+                action={
+                  (search || role !== 'all' || status !== 'all') && (
+                    <button
+                      type="button"
+                      className="min-h-11 rounded-lg border px-4 text-sm"
+                      onClick={() => {
+                        setSearch('')
+                        setRole('all')
+                        setStatus('all')
+                        setPage(1)
+                      }}
+                    >
+                      Clear filters
+                    </button>
+                  )
+                }
+              />
+            ) : (
+              users.map((user) => {
+                const name = user.profile
+                  ? [user.profile.firstName, user.profile.middleName, user.profile.lastName]
+                      .filter(Boolean)
+                      .join(' ')
+                  : user.email
+                return (
+                  <article key={user.id} className="space-y-3 rounded-xl border p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="font-bold break-words">{name}</h3>
+                        <p className="text-muted-foreground text-sm break-all">{user.email}</p>
+                      </div>
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${name}`}
+                        checked={selectedIds.includes(user.id)}
+                        onChange={() =>
+                          setSelectedIds((previous) =>
+                            previous.includes(user.id)
+                              ? previous.filter((id) => id !== user.id)
+                              : [...previous, user.id]
+                          )
+                        }
+                        className="mt-1 h-5 w-5 shrink-0"
+                      />
+                    </div>
+                    <div className="flex flex-wrap gap-2 text-xs font-semibold">
+                      <span className={`rounded-full px-2 py-1 ${ROLE_STYLE[user.role] ?? ''}`}>
+                        {user.role}
+                      </span>
+                      <span className={`rounded-full px-2 py-1 ${STATUS_STYLE[user.status] ?? ''}`}>
+                        {user.status}
+                      </span>
+                    </div>
+                    <p className="text-muted-foreground text-xs">
+                      Joined {new Date(user.createdAt).toLocaleDateString('en-GB')}
+                    </p>
+                    <div className="flex justify-end">
+                      <UserActionsMenu
+                        userId={user.id}
+                        userStatus={user.status}
+                        userEmail={user.email}
+                        userRole={user.role}
+                        userName={name}
+                        isEmailVerified={!!user.emailVerified}
+                        mustChangePassword={user.mustChangePassword}
+                        onActionComplete={fetchUsers}
+                      />
+                    </div>
+                  </article>
+                )
+              })
+            )}
+          </div>
+          <div className="hidden overflow-x-auto md:block">
+            <table className="w-full text-left">
+              <thead>
+                <tr className="border-b border-slate-100 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/50">
+                  <th className="w-12 px-5 py-3">
+                    <button
+                      onClick={() => setSelectedIds(allSelected ? [] : users.map((u) => u.id))}
+                      className="hover:text-aerojet-blue text-slate-400 transition-colors"
+                      aria-label="Select all users"
+                    >
+                      {allSelected ? (
+                        <CheckSquare className="text-aerojet-blue h-4 w-4" />
+                      ) : (
+                        <Square className="h-4 w-4" />
+                      )}
+                    </button>
+                  </th>
+                  <SortableTh sortKey="name" label="User" />
+                  <SortableTh sortKey="role" label="Role" />
+                  <SortableTh sortKey="status" label="Status" />
+                  <SortableTh sortKey="joined" label="Joined" />
+                  <th
+                    key="actions"
+                    className="px-5 py-3 text-[10px] font-black tracking-wider text-slate-500 uppercase"
+                  >
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-50">
+                {loading ? (
+                  Array.from({ length: 8 }).map((_, i) => (
+                    <tr key={i}>
+                      <td className="px-5 py-3.5">
+                        <div className="h-4 w-4 animate-pulse rounded bg-slate-100" />
+                      </td>
+                      {Array.from({ length: 5 }).map((_, j) => (
+                        <td key={j} className="px-5 py-3.5">
+                          <div className="h-4 w-3/4 animate-pulse rounded bg-slate-100" />
+                        </td>
+                      ))}
+                    </tr>
+                  ))
+                ) : users.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-16 text-center">
+                      <Users className="mx-auto mb-2 h-10 w-10 text-slate-200" />
+                      <EmptyState compact title="No users found" />
+                    </td>
+                  </tr>
+                ) : (
+                  users.map((user) => (
+                    <UsersTableRow
+                      key={user.id}
+                      user={user}
+                      isSelected={selectedIds.includes(user.id)}
+                      onToggleSelect={() =>
+                        setSelectedIds((prev) =>
+                          prev.includes(user.id)
+                            ? prev.filter((id) => id !== user.id)
+                            : [...prev, user.id]
+                        )
+                      }
+                      onActionComplete={fetchUsers}
+                    />
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
 
-        <TablePagination
-          page={page}
-          perPage={perPage}
-          total={total}
-          onPageChange={setPage}
-          onPerPageChange={setPerPage}
-        />
-      </div>
+          <TablePagination
+            page={page}
+            perPage={perPage}
+            total={total}
+            onPageChange={setPage}
+            onPerPageChange={setPerPage}
+          />
+        </div>
+      )}
     </div>
   )
 }
