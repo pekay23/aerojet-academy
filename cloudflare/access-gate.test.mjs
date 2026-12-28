@@ -1,6 +1,6 @@
 import { test, expect, beforeAll } from 'bun:test'
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose'
-import { isStagingAuthorized, stripStagingCredentials } from './access-gate.mjs'
+import { isStagingAuthorized, isStagingCronPath, stripStagingCredentials } from './access-gate.mjs'
 
 const issuer = 'https://fixture.cloudflareaccess.com'
 const aud = 'a'.repeat(64)
@@ -70,4 +70,11 @@ test('strip upstream credentials while preserving ordinary app auth cookies', ()
   expect(clean.headers.get('x-academy-staging')).toBeNull()
   expect(clean.headers.get('cf-access-authenticated-user-email')).toBeNull()
   expect(clean.headers.get('cookie')).toBe('next-auth.session-token=demo; other=keep')
+})
+
+test('staging rejects cron routes before application execution', () => {
+  for (const path of ['/api/cron', '/api/cron/backup', '/api/cron%2Fbackup', '/API/CRON/backup', '/bad%'])
+    expect(isStagingCronPath(path)).toBe(true)
+  for (const path of ['/', '/api/auth/providers', '/api/cron-status'])
+    expect(isStagingCronPath(path)).toBe(false)
 })

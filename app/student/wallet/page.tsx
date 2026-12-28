@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 
 import { getAuthSession } from '@/lib/auth/helpers'
-import prisma from '@/lib/prisma/client'
+import { prismaUnfiltered } from '@/lib/prisma/client'
 import WalletTabs from '../_components/WalletTabs'
 import PayMilestoneButton from '../_components/PayMilestoneButton'
 import StudentWalletTransactionsTable from './_components/StudentWalletTransactionsTable'
@@ -51,15 +51,15 @@ export default async function WalletPage({
 }) {
   const { tab: tabParam, action: actionParam } = await searchParams
   const session = await getAuthSession()
-  if (!session) return await redirectToLogin()
+  if (!session || session.user.role !== 'STUDENT') return await redirectToLogin()
 
   const user = session.user
   const tab = tabParam || 'overview'
 
   const [wallet, studentProfile, pendingTopups, ftEnrollment, activeBundles, pendingTuition] =
     await Promise.all([
-      prisma.wallet.findUnique({ where: { userId: user.id } }),
-      prisma.studentProfile.findUnique({
+      prismaUnfiltered.wallet.findUnique({ where: { userId: user.id } }),
+      prismaUnfiltered.studentProfile.findUnique({
         where: { userId: user.id },
         select: {
           studentId: true,
@@ -68,24 +68,24 @@ export default async function WalletPage({
           pathwayRel: true,
         },
       }),
-      prisma.payment.findMany({
+      prismaUnfiltered.payment.findMany({
         where: { userId: user.id, referenceType: 'WALLET_TOPUP', status: 'PENDING' },
         orderBy: { createdAt: 'desc' },
         take: 50,
       }),
-      prisma.fullTimeEnrollment.findFirst({
+      prismaUnfiltered.fullTimeEnrollment.findFirst({
         where: { studentId: user.id },
         include: {
           programme: true,
           milestones: { orderBy: [{ yearNumber: 'asc' }, { createdAt: 'asc' }] },
         },
       }),
-      prisma.examBundle.findMany({
+      prismaUnfiltered.examBundle.findMany({
         where: { userId: user.id, status: 'ACTIVE' },
         orderBy: { createdAt: 'desc' },
         take: 50,
       }),
-      prisma.payment.findMany({
+      prismaUnfiltered.payment.findMany({
         where: {
           userId: user.id,
           referenceType: {
@@ -160,13 +160,13 @@ export default async function WalletPage({
     // wallet deductions. Pending payments and invoices are intentionally excluded
     // (invoices remain hidden; payment gateway stays hidden).
     const [walletTransactions, historyPayments] = await Promise.all([
-      prisma.walletTransaction.findMany({
+      prismaUnfiltered.walletTransaction.findMany({
         where: { wallet: { userId: user.id } },
         include: { wallet: true },
         orderBy: { createdAt: 'desc' },
         take: 100,
       }),
-      prisma.payment.findMany({
+      prismaUnfiltered.payment.findMany({
         where: {
           userId: user.id,
           status: 'APPROVED',

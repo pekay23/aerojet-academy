@@ -22,7 +22,10 @@ await writeFile(dir + '/wrangler.json', JSON.stringify({
 }))
 async function run(...args) {
   const proc = Bun.spawn(['bun', ...args], {
-    env: { ...process.env, ...vars, DIRECT_URL: database, LOCAL_CRON_SECRET: vars.CRON_SECRET },
+    env: { ...process.env, ...vars, DIRECT_URL: database, LOCAL_CRON_SECRET: vars.CRON_SECRET,
+      // The route sweep must never run against a hosted or developer database.
+      ACADEMY_E2E_LOCAL_FIXTURE: args[0] === 'run' && args[1] === 'cf:test' ? '1' : '',
+    },
     stdout: 'inherit', stderr: 'inherit',
   })
   if (await proc.exited) throw new Error(args.join(' ') + ' failed')

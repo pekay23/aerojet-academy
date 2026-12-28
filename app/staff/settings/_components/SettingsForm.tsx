@@ -29,7 +29,6 @@ export default function SettingsForm({ fields, values, groupLabel }: SettingsFor
   const { setSectionDirty } = useSettingsDirty()
   const sectionId = useId()
   const [dirty, setDirty] = useState(false)
-  const [revision, setRevision] = useState(0)
   const { markDirty: markFormDirty, markClean: markFormClean } = useFormDirty()
 
   // Pristine baseline = the values that were last loaded or saved.
@@ -72,34 +71,34 @@ export default function SettingsForm({ fields, values, groupLabel }: SettingsFor
     [fields, toggles, baseline]
   )
 
-  const isBaselineDirty = useCallback((): boolean => {
-    if (typeof document === 'undefined' || !formRef.current) {
-      // SSR or pre-mount: trust the hook's isDirty
-      return false
-    }
+  const isBaselineDirty = useCallback((nextToggles = toggles): boolean => {
+    if (typeof document === 'undefined' || !formRef.current) return false
     for (const field of fields) {
-      if (currentValueOf(field.key) !== baseline[field.key]) return true
+      const value = field.type === 'BOOLEAN'
+        ? String(nextToggles[field.key] ?? baseline[field.key] === 'true')
+        : currentValueOf(field.key)
+      if (value !== baseline[field.key]) return true
     }
     return false
-  }, [fields, currentValueOf, baseline])
+  }, [fields, currentValueOf, baseline, toggles])
 
   useEffect(() => {
-    const changed = isBaselineDirty()
-    setDirty(changed)
-    setSectionDirty(sectionId, changed)
-    if (changed) markFormDirty()
+    setSectionDirty(sectionId, dirty)
+    if (dirty) markFormDirty()
     else markFormClean()
-  }, [isBaselineDirty, revision, sectionId, setSectionDirty, markFormDirty, markFormClean])
+  }, [dirty, sectionId, setSectionDirty, markFormDirty, markFormClean])
 
   useEffect(() => () => setSectionDirty(sectionId, false), [sectionId, setSectionDirty])
 
   const handleToggle = useCallback((key: string) => {
-    setToggles((previous) => ({ ...previous, [key]: !previous[key] }))
-  }, [])
+    const next = { ...toggles, [key]: !toggles[key] }
+    setToggles(next)
+    setDirty(isBaselineDirty(next))
+  }, [toggles, isBaselineDirty])
 
   const handleFieldChange = useCallback(() => {
-    setRevision((value) => value + 1)
-  }, [])
+    setDirty(isBaselineDirty())
+  }, [isBaselineDirty])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

@@ -3,7 +3,6 @@ import Link from 'next/link'
 import { FileCheck, Users, Calendar, MapPin, Wallet, Info, AlertCircle } from 'lucide-react'
 
 import { getAuthSession } from '@/lib/auth/helpers'
-import prisma from '@/lib/prisma/client'
 import { prismaUnfiltered } from '@/lib/prisma/client'
 import { getExamPricingConfig } from '@/lib/pools/pricing-config'
 import JoinPoolButton from './JoinPoolButton'
@@ -16,9 +15,9 @@ import {
 /* ── Helper: fetch common booking data ── */
 async function getBookingData(userId: string) {
   const [wallet, pricing, examComponents] = await Promise.all([
-    prisma.wallet.findUnique({ where: { userId } }),
+    prismaUnfiltered.wallet.findUnique({ where: { userId } }),
     getExamPricingConfig(),
-    prisma.examComponent.findMany({
+    prismaUnfiltered.examComponent.findMany({
       select: {
         id: true,
         code: true,
@@ -59,16 +58,17 @@ async function getBookingData(userId: string) {
 
 export default async function AvailablePoolsTab() {
   const session = await getAuthSession()
-  if (!session) return await redirectToLogin()
+  if (!session || session.user.role !== 'STUDENT') return await redirectToLogin()
 
   const [pools, bookingData, myMemberships] = await Promise.all([
-    prisma.examPool.findMany({
+    prismaUnfiltered.examPool.findMany({
       where: {
         status: { in: ['OPEN', 'NEAR_FULL', 'CONFIRMED', 'DRAFT'] },
         poolType: 'STANDARD',
         isAutoPool: false,
         name: { not: { contains: 'Auto Pool' } },
         event: {
+          deletedAt: null,
           status: { in: ['OPEN', 'CONFIRMED', 'DRAFT'] },
           joinDeadline: { gt: new Date() },
         },
@@ -76,7 +76,7 @@ export default async function AvailablePoolsTab() {
       include: {
         event: true,
         memberships: {
-          where: { status: { in: ACTIVE_MEMBERSHIP_STATUSES } },
+          where: { deletedAt: null, status: { in: ACTIVE_MEMBERSHIP_STATUSES } },
           select: {
             examComponentId: true,
             examComponent: { select: { course: { select: { code: true } } } },
@@ -86,8 +86,8 @@ export default async function AvailablePoolsTab() {
       orderBy: { examDate: 'asc' },
     }),
     getBookingData(session.user.id),
-    prisma.poolMembership.findMany({
-      where: { userId: session.user.id, status: { in: ACTIVE_MEMBERSHIP_STATUSES } },
+    prismaUnfiltered.poolMembership.findMany({
+      where: { userId: session.user.id, deletedAt: null, status: { in: ACTIVE_MEMBERSHIP_STATUSES } },
       select: { poolId: true },
     }),
   ])

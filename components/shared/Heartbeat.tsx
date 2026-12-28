@@ -1,6 +1,9 @@
 'use client'
 
 import { useEffect } from 'react'
+import { createHeartbeatThrottle } from '@/lib/presence/heartbeat-throttle'
+
+const claimHeartbeat = createHeartbeatThrottle()
 
 /**
  * Pings `/api/me/heartbeat` every 30s while this component is mounted in an
@@ -19,6 +22,7 @@ export default function Heartbeat({ intervalMs = 30_000 }: { intervalMs?: number
     let timer: ReturnType<typeof setInterval> | null = null
 
     const ping = async () => {
+      if (!claimHeartbeat(() => window.localStorage, Date.now(), intervalMs)) return
       try {
         const res = await fetch('/api/me/heartbeat', { method: 'POST', keepalive: true })
         if (!res.ok) return // silently ignore 401/403/etc. during unauthenticated states

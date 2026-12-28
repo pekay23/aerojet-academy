@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, Search } from 'lucide-react'
 import {
@@ -23,6 +23,24 @@ export function PortalNavigationSearch({
   links: SidebarLink[]
   basePath: string
   open: boolean
+  onOpenChange: (open: boolean) => void
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="gap-3">
+        <PortalNavigationSearchContents links={links} basePath={basePath} onOpenChange={onOpenChange} />
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function PortalNavigationSearchContents({
+  links,
+  basePath,
+  onOpenChange,
+}: {
+  links: SidebarLink[]
+  basePath: string
   onOpenChange: (open: boolean) => void
 }) {
   const router = useRouter()
@@ -61,12 +79,6 @@ export function PortalNavigationSearch({
       .slice(0, 30)
   }, [destinations, query])
 
-  useEffect(() => {
-    if (!open) {
-      setQuery('')
-      setSelected(0)
-    }
-  }, [open])
 
   async function navigate(href: string) {
     onOpenChange(false)
@@ -79,8 +91,7 @@ export function PortalNavigationSearch({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="gap-3">
+    <>
         <DialogHeader>
           <DialogTitle>Search portal pages</DialogTitle>
           <DialogDescription>Find a page available in your portal.</DialogDescription>
@@ -143,7 +154,6 @@ export function PortalNavigationSearch({
             </button>
           ))}
         </div>
-      </DialogContent>
-    </Dialog>
+    </>
   )
 }

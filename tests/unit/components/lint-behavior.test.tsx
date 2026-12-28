@@ -1,0 +1,53 @@
+import { describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
+
+const mocks = vi.hoisted(() => ({
+  setSectionDirty: vi.fn(),
+  markDirty: vi.fn(),
+  markClean: vi.fn(),
+  refresh: vi.fn(),
+}))
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: mocks.refresh, push: vi.fn() }) }))
+vi.mock('@/app/staff/settings/_components/SettingsTabs', () => ({
+  useSettingsDirty: () => ({ setSectionDirty: mocks.setSectionDirty }),
+}))
+vi.mock('@/hooks/useFormDirty', () => ({
+  useFormDirty: () => ({ markDirty: mocks.markDirty, markClean: mocks.markClean }),
+}))
+
+import SettingsForm from '@/app/staff/settings/_components/SettingsForm'
+import { StudentSearchInput } from '@/components/shared/StudentSearchInput'
+
+describe('settings dirty tracking', () => {
+  it('tracks and clears changes to toggles and text fields', () => {
+    render(<SettingsForm fields={[
+      { key: 'enabled', label: 'Enabled setting', description: '', type: 'BOOLEAN', default: 'false' },
+      { key: 'name', label: 'Name', description: '', type: 'STRING', default: 'Original' },
+    ]} values={{}} />)
+    const save = screen.getByRole('button', { name: 'Save Settings' }) as HTMLButtonElement
+    const toggle = screen.getByRole('switch', { name: 'Enabled setting' })
+    const name = screen.getByLabelText('Name') as HTMLInputElement
+    expect(save.disabled).toBe(true)
+    fireEvent.click(toggle)
+    expect(save.disabled).toBe(false)
+    fireEvent.click(toggle)
+    expect(save.disabled).toBe(true)
+    fireEvent.change(name, { target: { value: 'Changed' } })
+    expect(save.disabled).toBe(false)
+    fireEvent.change(name, { target: { value: 'Original' } })
+    expect(save.disabled).toBe(true)
+  })
+})
+
+describe('student selection reset', () => {
+  it('accepts a changed controlled value and clears the selection on reset', () => {
+    const onChange = vi.fn()
+    const { rerender, container } = render(<StudentSearchInput value="student-1" onChange={onChange} />)
+    expect(container.querySelector('svg.text-emerald-500')).not.toBeNull()
+    rerender(<StudentSearchInput value="" onChange={onChange} />)
+    expect(container.querySelector('svg.text-emerald-500')).toBeNull()
+    rerender(<StudentSearchInput value="student-2" onChange={onChange} />)
+    expect(container.querySelector('svg.text-emerald-500')).not.toBeNull()
+  })
+})

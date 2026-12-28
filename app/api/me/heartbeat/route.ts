@@ -1,5 +1,5 @@
 import 'server-only'
-import { withErrorHandler, apiSuccess, apiTooManyRequests } from '@/lib/api/response'
+import { withErrorHandler, apiSuccess } from '@/lib/api/response'
 import { requireAuth } from '@/lib/auth/helpers'
 import { heartbeatPrisma } from '@/lib/prisma/heartbeat-client'
 import { rateLimitAsync } from '@/lib/security/rate-limit'
@@ -13,14 +13,14 @@ import { rateLimitAsync } from '@/lib/security/rate-limit'
  * The heartbeat should never fail the client's presence tracking due to transient DB issues.
  *
  * Rate limiting: 5 requests per 60 seconds per user to allow normal multi-tab use.
- * Exceeding this returns 429 to prevent abuse while not interfering with legitimate usage.
+ * Excess requests are acknowledged without a database write.
  */
 export const POST = withErrorHandler(async () => {
   const user = await requireAuth()
 
   let rateLimitAllowed = true
   try {
-    const rl = await rateLimitAsync(`user:${user.id}`, 5, 60_000)
+    const rl = await rateLimitAsync(`heartbeat:user:${user.id}`, 5, 60_000)
     rateLimitAllowed = rl.allowed
   } catch (rateLimitError) {
     const message = rateLimitError instanceof Error ? rateLimitError.message : '[Unknown error]'
@@ -32,9 +32,7 @@ export const POST = withErrorHandler(async () => {
   }
 
   if (!rateLimitAllowed) {
-    return apiTooManyRequests(
-      'Heartbeat rate limit exceeded. Please wait before sending more heartbeats.'
-    )
+    return apiSuccess({ ok: true, skipped: true })
   }
 
   try {

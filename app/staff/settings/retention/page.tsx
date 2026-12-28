@@ -1,5 +1,6 @@
 import { Metadata } from 'next'
-import { requireAdmin } from '@/lib/auth/helpers'
+import { getAuthSession } from '@/lib/auth/helpers'
+import { redirect } from 'next/navigation'
 import { prismaUnfiltered } from '@/lib/prisma/client'
 import { seedDefaultRetentionPolicies } from '@/lib/gdpr/retention'
 import RetentionEditor from './_components/RetentionEditor'
@@ -8,7 +9,9 @@ export const metadata: Metadata = { title: 'Retention Policies | Staff' }
 export const dynamic = 'force-dynamic'
 
 export default async function RetentionPage() {
-  await requireAdmin()
+  const session = await getAuthSession()
+  if (!session) redirect('/login')
+  if (!['ADMIN', 'SUPER_ADMIN'].includes(session.user.role)) redirect('/staff/dashboard')
   await seedDefaultRetentionPolicies()
 
   const policies = await prismaUnfiltered.retentionPolicy.findMany({

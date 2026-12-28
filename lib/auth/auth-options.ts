@@ -8,6 +8,17 @@ import { createAuditLog } from '@/lib/audit/logger'
 import { UserStatus } from '@prisma/client'
 import { verifyTOTP } from '@/lib/auth/totp'
 
+const inactiveStatuses: UserStatus[] = [
+  UserStatus.SUSPENDED,
+  UserStatus.ARCHIVED,
+  UserStatus.DELETED,
+  UserStatus.DEACTIVATED,
+]
+
+function isInactiveStatus(status: string | undefined): boolean {
+  return inactiveStatuses.includes(status as UserStatus)
+}
+
 export const authOptions: NextAuthOptions = {
   secret: process.env.NEXTAUTH_SECRET,
   debug: process.env.NEXTAUTH_DEBUG === 'true',
@@ -52,7 +63,7 @@ export const authOptions: NextAuthOptions = {
             if (user.status === UserStatus.SUSPENDED) {
               throw new Error('Account has been suspended. Contact administration.')
             }
-            if (user.status === UserStatus.ARCHIVED || user.status === UserStatus.DELETED) {
+            if (isInactiveStatus(user.status)) {
               throw new Error('Account is no longer active. Contact administration.')
             }
 
@@ -134,7 +145,7 @@ export const authOptions: NextAuthOptions = {
           if (user.status === UserStatus.SUSPENDED) {
             throw new Error('Account has been suspended. Contact administration.')
           }
-          if (user.status === UserStatus.ARCHIVED || user.status === UserStatus.DELETED) {
+          if (isInactiveStatus(user.status)) {
             throw new Error('Account is no longer active. Contact administration.')
           }
 
@@ -264,6 +275,14 @@ export const authOptions: NextAuthOptions = {
             passwordChangedAt: true,
           },
         })
+        // A deleted or disabled account must never retain its previous role.
+        if (!dbUser || isInactiveStatus(dbUser.status)) {
+          token.id = ''
+          token.role = ''
+          token.status = ''
+          token.mustChangePassword = false
+          return token
+        }
         if (dbUser) {
           // Invalidate session if password was changed after this token was issued
           if (
@@ -313,4 +332,8 @@ export const authOptions: NextAuthOptions = {
   },
 }
 
-export const getAuthSession = () => getServerSession(authOptions)
+export async function getAuthSession() {
+  const session = await getServerSession(authOptions)
+  if (!session?.user?.id || !session.user.role || isInactiveStatus(session.user.status)) return null
+  return session
+}

@@ -1,3 +1,4 @@
+import { prismaUnfiltered } from '@/lib/prisma/client'
 import { redirectToLogin } from '@/lib/auth/redirect-to-login'
 import { Metadata } from 'next'
 import Link from 'next/link'
@@ -19,7 +20,6 @@ import TrackedCourseLink from '@/components/shared/TrackedCourseLink'
 import TrackedImpression from '@/components/shared/TrackedImpression'
 import { getAuthSession } from '@/lib/auth/helpers'
 import { resolveEffectiveEnrollmentType } from '@/lib/enrollment/pathway'
-import prisma from '@/lib/prisma/client'
 import EnrollButton from './_components/EnrollButton'
 
 export const metadata: Metadata = {
@@ -53,10 +53,10 @@ export default async function EnrollPage({
 }) {
   const { category } = await searchParams
   const session = await getAuthSession()
-  if (!session) return await redirectToLogin()
+  if (!session || session.user.role !== 'STUDENT') return await redirectToLogin()
 
-  const studentData = await prisma.user.findUnique({
-    where: { id: session.user.id },
+  const studentData = await prismaUnfiltered.user.findUnique({
+    where: { id: session.user.id, deletedAt: null },
     select: {
       studentProfile: {
         select: {
@@ -70,6 +70,7 @@ export default async function EnrollPage({
         },
       },
       enrollments: {
+        where: { deletedAt: null },
         select: { id: true, courseId: true, status: true },
       },
     },
@@ -99,10 +100,10 @@ export default async function EnrollPage({
   )
 
   const [allCategories, allCourses] = await Promise.all([
-    prisma.courseCategory.findMany({
+    prismaUnfiltered.courseCategory.findMany({
       orderBy: { name: 'asc' },
     }),
-    prisma.course.findMany({
+    prismaUnfiltered.course.findMany({
       where: {
         isActive: true,
         ...(category ? { category: { name: category } } : {}),

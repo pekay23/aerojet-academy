@@ -10,6 +10,7 @@ import {
 } from '@/lib/enrollment/exams'
 import prisma from '@/lib/prisma/client'
 import { prismaUnfiltered } from '@/lib/prisma/client'
+import { resolveReplyTarget } from '@/lib/messages/reply-target'
 import { revalidatePath } from 'next/cache'
 
 import {
@@ -805,13 +806,14 @@ export async function updateUserSettings(settings: UserSettings) {
 
 export async function getAvailableRecipients() {
   const session = await getAuthSession()
-  if (!session) return []
+  if (!session || session.user.role !== 'STUDENT') return []
 
   // 1. Fetch Admins
-  const admins = await prisma.user.findMany({
+  const admins = await prismaUnfiltered.user.findMany({
     where: {
       role: { in: [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.STAFF] },
       status: UserStatus.ACTIVE,
+      deletedAt: null,
     },
     select: {
       id: true,
@@ -829,9 +831,10 @@ export async function getAvailableRecipients() {
   })
 
   // 2. Fetch Instructors via Enrollments
-  const enrollments = await prisma.enrollment.findMany({
+  const enrollments = await prismaUnfiltered.enrollment.findMany({
     where: {
       userId: session.user.id,
+      deletedAt: null,
       status: {
         in: [
           EnrollmentStatus.ACTIVE,
@@ -947,9 +950,12 @@ export async function getAvailableRecipients() {
   return uniqueRecipients
 }
 
-export async function sendMessage(recipientId: string, subject: string, body: string) {
+export async function sendMessage(
+  recipientId: string, subject: string, body: string, replyToId?: string
+) {
   try {
     const user = await requireAuth()
+    if (user.role !== 'STUDENT') return { error: 'Student access required.' }
     const senderId = user.id
 
     if (!recipientId || !subject || !body) {
@@ -969,12 +975,16 @@ export async function sendMessage(recipientId: string, subject: string, body: st
       }
     }
 
-    await prisma.message.create({
+    const reply = await resolveReplyTarget({ replyToId, senderId, recipientId, subject })
+    if (!reply.ok) return { error: 'The reply target is unavailable in this conversation.' }
+
+    await prismaUnfiltered.message.create({
       data: {
         senderId,
         recipientId,
         subject,
         body,
+        replyToId: reply.replyToId,
         isRead: false,
       },
     })
@@ -992,7 +1002,7 @@ export async function markMessageAsRead(messageId: string) {
     const user = await requireAuth()
     const userId = user.id
 
-    await prisma.message.updateMany({
+    await prismaUnfiltered.message.updateMany({
       where: { id: messageId, recipientId: userId },
       data: { isRead: true, readAt: new Date() },
     })

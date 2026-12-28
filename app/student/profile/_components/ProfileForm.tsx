@@ -44,7 +44,7 @@ export default function ProfileForm({ user }: ProfileFormProps) {
   const [middleName, setMiddleName] = useState(user.profile?.middleName || '')
 
   // Helper to format date
-  const formatDate = (date: Date | string | null) => {
+  const formatProfileDate = (date: Date | string | null) => {
     if (!date) return 'Not provided'
     return formatDate(date)
   }
@@ -186,7 +186,7 @@ export default function ProfileForm({ user }: ProfileFormProps) {
                 <input
                   type="text"
                   disabled
-                  value={formatDate(user.profile?.dateOfBirth ?? null)}
+                  value={formatProfileDate(user.profile?.dateOfBirth ?? null)}
                   className="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-500 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-400"
                 />
               </div>
@@ -257,7 +257,7 @@ export default function ProfileForm({ user }: ProfileFormProps) {
                 Admission Date
               </p>
               <p className="font-bold text-slate-900 dark:text-white">
-                {formatDate(user.studentProfile?.enrollmentDate ?? null)}
+                {formatProfileDate(user.studentProfile?.enrollmentDate ?? null)}
               </p>
             </div>
             <div>

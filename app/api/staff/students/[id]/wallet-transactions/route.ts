@@ -1,14 +1,13 @@
 import { NextResponse } from 'next/server'
 import { prismaUnfiltered } from '@/lib/prisma/client'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth-options'
+import { getAuthSession } from '@/lib/auth/auth-options'
 
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getAuthSession()
     
     if (!session || session.user.role !== 'STAFF') {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })

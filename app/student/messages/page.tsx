@@ -3,7 +3,7 @@ import { Metadata } from 'next'
 import { Mail } from 'lucide-react'
 
 import { getAuthSession } from '@/lib/auth/helpers'
-import prisma from '@/lib/prisma/client'
+import { prismaUnfiltered } from '@/lib/prisma/client'
 
 import { getAvailableRecipients } from '../actions'
 import NewMessageDialog from './_components/NewMessageDialog'
@@ -30,7 +30,8 @@ export default async function MessagesPage({
 
   const [recipients, messages] = await Promise.all([
     getAvailableRecipients(),
-    prisma.message.findMany({
+    // The authenticated participant filter scopes access to this user’s conversations.
+    prismaUnfiltered.message.findMany({
       where: {
         OR: [{ recipientId: userId }, { senderId: userId }],
       },

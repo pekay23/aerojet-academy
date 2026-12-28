@@ -38,7 +38,7 @@ export default async function CertificatesPage({
   searchParams: Promise<{ sort?: string; order?: string }>
 }) {
   const session = await getAuthSession()
-  if (!session) return await redirectToLogin()
+  if (!session || session.user.role !== 'STUDENT') return await redirectToLogin()
 
   const params = await searchParams
   const _orderBy = buildOrderBy<SortKey>(params, ALLOWED_SORT_KEYS, { createdAt: 'desc' })
@@ -85,7 +85,7 @@ export default async function CertificatesPage({
   const [eligibility, examResults] = await Promise.all([
     getCertificateEligibility(session.user.id),
     prismaUnfiltered.examResult.findMany({
-      where: { userId: session.user.id },
+      where: { userId: session.user.id, deletedAt: null },
       include: {
         exam: { include: { examComponent: { include: { course: true } } } },
       },

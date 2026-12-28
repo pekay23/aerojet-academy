@@ -1,5 +1,6 @@
 import { Metadata } from 'next'
-import { requireAdmin } from '@/lib/auth/helpers'
+import { getAuthSession } from '@/lib/auth/helpers'
+import { redirect } from 'next/navigation'
 import { prismaUnfiltered } from '@/lib/prisma/client'
 import { seedPermissionRegistry } from '@/lib/auth/permission-registry'
 import { ROUTE_PERMISSION_BINDINGS } from '@/lib/auth/permission-routes'
@@ -11,7 +12,9 @@ export const dynamic = 'force-dynamic'
 const KNOWN_ROLES = ['SUPER_ADMIN', 'ADMIN', 'STAFF', 'EXAMINER', 'INSTRUCTOR'] as const
 
 export default async function PermissionsAdminPage() {
-  await requireAdmin()
+  const session = await getAuthSession()
+  if (!session) redirect('/login')
+  if (!['ADMIN', 'SUPER_ADMIN'].includes(session.user.role)) redirect('/staff/dashboard')
 
   // Seed on first visit so the table is never empty for the admin UI.
   await seedPermissionRegistry()

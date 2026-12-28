@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server'
-import prisma from '@/lib/prisma/client'
+import prisma, { prismaUnfiltered } from '@/lib/prisma/client'
 import { getAuthSession } from '@/lib/auth/helpers'
 import { apiSuccess, apiCreated, apiError, withErrorHandler } from '@/lib/api/response'
 import { z } from 'zod'
@@ -16,15 +16,16 @@ const uploadSchema = z.object({
 export const GET = withErrorHandler(async () => {
   const session = await getAuthSession()
   if (!session) return apiError('Unauthorized', 401)
+  if (session.user.role !== 'APPLICANT') return apiError('Forbidden', 403)
 
-  const application = await prisma.application.findUnique({
+  const application = await prismaUnfiltered.application.findUnique({
     where: { userId: session.user.id },
     select: { id: true, programmeChoice: true },
   })
-  if (!application) return apiError('No application found', 404)
+  if (!application) return apiSuccess(null)
 
   // Get document types applicable to this programme
-  const docTypes = await prisma.applicationDocumentType.findMany({
+  const docTypes = await prismaUnfiltered.applicationDocumentType.findMany({
     where: {
       isActive: true,
       OR: [
@@ -36,7 +37,7 @@ export const GET = withErrorHandler(async () => {
   })
 
   // Get already uploaded documents
-  const uploadedDocs = await prisma.applicationDocument.findMany({
+  const uploadedDocs = await prismaUnfiltered.applicationDocument.findMany({
     where: { applicationId: application.id },
     include: {
       documentType: { select: { id: true, name: true, slug: true } },

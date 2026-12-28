@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default async function LicenseProgressPage() {
   const session = await getAuthSession()
-  if (!session) return await redirectToLogin()
+  if (!session || session.user.role !== 'STUDENT') return await redirectToLogin()
 
   const progress = await getLicenseProgress(session.user.id)
 

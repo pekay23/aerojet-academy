@@ -1,9 +1,9 @@
+import { prismaUnfiltered } from '@/lib/prisma/client'
 import { redirectToLogin } from '@/lib/auth/redirect-to-login'
 import { Metadata } from 'next'
 import { Calendar, CheckCircle2, XCircle, Clock } from 'lucide-react'
 
 import { getAuthSession } from '@/lib/auth/helpers'
-import prisma from '@/lib/prisma/client'
 import {
   canAccessFeature,
   getEnrollmentMilestoneStatus,
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 export default async function AttendancePage() {
   const session = await getAuthSession()
-  if (!session) return await redirectToLogin()
+  if (!session || session.user.role !== 'STUDENT') return await redirectToLogin()
 
   const { isFullTime } = await getStudentStatus(session.user.id)
   const hasAccess = await canAccessFeature(session.user.id, 'classes')
@@ -28,7 +28,7 @@ export default async function AttendancePage() {
   if (isFullTime && !hasAccess) {
     const [milestoneStatus, wallet, accessLevel] = await Promise.all([
       getEnrollmentMilestoneStatus(session.user.id),
-      prisma.wallet.findUnique({
+      prismaUnfiltered.wallet.findUnique({
         where: { userId: session.user.id },
         select: { availableBalance: true, reservedBalance: true, currency: true },
       }),
@@ -62,7 +62,7 @@ export default async function AttendancePage() {
   }
 
   const [classAttendance, examAttendance] = await Promise.all([
-    prisma.attendanceRecord.findMany({
+    prismaUnfiltered.attendanceRecord.findMany({
       where: { userId: session.user.id },
       include: {
         class: {
@@ -72,7 +72,7 @@ export default async function AttendancePage() {
       orderBy: { date: 'desc' },
       take: 200,
     }),
-    prisma.examAttendance.findMany({
+    prismaUnfiltered.examAttendance.findMany({
       where: { userId: session.user.id },
       include: {
         examComponent: { include: { course: true } },

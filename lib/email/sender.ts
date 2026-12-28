@@ -68,6 +68,7 @@ async function recordDelivery(args: {
 }
 
 export async function sendEmail(options: EmailOptions): Promise<EmailResult> {
+  if (process.env.AEROJET_STAGING_MODE === 'true') return { success: false, error: 'Email disabled in staging' }
   const { to, subject, html, from, replyTo, template, userId } = options
   const recipient = Array.isArray(to) ? to.join(', ') : to
   const fromAddress = from ?? (await getDefaultFrom())

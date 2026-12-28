@@ -58,3 +58,13 @@ export function stripStagingCredentials(request) {
   }
   return clean
 }
+
+// Staging never runs scheduled jobs, including via direct HTTP requests.
+export function isStagingCronPath(pathname) {
+  try {
+    const decoded = decodeURIComponent(pathname).replaceAll('\\', '/')
+    return /^\/api\/cron(?:\/|$)/i.test(decoded)
+  } catch {
+    return true
+  }
+}

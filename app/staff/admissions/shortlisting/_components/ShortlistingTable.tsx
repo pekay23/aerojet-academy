@@ -121,16 +121,18 @@ export default function ShortlistingTable({ data }: { data: ApplicationRow[] }) 
   const router = useRouter()
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [search, setSearch] = useState('')
+  const [showFilters, setShowFilters] = useState(false)
+  const [programme, setProgramme] = useState('')
+  const programmes = Array.from(new Set(data.map(row => row.programmeChoice))).sort()
   const [processing, setProcessing] = useState(false)
   const [editingScoreId, setEditingScoreId] = useState<string | null>(null)
   const [tempScore, setTempScore] = useState<string>('')
   const [expandedId, setExpandedId] = useState<string | null>(null)
 
+  const query = search.trim().toLowerCase()
   const filteredData = data.filter(
-    (row) =>
-      row.applicantName.toLowerCase().includes(search.toLowerCase()) ||
-      row.email.toLowerCase().includes(search.toLowerCase()) ||
-      row.programmeChoice.toLowerCase().includes(search.toLowerCase())
+    row => (!programme || row.programmeChoice === programme) &&
+      [row.applicantName, row.email, row.programmeChoice].some(value => value.toLowerCase().includes(query))
   )
 
   const { items: sortedData, requestSort, sortConfig } = useSort(filteredData)
@@ -220,16 +222,35 @@ export default function ShortlistingTable({ data }: { data: ApplicationRow[] }) 
               type="text"
               placeholder="Search applicants..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => { setSearch(e.target.value); setSelectedIds(new Set()) }}
               aria-label="Search applicants"
               className="w-full rounded-lg border border-slate-200 py-2 pr-4 pl-9 text-sm sm:w-64 dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
-          <button className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">
+          <button type="button" aria-expanded={showFilters} aria-controls="shortlisting-filters"
+            onClick={() => setShowFilters(!showFilters)}
+            className="flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">
             <Filter className="h-4 w-4" />
-            Filter
+            Filter{programme ? ' (1)' : ''}
           </button>
         </div>
+
+        {showFilters && (
+          <div id="shortlisting-filters" className="w-full">
+            <label className="flex flex-col gap-1 text-sm text-slate-600 dark:text-slate-300">
+              Programme
+              <select value={programme} onChange={event => {
+                setProgramme(event.target.value)
+                setSelectedIds(new Set())
+              }} className="min-h-11 w-full max-w-sm rounded-lg border border-slate-200 bg-white px-3 dark:border-slate-700 dark:bg-slate-800">
+                <option value="">All programmes</option>
+                {programmes.map(value => <option key={value} value={value}>{value.replaceAll('_', ' ')}</option>)}
+              </select>
+            </label>
+            {programme && <button type="button" className="min-h-11 text-sm underline"
+              onClick={() => { setProgramme(''); setSelectedIds(new Set()) }}>Clear filter</button>}
+          </div>
+        )}
 
         {selectedIds.size > 0 && (
           <div className="animate-in fade-in slide-in-from-bottom-2 flex flex-wrap items-center gap-2">
@@ -294,20 +315,20 @@ export default function ShortlistingTable({ data }: { data: ApplicationRow[] }) 
         {displayData.length === 0 ? (
           <EmptyState
             compact
-            title={search ? 'No matching applicants' : 'No applicants pending shortlisting'}
+            title={query || programme ? 'No matching applicants' : 'No applicants pending shortlisting'}
             description={
-              search
+              query || programme
                 ? 'Try a different candidate name, email or programme.'
                 : 'Applicants will appear here when they are ready for shortlisting.'
             }
             action={
-              search ? (
+              query || programme ? (
                 <button
                   type="button"
-                  onClick={() => setSearch('')}
+                  onClick={() => { setSearch(''); setProgramme(''); setSelectedIds(new Set()) }}
                   className="min-h-11 rounded-lg border px-4 text-sm"
                 >
-                  Clear search
+                  Clear filters
                 </button>
               ) : undefined
             }
@@ -532,20 +553,20 @@ export default function ShortlistingTable({ data }: { data: ApplicationRow[] }) 
                 <td colSpan={10} className="py-8 text-center text-slate-500">
                   <EmptyState
                     compact
-                    title={search ? 'No matching applicants' : 'No applicants pending shortlisting'}
+                    title={query || programme ? 'No matching applicants' : 'No applicants pending shortlisting'}
                     description={
-                      search
+                      query || programme
                         ? 'Try a different candidate name, email or programme.'
                         : 'Applicants will appear here when they are ready for shortlisting.'
                     }
                     action={
-                      search ? (
+                      query || programme ? (
                         <button
                           type="button"
-                          onClick={() => setSearch('')}
+                          onClick={() => { setSearch(''); setProgramme(''); setSelectedIds(new Set()) }}
                           className="min-h-11 rounded-lg border px-4 text-sm"
                         >
-                          Clear search
+                          Clear filters
                         </button>
                       ) : undefined
                     }

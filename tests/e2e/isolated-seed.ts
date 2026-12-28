@@ -82,6 +82,31 @@ export default async function seed() {
         isRead: true,
       },
     })
+    const student = await prisma.user.findUniqueOrThrow({ where: { email: 'student@test.aerojet.academy' } })
+    await prisma.message.upsert({
+      where: { id: 'student-unread-fixture' },
+      update: { isRead: false, readAt: null },
+      create: {
+        id: 'student-unread-fixture',
+        senderId: sender.id,
+        recipientId: student.id,
+        subject: 'Unread conversation fixture',
+        body: 'A synthetic unread message.',
+        isRead: false,
+      },
+    })
+    await prisma.message.upsert({
+      where: { id: 'student-mobile-layout-fixture' },
+      update: { isRead: true },
+      create: {
+        id: 'student-mobile-layout-fixture',
+        senderId: sender.id,
+        recipientId: student.id,
+        subject: 'Student layout fixture',
+        body: 'A synthetic student conversation for layout testing.',
+        isRead: true,
+      },
+    })
   } finally {
     await prisma.$disconnect()
   }

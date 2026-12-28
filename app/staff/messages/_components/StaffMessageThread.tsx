@@ -1,7 +1,7 @@
 'use client'
 import { formatDate } from '@/lib/utils/formatters'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import {
   ChevronDown,
   ChevronRight,
@@ -79,7 +79,7 @@ function MessageBubble({
 }: {
   message: Message
   isOwn: boolean
-  onReply: (msg: Message) => void
+  onReply?: (msg: Message) => void
 }) {
   const displayName = isOwn ? 'You' : userName(message.sender)
   return (
@@ -92,7 +92,7 @@ function MessageBubble({
         {userName(message.sender).charAt(0).toUpperCase()}
       </div>
       <div
-        className={`group max-w-[80%] min-w-0 ${isOwn ? 'items-end' : 'items-start'} flex flex-col gap-1.5`}
+        className={`min-w-0 max-w-[80%] min-w-0 ${isOwn ? 'items-end' : 'items-start'} flex flex-col gap-1.5`}
       >
         <p
           className={`text-[10px] font-black tracking-widest text-slate-400 uppercase ${isOwn ? 'text-right' : 'text-left'}`}
@@ -108,10 +108,11 @@ function MessageBubble({
         >
           {message.body}
         </div>
-        {!isOwn && (
+        {!isOwn && onReply && (
           <button
+            type="button"
             onClick={() => onReply(message)}
-            className="hover:text-aerojet-blue flex items-center gap-1.5 text-[10px] font-black tracking-widest text-slate-400 uppercase opacity-0 transition-opacity group-hover:opacity-100 dark:hover:text-blue-400"
+            className="hover:text-aerojet-blue focus-visible:outline-aerojet-blue flex min-h-8 items-center gap-1.5 rounded text-[10px] font-black tracking-widest text-slate-500 uppercase focus-visible:outline-2 focus-visible:outline-offset-2 dark:text-slate-400 dark:hover:text-blue-400"
           >
             <CornerDownRight className="h-3 w-3" />
             Reply
@@ -129,6 +130,8 @@ export default function StaffMessageThread({
 }: StaffMessageThreadProps) {
   const [expanded, setExpanded] = useState(thread.unreadCount > 0)
   const [replyText, setReplyText] = useState('')
+  const [replyTo, setReplyTo] = useState<Message | null>(null)
+  const replyInput = useRef<HTMLInputElement>(null)
   const [sending, setSending] = useState(false)
   const router = useRouter()
 
@@ -165,13 +168,14 @@ export default function StaffMessageThread({
       const replySubject = subjectDisplay.startsWith('Re: ')
         ? subjectDisplay
         : `Re: ${subjectDisplay}`
-      const res = await sendStaffMessage(otherParticipant.id, replySubject, replyText.trim())
+      const res = await sendStaffMessage(otherParticipant.id, replySubject, replyText.trim(), replyTo?.id)
       if (!res || res.error) {
         toast.error(res?.error ?? 'Failed to send reply')
         return
       }
       toast.success('Reply sent')
       setReplyText('')
+      setReplyTo(null)
       router.refresh()
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to send reply')
@@ -287,17 +291,32 @@ export default function StaffMessageThread({
                 key={msg.id}
                 message={msg}
                 isOwn={msg.senderId === currentUserId}
-                onReply={() => {}}
+                onReply={!otherInactive && otherParticipant ? (message) => {
+                  setReplyTo(message)
+                  replyInput.current?.focus()
+                } : undefined}
               />
             ))}
           </div>
 
           {/* Reply box */}
           {!otherInactive && otherParticipant && (
-            <div className="mt-8 flex gap-3">
+            <div className="mt-8">
+              {replyTo && (
+                <div className="mb-3 flex items-start gap-3 rounded-xl bg-slate-100 p-3 text-sm dark:bg-slate-800">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold">Replying to {userName(replyTo.sender)}</p>
+                    <p className="line-clamp-2 break-words text-slate-600 dark:text-slate-300">{replyTo.body}</p>
+                  </div>
+                  <button type="button" onClick={() => setReplyTo(null)} className="shrink-0 rounded px-2 py-1 text-xs font-semibold">Cancel</button>
+                </div>
+              )}
+              <div className="flex gap-3">
               <div className="relative min-w-0 flex-1">
                 <input
                   type="text"
+                  ref={replyInput}
+                  aria-label="Reply message"
                   value={replyText}
                   onChange={(e) => setReplyText(e.target.value)}
                   onKeyDown={(e) =>
@@ -319,6 +338,7 @@ export default function StaffMessageThread({
                   <Send className="h-5 w-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 )}
               </button>
+              </div>
             </div>
           )}
           {otherInactive && (

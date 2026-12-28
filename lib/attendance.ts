@@ -1,4 +1,4 @@
-import prisma from '@/lib/prisma/client'
+import prisma, { prismaUnfiltered } from '@/lib/prisma/client'
 import { getSystemSettings } from '@/lib/settings'
 
 /** EASA-approved regulatory minimum used as the default and the hard floor. */
@@ -41,7 +41,7 @@ export async function calculateAttendancePercentage(
   excused: number
   belowThreshold: boolean
 }> {
-  const records = await prisma.attendanceRecord.findMany({
+  const records = await prismaUnfiltered.attendanceRecord.findMany({
     where: { userId },
     orderBy: { date: 'desc' },
   })
