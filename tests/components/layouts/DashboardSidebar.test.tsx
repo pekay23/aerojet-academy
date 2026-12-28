@@ -3,16 +3,30 @@ import { render, screen } from '@testing-library/react'
 import DashboardSidebar from '@/components/layouts/DashboardSidebar'
 import type React from 'react'
 
+vi.stubGlobal(
+  'matchMedia',
+  vi.fn(() => ({
+    matches: false,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }))
+)
 type MockImageProps = React.ComponentProps<'img'>
-type MockLinkProps = React.PropsWithChildren<React.AnchorHTMLAttributes<HTMLAnchorElement> & {
-  href: string
-}>
+type MockLinkProps = React.PropsWithChildren<
+  React.AnchorHTMLAttributes<HTMLAnchorElement> & {
+    href: string
+  }
+>
 type MockMotionProps<T extends HTMLElement> = React.PropsWithChildren<React.HTMLAttributes<T>>
 type MockChildrenProps = React.PropsWithChildren
 
 vi.mock('next/navigation', () => ({
   usePathname: () => '/staff/dashboard',
   useSearchParams: () => new URLSearchParams(),
+}))
+
+vi.mock('@/components/layouts/PortalNavigationSearch', () => ({
+  PortalNavigationSearch: () => null,
 }))
 
 vi.mock('next/image', () => ({
@@ -25,7 +39,11 @@ vi.mock('next/image', () => ({
 
 vi.mock('next/link', () => ({
   __esModule: true,
-  default: ({ children, href, ...props }: MockLinkProps) => <a href={href} {...props}>{children}</a>,
+  default: ({ children, href, ...props }: MockLinkProps) => (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  ),
 }))
 
 vi.mock('next-auth/react', () => ({
@@ -34,8 +52,12 @@ vi.mock('next-auth/react', () => ({
 
 vi.mock('framer-motion', () => ({
   motion: {
-    div: ({ children, ...props }: MockMotionProps<HTMLDivElement>) => <div {...props}>{children}</div>,
-    aside: ({ children, ...props }: MockMotionProps<HTMLElement>) => <aside {...props}>{children}</aside>,
+    div: ({ children, ...props }: MockMotionProps<HTMLDivElement>) => (
+      <div {...props}>{children}</div>
+    ),
+    aside: ({ children, ...props }: MockMotionProps<HTMLElement>) => (
+      <aside {...props}>{children}</aside>
+    ),
   },
   AnimatePresence: ({ children }: MockChildrenProps) => <>{children}</>,
 }))

@@ -1,6 +1,7 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useId } from 'react'
+import { setFormDirty } from '@/lib/ui/unsaved-forms'
 
 /**
  * Enhanced unsaved-changes hook with beforeunload browser guard.
@@ -29,6 +30,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
  * is hostile UX. Combine with save-button indicators, banners, or dialogs.
  */
 export function useFormDirty() {
+  const id = useId()
   const [isDirty, setIsDirty] = useState(false)
   const dirtyRef = useRef(false)
 
@@ -49,8 +51,15 @@ export function useFormDirty() {
     return () => window.removeEventListener('beforeunload', beforeUnload)
   }, [])
 
-  const markDirty = useCallback(() => setIsDirty(true), [])
-  const markClean = useCallback(() => setIsDirty(false), [])
+  useEffect(() => () => setFormDirty(id, false), [id])
+  const markDirty = useCallback(() => {
+    setFormDirty(id, true)
+    setIsDirty(true)
+  }, [id])
+  const markClean = useCallback(() => {
+    setFormDirty(id, false)
+    setIsDirty(false)
+  }, [id])
 
   return { isDirty, markDirty, markClean }
 }

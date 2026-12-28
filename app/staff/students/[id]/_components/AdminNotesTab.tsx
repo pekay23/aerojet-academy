@@ -1,4 +1,5 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 import { useState, useEffect, useCallback } from 'react'
 import { FileText, Plus, Loader2, Pencil, Trash2, X, Check, StickyNote } from 'lucide-react'
@@ -178,7 +179,7 @@ export default function AdminNotesTab({
       ) : notes.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-12 text-center dark:border-slate-700 dark:bg-slate-800/30">
           <FileText className="mx-auto mb-3 h-10 w-10 text-slate-200 dark:text-slate-700" />
-          <p className="text-sm font-medium text-slate-400">No notes yet.</p>
+          <EmptyState compact title="No notes yet" />
           <p className="mt-1 text-xs text-slate-300 dark:text-slate-600">
             Add the first note using the form above.
           </p>

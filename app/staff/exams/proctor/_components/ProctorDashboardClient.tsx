@@ -1,4 +1,5 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 import { useState, useEffect } from 'react'
 import { AlertTriangle, ShieldAlert, Filter } from 'lucide-react'
@@ -93,9 +94,7 @@ export function ProctorDashboardClient() {
       ) : violations.length === 0 ? (
         <div className="rounded-xl border border-slate-200 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
           <AlertTriangle className="mx-auto mb-4 h-12 w-12 text-slate-300 dark:text-slate-600" />
-          <p className="text-lg font-medium text-slate-600 dark:text-slate-400">
-            No violations found
-          </p>
+          <EmptyState compact title="No violations found" />
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-500">
             All exams are proceeding normally.
           </p>

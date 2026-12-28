@@ -305,7 +305,9 @@ export default function StaffTopBar({
             <button
               data-tour-id="topbar-notifications"
               className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-slate-400 transition-all duration-150 ease-out hover:border-slate-200 hover:bg-white hover:text-slate-600 hover:shadow-sm dark:hover:border-slate-700 dark:hover:bg-slate-800/80 dark:hover:text-slate-300"
-              aria-label={notifCount > 0 ? `Pending actions ${formatBadge(notifCount)}` : 'Pending actions'}
+              aria-label={
+                notifCount > 0 ? `Pending actions ${formatBadge(notifCount)}` : 'Pending actions'
+              }
             >
               <Bell className="h-4 w-4" />
               {notifCount > 0 && (
@@ -315,7 +317,7 @@ export default function StaffTopBar({
               )}
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-80">
+          <DropdownMenuContent align="end" className="w-80 max-w-[calc(100vw-1.5rem)]">
             <DropdownMenuLabel className="flex items-center justify-between">
               <span>Pending Actions</span>
               {notifCount > 0 && (
@@ -445,11 +447,13 @@ export default function StaffTopBar({
                             <TypeIcon className={`mt-0.5 h-4 w-4 shrink-0 ${cfg.className}`} />
                             <div className="min-w-0 flex-1">
                               <p
-                                className={`truncate text-sm ${!n.isRead ? 'font-semibold' : ''} text-slate-700 dark:text-slate-200`}
+                                className={`text-sm break-words ${!n.isRead ? 'font-semibold' : ''} text-slate-700 dark:text-slate-200`}
                               >
                                 {n.title}
                               </p>
-                              <p className="mt-0.5 truncate text-xs text-slate-400">{n.message}</p>
+                              <p className="mt-0.5 text-sm break-words text-slate-600 dark:text-slate-300">
+                                {n.message}
+                              </p>
                               <p className="mt-0.5 text-[11px] text-slate-400/60">
                                 {formatDistanceToNow(new Date(n.createdAt), { addSuffix: true })}
                               </p>
@@ -519,7 +523,7 @@ export default function StaffTopBar({
               )}
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-80">
+          <DropdownMenuContent align="end" className="w-80 max-w-[calc(100vw-1.5rem)]">
             <DropdownMenuLabel className="flex items-center justify-between">
               <span>Messages</span>
               <div className="flex items-center gap-2">

@@ -1,4 +1,6 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
+
 import { formatDate } from '@/lib/utils/formatters'
 
 import { useState, useEffect, useCallback } from 'react'
@@ -160,7 +162,7 @@ export default function InstructorDirectory() {
       ) : instructors.length === 0 ? (
         <div className="rounded-xl border border-slate-200 bg-white p-12 text-center dark:border-slate-800 dark:bg-slate-900">
           <Users className="mx-auto mb-4 h-12 w-12 text-slate-300" />
-          <p className="font-bold text-slate-500">No instructors found.</p>
+          <EmptyState compact title="No instructors found" />
         </div>
       ) : (
         <div className="space-y-3">

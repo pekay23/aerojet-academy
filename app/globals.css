@@ -609,3 +609,30 @@ body {
     max-width: 100%;
   }
 }
+
+/* Shared portal typography and interaction states. */
+:where([data-portal-content]) h1 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+:where([data-portal-content]) :is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+:where([data-portal-content]) :is(input, select, textarea)[aria-invalid='true'],
+:where([data-portal-content]) :is(input, select, textarea):user-invalid {
+  border-color: hsl(var(--destructive));
+}
+@media (max-width: 767px) {
+  :where([data-portal-content])
+    :is(input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select, textarea) {
+    font-size: 1rem;
+  }
+}
+@media (pointer: coarse) {
+  :where([data-portal-content]) button[aria-label]:not([role='switch']):not([role='checkbox']) {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+}

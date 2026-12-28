@@ -1,3 +1,4 @@
+import { EmptyState } from '@/components/shared/EmptyState'
 import { redirectToLogin } from '@/lib/auth/redirect-to-login'
 import { Metadata } from 'next'
 import Link from 'next/link'
@@ -157,7 +158,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         ) : (
           <div className="p-12 text-center text-slate-400">
             <ClipboardCheck className="mx-auto mb-4 h-12 w-12 opacity-10" />
-            <p className="text-sm font-medium">No grades recorded for this class yet.</p>
+            <EmptyState compact title="No grades recorded for this class yet" />
           </div>
         )}
       </div>

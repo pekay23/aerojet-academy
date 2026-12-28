@@ -1,4 +1,5 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 import { useEffect, useState, useCallback } from 'react'
 import { Search, UserPlus, UserCheck, UserX, Shield, Users } from 'lucide-react'
@@ -393,9 +394,7 @@ export default function InstructorAssignmentPage({
 
               <div className="max-h-60 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700">
                 {unassignedInstructors.length === 0 ? (
-                  <p className="p-4 text-center text-sm text-slate-500 dark:text-slate-400">
-                    No instructors found.
-                  </p>
+                  <EmptyState compact title="No instructors found" />
                 ) : (
                   unassignedInstructors.map((inst) => (
                     <button

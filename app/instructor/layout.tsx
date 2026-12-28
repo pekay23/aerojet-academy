@@ -55,6 +55,7 @@ export default async function InstructorLayout({ children }: { children: React.R
         pendingCount={pendingCount}
       />
       <main
+        data-portal-content
         id="main-content"
         className="relative min-w-0 flex-1 overflow-x-hidden overflow-y-auto pt-16 lg:pt-0"
       >

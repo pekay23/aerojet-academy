@@ -1,4 +1,5 @@
 'use client'
+import { EmptyState as PortalEmptyState } from '@/components/shared/EmptyState'
 
 import { useState } from 'react'
 import {
@@ -239,7 +240,7 @@ export default function AcademicTab({ student, onRefresh: _onRefresh }: Props) {
                           </div>
                         </div>
                       ) : (
-                        <p className="text-xs text-slate-400">No grades recorded yet</p>
+                        <PortalEmptyState compact title="No grades recorded yet" />
                       )}
                     </div>
                   )}

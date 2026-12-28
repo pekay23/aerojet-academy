@@ -1,4 +1,5 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 import { useMemo } from 'react'
 import { Calendar, Users, ClipboardCheck, Clock, BookOpen } from 'lucide-react'
@@ -91,9 +92,7 @@ export default function ExaminerDashboard({
               </div>
             ) : (
               <div className="py-8 text-center">
-                <p className="text-sm font-bold text-slate-400">
-                  No upcoming sittings assigned yet.
-                </p>
+                <EmptyState compact title="No upcoming sittings assigned yet" />
                 <p className="mt-1 text-xs text-slate-300">
                   Staff will assign you once the Go/No-Go is confirmed.
                 </p>

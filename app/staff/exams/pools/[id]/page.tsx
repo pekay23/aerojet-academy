@@ -1,3 +1,4 @@
+import { EmptyState } from '@/components/shared/EmptyState'
 import { redirectToLogin } from '@/lib/auth/redirect-to-login'
 import { getAuthSession } from '@/lib/auth/helpers'
 import { notFound } from 'next/navigation'
@@ -145,7 +146,7 @@ export default async function ExamPoolDetailPage({ params }: PageProps) {
                     <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 dark:bg-slate-800/50">
                       <Users className="h-5 w-5 text-slate-300" />
                     </div>
-                    <p className="text-sm">No members in this pool yet.</p>
+                    <EmptyState compact title="No members in this pool yet" />
                   </td>
                 </tr>
               ) : (

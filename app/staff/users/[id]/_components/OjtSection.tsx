@@ -1,4 +1,6 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
+
 import { formatDate } from '@/lib/utils/formatters'
 
 import { useState } from 'react'
@@ -297,7 +299,7 @@ export default function OjtSection({
       </div>
 
       {allOjt.length === 0 ? (
-        <p className="text-sm text-slate-400 italic">No OJT periods recorded.</p>
+        <EmptyState compact title="No OJT periods recorded" />
       ) : (
         <div className="space-y-3">
           {allOjt.map((ojt) => {

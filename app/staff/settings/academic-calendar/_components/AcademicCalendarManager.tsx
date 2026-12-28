@@ -1,4 +1,8 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
+
+import { confirmAction } from '@/lib/ui/confirm-action'
+
 import { formatDate } from '@/lib/utils/formatters'
 
 import { useState, useEffect } from 'react'
@@ -147,7 +151,7 @@ export default function AcademicCalendarManager({
   }
 
   const handleDeleteYear = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this Academic Year?')) return
+    if (!(await confirmAction('Are you sure you want to delete this Academic Year?'))) return
     try {
       const res = await fetch(`/api/staff/academic-years/${id}`, { method: 'DELETE' })
       if (!res.ok) throw new Error((await res.json()).error)
@@ -158,7 +162,7 @@ export default function AcademicCalendarManager({
   }
 
   const handleDeleteSemester = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this Semester?')) return
+    if (!(await confirmAction('Are you sure you want to delete this Semester?'))) return
     try {
       const res = await fetch(`/api/staff/semesters/${id}`, { method: 'DELETE' })
       if (!res.ok) throw new Error((await res.json()).error)
@@ -259,9 +263,7 @@ export default function AcademicCalendarManager({
               {year.semesters.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center dark:border-slate-700 dark:bg-slate-800/30">
                   <Layers className="mx-auto mb-2 h-8 w-8 text-slate-300 dark:text-slate-600" />
-                  <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
-                    No semesters added yet.
-                  </p>
+                  <EmptyState compact title="No semesters added yet" />
                 </div>
               ) : (
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">

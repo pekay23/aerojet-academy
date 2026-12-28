@@ -1,4 +1,7 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
+
+import { requestInput } from '@/lib/ui/confirm-action'
 
 import { useState, useEffect, useCallback } from 'react'
 import { toast } from 'sonner'
@@ -125,7 +128,7 @@ export default function TemplateList() {
     const template = templates.find((t) => t.id === id)
     if (!template) return
     setOpenMenuId(null)
-    const newName = prompt(`Clone "${template.name}" as:`, `${template.name} (Copy)`)
+    const newName = await requestInput(`Clone "${template.name}" as:`, `${template.name} (Copy)`)
     if (!newName || !newName.trim()) return
     setCloningId(id)
     try {
@@ -223,7 +226,7 @@ export default function TemplateList() {
       {templates.length === 0 ? (
         <div className="p-8 text-center">
           <FileText className="mx-auto mb-3 h-8 w-8 text-slate-300 dark:text-slate-600" />
-          <p className="text-sm font-bold text-slate-500">No templates yet</p>
+          <EmptyState compact title="No templates yet" />
           <p className="text-xs text-slate-400">Templates will appear here once created.</p>
         </div>
       ) : (

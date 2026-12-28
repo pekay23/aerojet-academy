@@ -1,4 +1,5 @@
 'use client'
+import { confirmAction } from '@/lib/ui/confirm-action'
 
 import { useState, useEffect, useCallback } from 'react'
 import { format } from 'date-fns'
@@ -49,7 +50,12 @@ export default function SessionResultsPage() {
   })
 
   const handleVoid = async (id: string) => {
-    if (!confirm('Are you sure you want to void this session? It will be marked as failed.')) return
+    if (
+      !(await confirmAction(
+        'Are you sure you want to void this session? It will be marked as failed.'
+      ))
+    )
+      return
     const res = await fetch(`/api/staff/admissions/aptitude/sessions/${id}/void`, {
       method: 'POST',
     })

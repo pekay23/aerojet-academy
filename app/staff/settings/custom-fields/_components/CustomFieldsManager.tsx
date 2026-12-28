@@ -1,4 +1,5 @@
 'use client'
+import { confirmAction } from '@/lib/ui/confirm-action'
 
 import { useState, useEffect } from 'react'
 import { toast } from 'sonner'
@@ -65,9 +66,9 @@ export default function CustomFieldsManager({
 
   const handleDelete = async (id: string) => {
     if (
-      !confirm(
+      !(await confirmAction(
         'Are you sure you want to delete this custom field? All data associated with it will be lost.'
-      )
+      ))
     )
       return
 

@@ -1,4 +1,5 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 import { useState, useCallback, useEffect } from 'react'
 import {
@@ -380,7 +381,7 @@ export default function ReportsPanel({ initialData }: ReportsPanelProps) {
           </div>
           {revenueByType.every((r: RevenueByProgrammeItem) => r.value === 0) ? (
             <div className="flex h-40 items-center justify-center">
-              <p className="text-sm font-bold text-slate-300">No revenue data available</p>
+              <EmptyState compact title="No revenue data available" />
             </div>
           ) : (
             <div className="space-y-4">
@@ -499,7 +500,7 @@ export default function ReportsPanel({ initialData }: ReportsPanelProps) {
             {paymentMethods.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={4} className="py-12 text-center">
-                  <p className="text-sm font-bold text-slate-300">No payment data available</p>
+                  <EmptyState compact title="No payment data available" />
                 </TableCell>
               </TableRow>
             ) : (

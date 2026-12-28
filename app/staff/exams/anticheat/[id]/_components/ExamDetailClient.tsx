@@ -1,4 +1,7 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
+
+import { requestInput } from '@/lib/ui/confirm-action'
 
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
@@ -63,10 +66,13 @@ export function ExamDetailClient({ examId }: { examId: string }) {
   }, [examId, fetchExam])
 
   const handleCreateSession = async () => {
-    const startTime = prompt('Session start time (ISO format):', new Date().toISOString())
+    const startTime = await requestInput(
+      'Session start time (ISO format):',
+      new Date().toISOString()
+    )
     if (!startTime) return
 
-    const endTime = prompt(
+    const endTime = await requestInput(
       'Session end time (ISO format):',
       new Date(Date.now() + 90 * 60 * 1000).toISOString()
     )
@@ -235,9 +241,7 @@ export function ExamDetailClient({ examId }: { examId: string }) {
           {sessions.length === 0 ? (
             <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
               <Calendar className="mx-auto mb-4 h-12 w-12 text-slate-300 dark:text-slate-600" />
-              <p className="text-lg font-medium text-slate-600 dark:text-slate-400">
-                No sessions yet
-              </p>
+              <EmptyState compact title="No sessions yet" />
               <p className="mt-1 text-sm text-slate-500 dark:text-slate-500">
                 Create a session to generate access codes for candidates.
               </p>

@@ -1,4 +1,5 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 import { useState, useMemo } from 'react'
 import { CheckCircle2, AlertCircle, Users, BookOpen, Calendar, Loader2, Check } from 'lucide-react'
@@ -255,9 +256,7 @@ export default function BatchEnrollForm({
           </div>
           <div className="max-h-100 overflow-y-auto p-3 sm:p-4">
             {students.length === 0 ? (
-              <p className="py-6 text-center text-sm text-slate-500 dark:text-slate-400">
-                No full-time students found.
-              </p>
+              <EmptyState compact title="No full-time students found" />
             ) : (
               <div className="space-y-1.5">
                 {students.map((student) => {
@@ -428,11 +427,7 @@ export default function BatchEnrollForm({
               </div>
             )}
 
-            {courses.length === 0 && (
-              <p className="py-6 text-center text-sm text-slate-500 dark:text-slate-400">
-                No active courses found.
-              </p>
-            )}
+            {courses.length === 0 && <EmptyState compact title="No active courses found" />}
           </div>
         </div>
       </div>

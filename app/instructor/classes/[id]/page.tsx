@@ -1,3 +1,4 @@
+import { EmptyState } from '@/components/shared/EmptyState'
 import { redirectToLogin } from '@/lib/auth/redirect-to-login'
 import { Metadata } from 'next'
 import Link from 'next/link'
@@ -256,7 +257,7 @@ export default async function Page({
               ) : (
                 <div className="p-12 text-center text-slate-400">
                   <Users className="mx-auto mb-4 h-12 w-12 opacity-10" />
-                  <p className="text-sm font-medium">No students enrolled yet.</p>
+                  <EmptyState compact title="No students enrolled yet" />
                 </div>
               )}
             </div>
@@ -334,7 +335,7 @@ export default async function Page({
               ) : (
                 <div className="p-12 text-center text-slate-400">
                   <ClipboardCheck className="mx-auto mb-4 h-12 w-12 opacity-10" />
-                  <p className="text-sm font-medium">No attendance records yet.</p>
+                  <EmptyState compact title="No attendance records yet" />
                   <Link
                     href={`/instructor/attendance/${id}`}
                     className="text-aerojet-sky mt-3 inline-flex text-xs font-bold hover:underline"
@@ -455,7 +456,7 @@ export default async function Page({
             ) : (
               <div className="p-12 text-center text-slate-400">
                 <BarChart3 className="mx-auto mb-4 h-12 w-12 opacity-10" />
-                <p className="text-sm font-medium">No grades recorded for this class yet.</p>
+                <EmptyState compact title="No grades recorded for this class yet" />
               </div>
             )}
           </>
@@ -485,7 +486,7 @@ export default async function Page({
                   Download Syllabus ({course.code})
                 </a>
               ) : (
-                <p className="text-xs text-slate-400 italic">No syllabus uploaded yet.</p>
+                <EmptyState compact title="No syllabus uploaded yet" />
               )}
             </div>
             <div className="px-6 py-5">
@@ -504,9 +505,7 @@ export default async function Page({
                   Access Course Materials
                 </a>
               ) : (
-                <p className="text-xs text-slate-400 italic">
-                  No additional materials uploaded yet.
-                </p>
+                <EmptyState compact title="No additional materials uploaded yet" />
               )}
             </div>
             {resources.length > 0 && (

@@ -1,4 +1,5 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 import { useState, useTransition } from 'react'
 import { useFormDirty } from '@/hooks/useFormDirty'
@@ -256,7 +257,7 @@ export default function MaterialsManager({
             <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-3xl bg-slate-100 dark:bg-slate-800">
               <UploadCloud className="h-8 w-8 text-slate-300" />
             </div>
-            <p className="text-sm font-medium text-slate-400">No materials yet.</p>
+            <EmptyState compact title="No materials yet" />
             <p className="mt-1 text-xs text-slate-400">
               Add a URL or upload a file to get started.
             </p>

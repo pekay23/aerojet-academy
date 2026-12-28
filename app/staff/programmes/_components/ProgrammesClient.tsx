@@ -1,4 +1,6 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
+
 import { formatDate } from '@/lib/utils/formatters'
 
 import { useState } from 'react'
@@ -366,7 +368,7 @@ export default function ProgrammesClient({ programmes }: { programmes: Programme
         {programmes.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-200 p-12 text-center dark:border-slate-800">
             <GraduationCap className="mx-auto mb-3 h-10 w-10 text-slate-300" />
-            <p className="font-bold text-slate-500">No programmes configured yet</p>
+            <EmptyState compact title="No programmes configured yet" />
           </div>
         ) : (
           programmes.map((prog) => {

@@ -1,4 +1,6 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
+
 import { formatDate } from '@/lib/utils/formatters'
 
 import React, { useState, useEffect, useCallback } from 'react'
@@ -376,7 +378,7 @@ export default function BondingContractsTable({
         ) : contracts.length === 0 ? (
           <div className="py-16 text-center">
             <Shield className="mx-auto mb-4 h-12 w-12 text-slate-300 dark:text-slate-600" />
-            <p className="text-slate-500">No bonding contracts found.</p>
+            <EmptyState compact title="No bonding contracts found" />
           </div>
         ) : (
           <>

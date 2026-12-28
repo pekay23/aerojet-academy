@@ -1,4 +1,7 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
+
+import { confirmAction } from '@/lib/ui/confirm-action'
 
 import { useState, useEffect, useCallback } from 'react'
 import {
@@ -149,9 +152,9 @@ export default function ExamBankManager() {
 
   const retireBank = async (bankId: string) => {
     if (
-      !confirm(
+      !(await confirmAction(
         'Retire this bank? It will no longer be available for exams but existing sessions will be preserved.'
-      )
+      ))
     )
       return
     try {
@@ -266,7 +269,7 @@ export default function ExamBankManager() {
         {banks.length === 0 ? (
           <div className="rounded-xl border border-slate-200 bg-white p-12 text-center dark:border-slate-800 dark:bg-slate-900">
             <BookOpen className="mx-auto mb-4 h-12 w-12 text-slate-300" />
-            <p className="font-bold text-slate-500">No exam banks created yet.</p>
+            <EmptyState compact title="No exam banks created yet" />
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
               Create your first question bank to get started.
             </p>

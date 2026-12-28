@@ -1,4 +1,6 @@
 'use client'
+import { confirmAction } from '@/lib/ui/confirm-action'
+
 import { formatDate } from '@/lib/utils/formatters'
 
 import { useState, useEffect, useCallback } from 'react'
@@ -194,7 +196,7 @@ export default function SignatureManager() {
       toast.error('Cannot delete: signature is assigned to a template')
       return
     }
-    if (!confirm(`Delete signature "${sig.label}" (${sig.signerName})?`)) return
+    if (!(await confirmAction(`Delete signature "${sig.label}" (${sig.signerName})?`))) return
     try {
       await deleteSignatureAction(id)
       toast.success('Signature deleted')

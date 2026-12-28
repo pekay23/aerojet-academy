@@ -1,4 +1,6 @@
 'use client'
+import { requestInput } from '@/lib/ui/confirm-action'
+
 import { formatDate } from '@/lib/utils/formatters'
 
 import { useState, useTransition } from 'react'
@@ -64,7 +66,7 @@ export default function ReferralsManager({
 
   const onBulkDisqualify = async () => {
     if (selected.size === 0) return
-    const reason = prompt(`Disqualify ${selected.size} referral(s). Reason?`)
+    const reason = await requestInput(`Disqualify ${selected.size} referral(s). Reason?`)
     if (!reason) return
     await callJson(
       '/api/staff/referrals/bulk',
@@ -78,7 +80,7 @@ export default function ReferralsManager({
   }
 
   const onRevokeAmbassador = async (userId: string, name: string) => {
-    const reason = prompt(`Revoke ambassador status for ${name}. Reason?`)
+    const reason = await requestInput(`Revoke ambassador status for ${name}. Reason?`)
     if (!reason) return
     await callJson(
       `/api/staff/referrals/ambassador/${userId}/revoke`,
@@ -226,7 +228,7 @@ export default function ReferralsManager({
                   <button
                     disabled={isPending || r.status === 'DISQUALIFIED'}
                     onClick={async () => {
-                      const reason = prompt('Disqualify reason?')
+                      const reason = await requestInput('Disqualify reason?')
                       if (!reason) return
                       await callJson(
                         '/api/staff/referrals/bulk',

@@ -1,4 +1,8 @@
 'use client'
+import { requestInput } from '@/lib/ui/confirm-action'
+
+import { confirmAction } from '@/lib/ui/confirm-action'
+
 import { formatDate } from '@/lib/utils/formatters'
 
 import { useMemo, useState, useTransition } from 'react'
@@ -85,11 +89,11 @@ export default function PermissionManager({
   }
 
   const onCreatePermission = async () => {
-    const key = prompt('Permission key (SCREAMING_SNAKE_CASE):')
+    const key = await requestInput('Permission key (SCREAMING_SNAKE_CASE):')
     if (!key) return
-    const label = prompt('Label:', key.replace(/_/g, ' ').toLowerCase())
+    const label = await requestInput('Label:', key.replace(/_/g, ' ').toLowerCase())
     if (!label) return
-    const category = prompt('Category:', 'CUSTOM') || 'CUSTOM'
+    const category = (await requestInput('Category:', 'CUSTOM')) || 'CUSTOM'
     await call(
       '/api/staff/admin/permissions',
       {
@@ -101,7 +105,7 @@ export default function PermissionManager({
   }
 
   const onDeletePermission = async (key: string) => {
-    if (!confirm(`Delete permission "${key}"? Existing grants are removed.`)) return
+    if (!(await confirmAction(`Delete permission "${key}"? Existing grants are removed.`))) return
     await call(`/api/staff/admin/permissions/${key}`, { method: 'DELETE' }, 'Permission deleted')
   }
 
@@ -117,7 +121,7 @@ export default function PermissionManager({
   }
 
   const onRevoke = async (id: string) => {
-    if (!confirm('Revoke this grant?')) return
+    if (!(await confirmAction('Revoke this grant?'))) return
     await call(`/api/staff/admin/permissions/grants/${id}`, { method: 'DELETE' }, 'Grant revoked')
   }
 

@@ -1,4 +1,5 @@
 'use client'
+import { requestInput } from '@/lib/ui/confirm-action'
 
 import { useEditor, EditorContent } from '@tiptap/react'
 import { starterKit } from '@/lib/tiptap/starter-kit'
@@ -60,9 +61,9 @@ export default function RichTextEditor({
     return null
   }
 
-  const setLink = () => {
+  const setLink = async () => {
     const previousUrl = editor.getAttributes('link').href
-    const url = window.prompt('URL', previousUrl)
+    const url = await requestInput('URL', previousUrl)
 
     if (url === null) {
       return

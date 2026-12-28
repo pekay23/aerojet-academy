@@ -46,15 +46,15 @@ export function TableSkeleton({ rows = 8, columns = 6 }: { rows?: number; column
   return (
     <div className="animate-pulse space-y-4" role="status" aria-label="Loading table">
       {/* Search/filter bar */}
-      <div className="flex items-center gap-3">
-        <div className="h-9 w-64 rounded-lg bg-slate-200 dark:bg-slate-700" />
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="h-9 w-full max-w-64 rounded-lg bg-slate-200 dark:bg-slate-700" />
         <div className="h-9 w-28 rounded-lg bg-slate-200 dark:bg-slate-700" />
       </div>
 
       {/* Table */}
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
         {/* Header */}
-        <div className="flex items-center gap-4 border-b border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-800">
+        <div className="hidden items-center gap-4 border-b border-slate-200 bg-slate-50 px-4 py-3 md:flex dark:border-slate-700 dark:bg-slate-800">
           {Array.from({ length: columns }).map((_, i) => (
             <div key={i} className="h-4 flex-1 rounded bg-slate-200 dark:bg-slate-600" />
           ))}

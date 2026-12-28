@@ -1,4 +1,6 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
+
 /** Student Academic History Section with Modular/Exam-Only support */
 
 import { useState } from 'react'
@@ -242,7 +244,7 @@ function ExamOnlyHistory({
       {examBookings.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center dark:border-slate-700 dark:bg-slate-800/30">
           <ClipboardList className="mx-auto mb-2 h-8 w-8 text-slate-300 dark:text-slate-600" />
-          <p className="text-sm font-semibold text-slate-500">No exam records yet</p>
+          <EmptyState compact title="No exam records yet" />
           <p className="mt-1 text-xs text-slate-400">
             Exam bookings will appear here as the student registers for exams.
           </p>
@@ -504,7 +506,7 @@ export default function AcademicHistorySection({
       {semesters.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center dark:border-slate-700 dark:bg-slate-800/30">
           <FileText className="mx-auto mb-2 h-8 w-8 text-slate-300 dark:text-slate-600" />
-          <p className="text-sm font-semibold text-slate-500">No semester enrollments found</p>
+          <EmptyState compact title="No semester enrollments found" />
           <p className="mt-1 text-xs text-slate-400">
             Import academic records via{' '}
             <Link href="/staff/students/import" className="text-blue-500 hover:underline">

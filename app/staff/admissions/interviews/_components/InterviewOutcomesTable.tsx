@@ -1,4 +1,5 @@
 'use client'
+import { requestInput } from '@/lib/ui/confirm-action'
 
 import { useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
@@ -54,18 +55,18 @@ export default function InterviewOutcomesTable({
     let score: number | undefined
 
     if (outcome !== 'NO_SHOW') {
-      const scoreInput = prompt(`Enter numeric score (0-100) for ${outcome}:`)
+      const scoreInput = await requestInput(`Enter numeric score (0-100) for ${outcome}:`)
       if (scoreInput !== null && !isNaN(parseInt(scoreInput, 10))) {
         score = parseInt(scoreInput, 10)
       }
     }
 
     if (outcome === 'FAIL' || outcome === 'NO_SHOW' || outcome === 'CONDITIONAL') {
-      const input = prompt(`Enter notes/conditions for ${outcome.replace('_', ' ')}:`)
+      const input = await requestInput(`Enter notes/conditions for ${outcome.replace('_', ' ')}:`)
       if (input === null && outcome !== 'CONDITIONAL') return
       notes = input || ''
     } else {
-      const input = prompt('Enter positive remarks (optional):')
+      const input = await requestInput('Enter positive remarks (optional):')
       if (input !== null) notes = input
     }
 

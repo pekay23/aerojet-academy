@@ -1,4 +1,5 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 import { useState, useEffect, useCallback } from 'react'
 import { useSearchParams } from 'next/navigation'
@@ -396,7 +397,7 @@ export default function ApplicantsQueue({ initialCounts }: { initialCounts: Coun
                   <tr>
                     <td colSpan={6} className="py-16 text-center">
                       <UserCheck className="mx-auto mb-3 h-10 w-10 text-slate-200" />
-                      <p className="text-sm font-bold text-slate-400">No applicants found</p>
+                      <EmptyState compact title="No applicants found" />
                     </td>
                   </tr>
                 ) : (

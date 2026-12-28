@@ -9,6 +9,7 @@ import {
   User,
   Wallet,
   Bell,
+  Mail,
   Brain,
   Calendar,
   Stethoscope,
@@ -184,5 +185,6 @@ function buildPipelineLinks(
     icon: Bell,
     tourId: 'nav-notifications',
   })
+  links.push({ label: 'Messages', href: '/messages', icon: Mail })
   return links
 }

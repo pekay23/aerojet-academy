@@ -1,4 +1,7 @@
 'use client'
+import { requestInput } from '@/lib/ui/confirm-action'
+
+import { confirmAction } from '@/lib/ui/confirm-action'
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -19,6 +22,7 @@ import {
   ClipboardList as _ClipboardList,
 } from 'lucide-react'
 import { useSort, SortHeader } from '@/lib/hooks/useSort'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 interface ScoreData {
   compositeScore: number
@@ -151,12 +155,16 @@ export default function ShortlistingTable({ data }: { data: ApplicationRow[] }) 
     if (ids.length === 0) return
     let reason = ''
     if (action === 'REJECT') {
-      const input = prompt('Enter rejection reason (optional):')
+      const input = await requestInput('Enter rejection reason (optional):')
       if (input === null) return
       reason = input
     }
 
-    if (!confirm(`Are you sure you want to ${action.toLowerCase()} ${ids.length} candidate(s)?`))
+    if (
+      !(await confirmAction(
+        `Are you sure you want to ${action.toLowerCase()} ${ids.length} candidate(s)?`
+      ))
+    )
       return
 
     setProcessing(true)
@@ -284,9 +292,26 @@ export default function ShortlistingTable({ data }: { data: ApplicationRow[] }) 
           </div>
         )}
         {displayData.length === 0 ? (
-          <p className="px-2 py-8 text-center text-sm text-slate-500">
-            No applicants pending shortlisting.
-          </p>
+          <EmptyState
+            compact
+            title={search ? 'No matching applicants' : 'No applicants pending shortlisting'}
+            description={
+              search
+                ? 'Try a different candidate name, email or programme.'
+                : 'Applicants will appear here when they are ready for shortlisting.'
+            }
+            action={
+              search ? (
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  className="min-h-11 rounded-lg border px-4 text-sm"
+                >
+                  Clear search
+                </button>
+              ) : undefined
+            }
+          />
         ) : (
           <>
             <label className="flex min-h-11 items-center gap-2 px-2 text-sm text-slate-600 dark:text-slate-300">
@@ -505,7 +530,26 @@ export default function ShortlistingTable({ data }: { data: ApplicationRow[] }) 
             {displayData.length === 0 ? (
               <tr>
                 <td colSpan={10} className="py-8 text-center text-slate-500">
-                  No applicants pending shortlisting.
+                  <EmptyState
+                    compact
+                    title={search ? 'No matching applicants' : 'No applicants pending shortlisting'}
+                    description={
+                      search
+                        ? 'Try a different candidate name, email or programme.'
+                        : 'Applicants will appear here when they are ready for shortlisting.'
+                    }
+                    action={
+                      search ? (
+                        <button
+                          type="button"
+                          onClick={() => setSearch('')}
+                          className="min-h-11 rounded-lg border px-4 text-sm"
+                        >
+                          Clear search
+                        </button>
+                      ) : undefined
+                    }
+                  />
                 </td>
               </tr>
             ) : (

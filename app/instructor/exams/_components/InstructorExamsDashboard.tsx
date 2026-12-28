@@ -1,4 +1,5 @@
 'use client'
+import { EmptyState as PortalEmptyState } from '@/components/shared/EmptyState'
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -971,9 +972,7 @@ function ClassScheduleTab() {
                   </button>
                 </div>
                 {c.schedules.length === 0 ? (
-                  <p className="mt-3 text-xs text-slate-500">
-                    No exams scheduled for this class yet.
-                  </p>
+                  <PortalEmptyState compact title="No exams scheduled for this class yet" />
                 ) : (
                   <div className="mt-3 space-y-2">
                     {c.schedules.map((s) => (

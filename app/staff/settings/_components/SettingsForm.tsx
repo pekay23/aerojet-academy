@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useCallback, useMemo, useEffect } from 'react'
+import { useState, useRef, useCallback, useMemo, useEffect, useId } from 'react'
 import { useRouter } from 'next/navigation'
 import { Save, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -26,7 +26,10 @@ export default function SettingsForm({ fields, values, groupLabel }: SettingsFor
   const [saving, setSaving] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
   const router = useRouter()
-  const { markDirty, markClean, isDirty } = useSettingsDirty()
+  const { setSectionDirty } = useSettingsDirty()
+  const sectionId = useId()
+  const [dirty, setDirty] = useState(false)
+  const [revision, setRevision] = useState(0)
   const { markDirty: markFormDirty, markClean: markFormClean } = useFormDirty()
 
   // Pristine baseline = the values that were last loaded or saved.
@@ -50,23 +53,6 @@ export default function SettingsForm({ fields, values, groupLabel }: SettingsFor
     return initial
   })
 
-  // Sync parent dirty state whenever toggles diverge from / return to baseline.
-  // We use an effect (not a setState updater) so markDirty/markClean never run
-  // during render — React would warn about updating another component while rendering.
-  useEffect(() => {
-    for (const field of fields) {
-      if (field.type !== 'BOOLEAN') continue
-      const baselineVal = baseline[field.key] === 'true'
-      const currentVal = toggles[field.key] ?? baselineVal
-      if (currentVal !== baselineVal) {
-        markDirty()
-        return
-      }
-    }
-    // Booleans all match baseline. Text/select fields are handled in handleFieldChange.
-    markClean()
-  }, [toggles, baseline, fields, markDirty, markClean])
-
   // Compute the current effective form state for a given field.
   const currentValueOf = useCallback(
     (key: string): string => {
@@ -89,32 +75,31 @@ export default function SettingsForm({ fields, values, groupLabel }: SettingsFor
   const isBaselineDirty = useCallback((): boolean => {
     if (typeof document === 'undefined' || !formRef.current) {
       // SSR or pre-mount: trust the hook's isDirty
-      return isDirty
+      return false
     }
     for (const field of fields) {
       if (currentValueOf(field.key) !== baseline[field.key]) return true
     }
     return false
-  }, [fields, currentValueOf, baseline, isDirty])
+  }, [fields, currentValueOf, baseline])
 
-  const handleToggle = useCallback(
-    (key: string) => {
-      setToggles((prev) => ({ ...prev, [key]: !prev[key] }))
-      markFormDirty()
-    },
-    [markFormDirty]
-  )
+  useEffect(() => {
+    const changed = isBaselineDirty()
+    setDirty(changed)
+    setSectionDirty(sectionId, changed)
+    if (changed) markFormDirty()
+    else markFormClean()
+  }, [isBaselineDirty, revision, sectionId, setSectionDirty, markFormDirty, markFormClean])
+
+  useEffect(() => () => setSectionDirty(sectionId, false), [sectionId, setSectionDirty])
+
+  const handleToggle = useCallback((key: string) => {
+    setToggles((previous) => ({ ...previous, [key]: !previous[key] }))
+  }, [])
 
   const handleFieldChange = useCallback(() => {
-    // After a DOM change on select/text, recompute dirty against baseline
-    if (isBaselineDirty()) {
-      markDirty()
-      markFormDirty()
-    } else {
-      markClean()
-      markFormClean()
-    }
-  }, [isBaselineDirty, markDirty, markClean, markFormDirty, markFormClean])
+    setRevision((value) => value + 1)
+  }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -138,7 +123,8 @@ export default function SettingsForm({ fields, values, groupLabel }: SettingsFor
 
       if (res.ok) {
         toast.success(`${groupLabel || 'Settings'} saved successfully`)
-        markClean()
+        setDirty(false)
+        setSectionDirty(sectionId, false)
         markFormClean()
         router.refresh()
       } else {
@@ -184,16 +170,10 @@ export default function SettingsForm({ fields, values, groupLabel }: SettingsFor
                   <div className="flex items-center gap-3">
                     <input type="hidden" name={`${field.key}__type`} value="BOOLEAN" />
                     <div className="relative inline-flex items-center gap-3">
-                      <input
-                        id={field.key}
-                        name={field.key}
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => handleToggle(field.key)}
-                        className="sr-only"
-                      />
+                      <input type="hidden" name={field.key} value={checked ? 'true' : 'false'} />
                       <button
                         type="button"
+                        id={field.key}
                         role="switch"
                         aria-checked={checked}
                         aria-label={field.label}
@@ -249,10 +229,13 @@ export default function SettingsForm({ fields, values, groupLabel }: SettingsFor
         })}
       </div>
 
-      <div className="flex justify-end pt-2">
+      <div className="bg-background sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-t py-3">
+        <span role="status" className="text-muted-foreground text-sm">
+          {dirty ? 'Unsaved changes' : 'All changes saved'}
+        </span>
         <button
           type="submit"
-          disabled={saving || !isDirty}
+          disabled={saving || !dirty}
           className="bg-aerojet-blue flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold text-white shadow-md transition-colors hover:bg-[#003875] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}

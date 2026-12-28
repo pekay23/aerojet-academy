@@ -1,4 +1,6 @@
 'use client'
+import { requestInput } from '@/lib/ui/confirm-action'
+
 import { formatDate } from '@/lib/utils/formatters'
 
 import { useState, useTransition } from 'react'
@@ -69,12 +71,14 @@ export default function GdprQueue({ requests }: { requests: DsrRow[] }) {
   }
 
   const onAnonymise = async (userId: string, name: string, email: string) => {
-    const confirmEmail = prompt(`Type the user's email (${email}) to confirm anonymisation:`)
+    const confirmEmail = await requestInput(
+      `Type the user's email (${email}) to confirm anonymisation:`
+    )
     if (confirmEmail !== email) {
       toast.error('Email did not match - aborted')
       return
     }
-    const reason = prompt('Reason for anonymisation:')
+    const reason = await requestInput('Reason for anonymisation:')
     if (!reason) return
     await call(
       `/api/staff/users/${userId}/anonymise`,

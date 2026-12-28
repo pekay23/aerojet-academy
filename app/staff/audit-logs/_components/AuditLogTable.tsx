@@ -1,4 +1,5 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import TablePagination from '../../_components/TablePagination'
@@ -289,9 +290,7 @@ export default function AuditLogTable({
             Loading events…
           </p>
         ) : paged.length === 0 ? (
-          <p className="rounded-xl bg-white p-4 text-sm text-slate-500 dark:bg-slate-900">
-            No events recorded
-          </p>
+          <EmptyState compact title="No events recorded" />
         ) : (
           paged.map((log) => (
             <button
@@ -399,9 +398,7 @@ export default function AuditLogTable({
                         aria-hidden="true"
                       />
                     </div>
-                    <p className="font-bold text-slate-500 dark:text-slate-400">
-                      No events recorded
-                    </p>
+                    <EmptyState compact title="No events recorded" />
                     {query && (
                       <p className="mt-1 text-sm text-slate-400">Try adjusting your filters</p>
                     )}

@@ -1,4 +1,7 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
+
+import { confirmAction } from '@/lib/ui/confirm-action'
 
 import { useState, useEffect, useCallback } from 'react'
 import { Plus, Pencil, Trash2, GripVertical, Check, X, FileText, Loader2 } from 'lucide-react'
@@ -123,7 +126,7 @@ export default function DocumentTypeManager() {
   }
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Delete this document type?')) return
+    if (!(await confirmAction('Delete this document type?'))) return
     await fetch(`/api/staff/admissions/document-types/${id}`, { method: 'DELETE' })
     fetchTypes()
   }
@@ -326,7 +329,7 @@ export default function DocumentTypeManager() {
         {docTypes.length === 0 ? (
           <div className="px-6 py-16 text-center">
             <FileText className="mx-auto mb-3 h-12 w-12 text-slate-300" />
-            <p className="text-sm font-bold text-slate-400">No document types configured yet.</p>
+            <EmptyState compact title="No document types configured yet" />
             <p className="mt-1 text-xs text-slate-400">Create your first one to get started.</p>
           </div>
         ) : (

@@ -1,4 +1,5 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 import React, { useState, useMemo } from 'react'
 import {
@@ -194,7 +195,7 @@ export default function FinanceOverview({
           <RevenueChart data={chartData} currency="EUR " />
         ) : (
           <div className="flex h-48 items-center justify-center">
-            <p className="text-sm font-bold text-slate-300">No revenue data yet</p>
+            <EmptyState compact title="No revenue data yet" />
           </div>
         )}
       </div>
@@ -271,7 +272,7 @@ export default function FinanceOverview({
               ) : !sortedTransactions.length ? (
                 <tr>
                   <td colSpan={6} className="py-12 text-center">
-                    <p className="text-sm font-bold text-slate-400">No transactions yet</p>
+                    <EmptyState compact title="No transactions yet" />
                   </td>
                 </tr>
               ) : (
@@ -347,7 +348,7 @@ export default function FinanceOverview({
             ))
           ) : !data?.recentTransactions?.length ? (
             <div className="py-12 text-center">
-              <p className="text-sm font-bold text-slate-400">No transactions yet</p>
+              <EmptyState compact title="No transactions yet" />
             </div>
           ) : (
             data.recentTransactions.map((tx) => {

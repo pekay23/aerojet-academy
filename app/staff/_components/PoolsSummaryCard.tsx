@@ -1,4 +1,5 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 import { Users, ArrowRight } from 'lucide-react'
 import Link from 'next/link'
@@ -38,7 +39,7 @@ export default function PoolsSummaryCard({ pools }: Props) {
       <div className="space-y-4">
         {pools.length === 0 ? (
           <div className="py-8 text-center">
-            <p className="text-sm font-medium text-slate-400">No active pools found</p>
+            <EmptyState compact title="No active pools found" />
           </div>
         ) : (
           pools.map((pool) => {
@@ -88,7 +89,7 @@ export default function PoolsSummaryCard({ pools }: Props) {
         <div className="mt-6 border-t border-slate-50 pt-4 dark:border-slate-800">
           <Link
             href="/staff/exams"
-            className="group flex items-center justify-center gap-1.5 text-xs font-bold text-slate-400 transition-colors hover:text-aerojet-blue dark:hover:text-blue-400"
+            className="group hover:text-aerojet-blue flex items-center justify-center gap-1.5 text-xs font-bold text-slate-400 transition-colors dark:hover:text-blue-400"
           >
             View All Events
             <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />

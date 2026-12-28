@@ -1,3 +1,4 @@
+import { EmptyState } from '@/components/shared/EmptyState'
 import { redirectToLogin } from '@/lib/auth/redirect-to-login'
 import { getAuthSession } from '@/lib/auth/helpers'
 import { notFound } from 'next/navigation'
@@ -239,9 +240,7 @@ export default async function ExamEventDetailPage({ params }: PageProps) {
                     </div>
                     <div className="space-y-2">
                       {demandSnapshot.byBookingType.length === 0 ? (
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                          No booking demand captured yet.
-                        </p>
+                        <EmptyState compact title="No booking demand captured yet" />
                       ) : (
                         demandSnapshot.byBookingType.map((row) => (
                           <div
@@ -272,9 +271,7 @@ export default async function ExamEventDetailPage({ params }: PageProps) {
                     </div>
                     <div className="space-y-2">
                       {demandSnapshot.modules.length === 0 ? (
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                          No module demand captured yet.
-                        </p>
+                        <EmptyState compact title="No module demand captured yet" />
                       ) : (
                         demandSnapshot.modules.slice(0, 8).map((module) => (
                           <div

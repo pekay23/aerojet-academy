@@ -23,6 +23,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import BreadcrumbNav from '@/components/layouts/BreadcrumbNav'
+import { toast } from 'sonner'
 
 function formatBadge(count: number): string {
   return count > 99 ? '99+' : String(count)
@@ -123,6 +124,8 @@ export default function PortalTopbar({
   const [notifications, setNotifications] = useState<TopbarNotification[]>([])
   const [messages, setMessages] = useState<TopbarMessage[]>([])
   const [dismissingIds, setDismissingIds] = useState<Set<string>>(new Set())
+  const [loadError, setLoadError] = useState(false)
+  const [reload, setReload] = useState(0)
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const currentHref = `${pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ''}`
@@ -130,13 +133,26 @@ export default function PortalTopbar({
   useEffect(() => {
     if (!itemsEndpoint) return
     fetch(itemsEndpoint)
-      .then((r) => (r.ok ? r.json() : { notifications: [], messages: [] }))
+      .then((r) => {
+        if (!r.ok) throw new Error('Unable to load inbox')
+        return r.json()
+      })
       .then((data: TopbarItemsResponse) => {
+        setLoadError(false)
         setNotifications(data.notifications ?? [])
         setMessages(data.messages ?? [])
       })
-      .catch(() => {})
-  }, [itemsEndpoint])
+      .catch(() => setLoadError(true))
+  }, [itemsEndpoint, reload])
+
+  const markRead = useCallback(async (kind: 'messages' | 'notifications', ids: string[]) => {
+    const response = await fetch('/api/portal-inbox/read', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind, ids }),
+    })
+    if (!response.ok) throw new Error('Unable to mark items as read')
+  }, [])
 
   const unreadNotifCount = notifications.filter((n) => !n.isRead).length
   const unreadMsgCount = messages.filter((m) => !m.isRead).length
@@ -169,29 +185,31 @@ export default function PortalTopbar({
   const handleMarkMessageAsRead = useCallback(
     async (msgId: string) => {
       setMessages((prev) => prev.map((m) => (m.id === msgId ? { ...m, isRead: true } : m)))
-      if (onMarkMessageRead) {
-        try {
-          await onMarkMessageRead(msgId)
-        } catch {
-          // Silently fail
-        }
+      try {
+        if (onMarkMessageRead) await onMarkMessageRead(msgId)
+        else await markRead('messages', [msgId])
+      } catch {
+        setMessages((prev) => prev.map((m) => (m.id === msgId ? { ...m, isRead: false } : m)))
+        toast.error('Could not mark message as read')
       }
     },
-    [onMarkMessageRead]
+    [onMarkMessageRead, markRead]
   )
 
   const handleMarkAllMessagesRead = useCallback(async () => {
     const unreadIds = messages.filter((m) => !m.isRead).map((m) => m.id)
     if (unreadIds.length === 0) return
     setMessages((prev) => prev.map((m) => ({ ...m, isRead: true })))
-    if (onMarkAllMessagesRead) {
-      try {
-        await onMarkAllMessagesRead(unreadIds)
-      } catch {
-        // Revert
-      }
+    try {
+      if (onMarkAllMessagesRead) await onMarkAllMessagesRead(unreadIds)
+      else await markRead('messages', unreadIds)
+    } catch {
+      setMessages((prev) =>
+        prev.map((m) => (unreadIds.includes(m.id) ? { ...m, isRead: false } : m))
+      )
+      toast.error('Could not mark messages as read')
     }
-  }, [messages, onMarkAllMessagesRead])
+  }, [messages, onMarkAllMessagesRead, markRead])
 
   const getSenderInitials = (name: string | null, email: string) => {
     if (name) return name.substring(0, 2).toUpperCase()
@@ -247,7 +265,7 @@ export default function PortalTopbar({
               )}
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-80">
+          <DropdownMenuContent align="end" className="w-80 max-w-[calc(100vw-1.5rem)]">
             <DropdownMenuLabel className="flex items-center justify-between">
               <span>Notifications</span>
               {unreadNotifCount > 0 && (
@@ -257,7 +275,14 @@ export default function PortalTopbar({
               )}
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            {notifications.length === 0 ? (
+            {loadError ? (
+              <div className="p-4 text-sm" role="alert">
+                Could not load notifications.{' '}
+                <button className="underline" onClick={() => setReload((n) => n + 1)}>
+                  Retry
+                </button>
+              </div>
+            ) : notifications.length === 0 ? (
               <div className="px-4 py-6 text-center text-sm text-slate-400">No notifications</div>
             ) : (
               <div className="max-h-85 overflow-y-auto">
@@ -274,16 +299,30 @@ export default function PortalTopbar({
                     >
                       <Link
                         href={`${n.linkUrl || notificationsHref}?returnUrl=${encodeURIComponent(currentHref)}`}
+                        onClick={() => {
+                          if (!n.isRead)
+                            markRead('notifications', [n.id])
+                              .then(() =>
+                                setNotifications((prev) =>
+                                  prev.map((item) =>
+                                    item.id === n.id ? { ...item, isRead: true } : item
+                                  )
+                                )
+                              )
+                              .catch(() => toast.error('Could not mark notification as read'))
+                        }}
                         className="flex min-w-0 flex-1 items-start gap-3"
                       >
                         <TypeIcon className={`mt-0.5 h-4 w-4 shrink-0 ${cfg.className}`} />
                         <div className="min-w-0 flex-1">
                           <p
-                            className={`truncate text-sm ${!n.isRead ? 'font-semibold' : ''} text-slate-700 dark:text-slate-200`}
+                            className={`text-sm break-words ${!n.isRead ? 'font-semibold' : ''} text-slate-700 dark:text-slate-200`}
                           >
                             {n.title}
                           </p>
-                          <p className="mt-0.5 truncate text-xs text-slate-400">{n.message}</p>
+                          <p className="mt-0.5 text-sm break-words text-slate-600 dark:text-slate-300">
+                            {n.message}
+                          </p>
                           <p className="mt-0.5 text-[11px] text-slate-400/60">
                             {formatDistanceToNow(new Date(n.createdAt), { addSuffix: true })}
                           </p>
@@ -338,7 +377,7 @@ export default function PortalTopbar({
               )}
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-80">
+          <DropdownMenuContent align="end" className="w-80 max-w-[calc(100vw-1.5rem)]">
             <DropdownMenuLabel className="flex items-center justify-between">
               <span>Messages</span>
               <div className="flex items-center gap-2">

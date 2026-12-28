@@ -1,4 +1,5 @@
 'use client'
+import { confirmAction } from '@/lib/ui/confirm-action'
 
 import { useState, useMemo } from 'react'
 import {
@@ -307,7 +308,7 @@ export default function CalendarGrid({ events, userId }: CalendarGridProps) {
   }
 
   const handleDelete = async (eventId: string) => {
-    if (!confirm('Are you sure you want to delete this event?')) return
+    if (!(await confirmAction('Are you sure you want to delete this event?'))) return
 
     try {
       const res = await deleteCalendarEvent(eventId)

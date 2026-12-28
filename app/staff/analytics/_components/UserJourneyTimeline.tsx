@@ -1,4 +1,5 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -38,13 +39,24 @@ export default function UserJourneyTimeline({ events }: UserJourneyTimelineProps
       <Card>
         <CardContent className="flex flex-col items-center justify-center py-16 text-center">
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
-            <svg className="h-8 w-8 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+            <svg
+              className="h-8 w-8 text-slate-400"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={1.5}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
             </svg>
           </div>
-          <p className="mt-4 text-sm font-bold text-slate-600 dark:text-slate-300">No events tracked yet</p>
+          <EmptyState compact title="No events tracked yet" />
           <p className="mt-1 max-w-xs text-xs text-slate-400">
-            This user hasn&apos;t generated any analytics events in the system yet. Events will appear here as the user interacts with the platform.
+            This user hasn&apos;t generated any analytics events in the system yet. Events will
+            appear here as the user interacts with the platform.
           </p>
         </CardContent>
       </Card>
@@ -54,7 +66,7 @@ export default function UserJourneyTimeline({ events }: UserJourneyTimelineProps
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <CardTitle className="text-sm font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
           Event Timeline
         </CardTitle>
         <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -68,12 +80,19 @@ export default function UserJourneyTimeline({ events }: UserJourneyTimelineProps
             return (
               <div key={i} className="flex gap-4">
                 <div className="flex flex-col items-center">
-                  <div className={`h-2.5 w-2.5 rounded-full ${dotColor} shadow-sm ring-2 ring-white dark:ring-slate-900`} />
-                  {i < events.length - 1 && <div className="w-px h-10 bg-slate-200 dark:bg-slate-700 mt-1" />}
+                  <div
+                    className={`h-2.5 w-2.5 rounded-full ${dotColor} shadow-sm ring-2 ring-white dark:ring-slate-900`}
+                  />
+                  {i < events.length - 1 && (
+                    <div className="mt-1 h-10 w-px bg-slate-200 dark:bg-slate-700" />
+                  )}
                 </div>
                 <div className="flex-1 pb-5">
-                  <div className="flex items-center gap-2 mb-1">
-                    <Badge variant="outline" className="rounded-md font-bold text-[10px] uppercase tracking-wider">
+                  <div className="mb-1 flex items-center gap-2">
+                    <Badge
+                      variant="outline"
+                      className="rounded-md text-[10px] font-bold tracking-wider uppercase"
+                    >
                       {event.event.replace(/_/g, ' ')}
                     </Badge>
                     <span className="text-[11px] text-slate-400">
@@ -86,7 +105,9 @@ export default function UserJourneyTimeline({ events }: UserJourneyTimelineProps
                         .slice(0, 4)
                         .map(([key, value]) => (
                           <span key={key} className="mr-3 inline-block">
-                            <span className="font-bold text-slate-700 dark:text-slate-300">{key}:</span>{' '}
+                            <span className="font-bold text-slate-700 dark:text-slate-300">
+                              {key}:
+                            </span>{' '}
                             <span className="font-mono text-[11px]">{String(value)}</span>
                           </span>
                         ))}

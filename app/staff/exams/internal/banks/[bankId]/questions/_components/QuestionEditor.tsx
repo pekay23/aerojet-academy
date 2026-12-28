@@ -1,4 +1,6 @@
 'use client'
+import { EmptyState } from '@/components/shared/EmptyState'
+
 import { formatDate } from '@/lib/utils/formatters'
 
 import { useState, useEffect, useCallback } from 'react'
@@ -763,7 +765,7 @@ export default function QuestionEditor({ bankId }: QuestionEditorProps) {
       {questions.length === 0 ? (
         <div className="py-12 text-center">
           <AlertCircle className="mx-auto mb-3 h-10 w-10 text-slate-300" />
-          <p className="text-sm font-bold text-slate-400">No questions in this bank yet.</p>
+          <EmptyState compact title="No questions in this bank yet" />
           <button
             onClick={handleCreate}
             className="text-aerojet-blue mt-3 text-xs font-bold hover:underline"
