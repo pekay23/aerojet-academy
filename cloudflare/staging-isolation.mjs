@@ -32,10 +32,14 @@ export function isStagingBlockedIntegrationPath(pathname) {
 }
 
 export function stagingAppBindings(env) {
+  // Preserve the opaque credentials in memory and select the newly seeded database.
+  // The original database and its records remain untouched.
+  const database = new URL(env.DATABASE_URL)
+  database.pathname = '/academy_staging_synthetic_20261228'
   return {
     ASSETS: env.ASSETS,
     IMAGES: env.IMAGES,
-    DATABASE_URL: env.DATABASE_URL,
+    DATABASE_URL: database.toString(),
     NEXTAUTH_SECRET: env.NEXTAUTH_SECRET,
     NEXTAUTH_URL: env.NEXTAUTH_URL,
     NEXT_PUBLIC_APP_URL: env.NEXT_PUBLIC_APP_URL,
@@ -55,6 +59,7 @@ export function isolateStagingProcess(bindings) {
     'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_DATABASE_URL', 'STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET',
     'RESEND_WEBHOOK_SECRET', 'UPSTASH_REDIS_REST_TOKEN', 'RECAPTCHA_SECRET_KEY',
   ]) delete process.env[name]
+  process.env.DATABASE_URL = bindings.DATABASE_URL
   process.env.AEROJET_STAGING_MODE = 'true'
   for (const name of ['RESEND_API_KEY', 'UPLOADTHING_SECRET', 'UPLOADTHING_APP_ID', 'SUPABASE_BACKUP_ENABLED'])
     process.env[name] = bindings[name]

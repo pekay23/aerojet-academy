@@ -28,6 +28,7 @@ test('does not forward live outbound credentials or cron bindings', () => {
     CRON_SECRET: 'live-synthetic', DIRECT_URL: 'live-synthetic',
     NEXTAUTH_SECRET: 'synthetic',
   })
+  expect(new URL(bindings.DATABASE_URL).pathname).toBe('/academy_staging_synthetic_20261228')
   expect(bindings.RESEND_API_KEY).toBe('disabled-staging')
   expect(bindings.UPLOADTHING_SECRET).toBe('disabled-staging')
   expect(bindings.CRON_SECRET).toBeUndefined()
@@ -39,6 +40,7 @@ test('removes provider process bindings without affecting the test process', () 
   try {
     process.env = { ...previous, CRON_SECRET: 'synthetic', RESEND_API_KEY: 'synthetic' }
     isolateStagingProcess(stagingAppBindings(valid))
+    expect(new URL(process.env.DATABASE_URL).pathname).toBe('/academy_staging_synthetic_20261228')
     expect(process.env.CRON_SECRET).toBeUndefined()
     expect(process.env.RESEND_API_KEY).toBe('disabled-staging')
   } finally { process.env = previous }
