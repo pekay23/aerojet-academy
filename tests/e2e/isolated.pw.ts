@@ -409,3 +409,49 @@ for (const width of [320, 448, 768, 1280]) {
     expect(errors).toEqual([])
   })
 }
+
+test('shortlisting filters populated synthetic applications by programme', async ({ page, baseURL }) => {
+  test.skip(process.env.ACADEMY_TEST_STAGING === '1', 'Local synthetic fixture only')
+  expect(process.env.ACADEMY_E2E_LOCAL_FIXTURE).toBe('1')
+  expect(baseURL).toBe('http://127.0.0.1:8787')
+  const db = new pg.Client({
+    connectionString: 'postgresql://academy_e2e:local-only@127.0.0.1:55482/academy_e2e?sslmode=disable',
+  })
+  await db.connect()
+  const ids = ['shortlist-layout-fixture-a', 'shortlist-layout-fixture-b']
+  try {
+    for (const [id, email, programme] of [
+      [ids[0], 'applicant@test.aerojet.academy', 'FULL_TIME_2YEAR'],
+      [ids[1], 'unpaid@test.aerojet.academy', 'MODULAR'],
+    ]) {
+      const inserted = await db.query(
+        'INSERT INTO applications (id, "userId", stage, "programmeChoice", "updatedAt") ' +
+        'SELECT $1, id, \'APTITUDE_COMPLETED\'::"ApplicationStage", $3::"ProgrammeChoice", now() ' +
+        'FROM users WHERE email = $2 RETURNING id', [id, email, programme]
+      )
+      expect(inserted.rowCount).toBe(1)
+    }
+    const csrf = await page.request.get('/api/auth/csrf')
+    const login = await page.request.post('/api/auth/callback/credentials', {
+      headers: { Origin: baseURL! },
+      form: { csrfToken: (await csrf.json()).csrfToken, email: 'staff@test.aerojet.academy',
+        password: 'StaffTest123!', json: 'true' },
+    })
+    expect(login.status()).toBe(200)
+    await page.setViewportSize({ width: 448, height: 854 })
+    await page.goto('/staff/admissions/shortlisting')
+    await expect(page.getByText('Applicant Fixture', { exact: true }).first()).toBeVisible()
+    await expect(page.getByText('Unpaid Fixture', { exact: true }).first()).toBeVisible()
+    await page.getByRole('button', { name: 'Filter', exact: true }).click()
+    const programme = page.getByRole('combobox', { name: 'Programme' })
+    await programme.selectOption('MODULAR')
+    await expect(page.getByText('Unpaid Fixture', { exact: true }).first()).toBeVisible()
+    await expect(page.getByText('Applicant Fixture', { exact: true })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Clear filter' }).click()
+    await expect(page.getByText('Applicant Fixture', { exact: true }).first()).toBeVisible()
+    await expect(programme).toHaveValue('')
+  } finally {
+    try { await db.query('DELETE FROM applications WHERE id = ANY($1)', [ids]) }
+    finally { await db.end() }
+  }
+})
