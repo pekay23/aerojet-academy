@@ -234,22 +234,22 @@ export default function AuditLogTable({
       act.includes('ERROR') ||
       act.includes('FAIL')
     )
-      return 'bg-red-500/10 text-red-500 border-red-500/20'
+      return 'bg-red-500/10 text-red-700 dark:text-red-300 border-red-500/20'
     if (
       act.includes('CREATE') ||
       act.includes('APPROVE') ||
       act.includes('ACTIVATE') ||
       act.includes('SUCCESS')
     )
-      return 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
+      return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20'
     if (act.includes('UPDATE') || act.includes('EDIT'))
-      return 'bg-blue-500/10 text-blue-500 border-blue-500/20'
+      return 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20'
     if (act.includes('LOGIN') || act.includes('LOGOUT') || act.includes('AUTH'))
-      return 'bg-indigo-500/10 text-indigo-500 border-indigo-500/20'
+      return 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/20'
     if (act.includes('EMAIL') || act.includes('SEND'))
-      return 'bg-amber-500/10 text-amber-500 border-amber-500/20'
+      return 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20'
 
-    return 'bg-slate-500/10 text-slate-500 border-slate-500/20'
+    return 'bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/20'
   }
 
   function getEntityIcon(entity: string | null) {
@@ -298,8 +298,8 @@ export default function AuditLogTable({
               type="button"
               onClick={() => setSelectedLog(log)}
               className="block w-full rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-slate-800 dark:bg-[#0A0F1C]"
-              aria-label={`View details for ${log.action} on ${log.entity || 'system'}`}
             >
+              <span className="sr-only">View event details</span>
               <span className="flex flex-wrap items-center justify-between gap-2">
                 <span
                   className={`rounded-lg border px-3 py-1.5 text-[10px] font-black tracking-widest uppercase ${actionStyle(log.action)}`}

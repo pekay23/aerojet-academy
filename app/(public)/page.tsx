@@ -31,7 +31,7 @@ export default async function Home() {
       <section className="mx-auto max-w-7xl px-6 py-24 text-[#1b2430] sm:py-32">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
           <SectionReveal skipInitial>
-            <div className="text-aerojet-blue/60 text-[11px] font-bold tracking-[0.3em] uppercase">
+            <div className="text-aerojet-blue text-[11px] font-bold tracking-[0.3em] uppercase">
               — Who We Are
             </div>
             <h2 className="text-aerojet-blue mt-4 max-w-2xl font-serif text-4xl leading-[1.1] font-medium sm:text-5xl">

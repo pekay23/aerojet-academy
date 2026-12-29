@@ -44,7 +44,7 @@ export default async function Page() {
             <p className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">
               {instructorData.activeCohortsCount}
             </p>
-            <p className="mt-1 text-xs font-bold tracking-widest text-slate-400 uppercase dark:text-slate-300 dark:text-slate-500">
+            <p className="mt-1 text-xs font-bold tracking-widest text-slate-600 uppercase dark:text-slate-300">
               Active Classes
             </p>
           </div>
@@ -60,7 +60,7 @@ export default async function Page() {
             <p className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">
               {instructorData.totalStudents}
             </p>
-            <p className="mt-1 text-xs font-bold tracking-widest text-slate-400 uppercase dark:text-slate-500">
+            <p className="mt-1 text-xs font-bold tracking-widest text-slate-600 uppercase dark:text-slate-300">
               Total Students
             </p>
           </div>
@@ -76,7 +76,7 @@ export default async function Page() {
             <p className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">
               {instructorData.pendingGradesCount}
             </p>
-            <p className="mt-1 text-xs font-bold tracking-widest text-slate-400 uppercase">
+            <p className="mt-1 text-xs font-bold tracking-widest text-slate-600 dark:text-slate-300 uppercase">
               Pending Grading
             </p>
           </div>
@@ -92,7 +92,7 @@ export default async function Page() {
             <p className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">
               {instructorData.todaysClasses.length}
             </p>
-            <p className="mt-1 text-xs font-bold tracking-widest text-slate-400 uppercase">
+            <p className="mt-1 text-xs font-bold tracking-widest text-slate-600 dark:text-slate-300 uppercase">
               Classes Today
             </p>
           </div>
@@ -104,7 +104,7 @@ export default async function Page() {
         <div className="overflow-hidden rounded-3xl border border-slate-100 bg-white lg:col-span-2 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-col gap-2 border-b border-slate-50 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
             <h2 className="flex items-center gap-2 font-black text-slate-900 dark:text-slate-100">
-              <Calendar className="h-5 w-5 text-slate-400" /> Today&apos;s Schedule
+              <Calendar className="h-5 w-5 text-slate-600 dark:text-slate-300" /> Today&apos;s Schedule
             </h2>
             <Link
               href="/instructor/schedule"
@@ -130,7 +130,7 @@ export default async function Page() {
                       <p className="group-hover:text-aerojet-blue text-base font-black text-slate-900 transition-colors dark:text-slate-100">
                         {cls.course.name}
                       </p>
-                      <p className="mt-1 text-xs font-bold text-slate-400">
+                      <p className="mt-1 text-xs font-bold text-slate-600 dark:text-slate-300">
                         {new Date(cls.startDate).toLocaleTimeString([], {
                           hour: '2-digit',
                           minute: '2-digit',
@@ -154,7 +154,7 @@ export default async function Page() {
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   No classes today
                 </h3>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
                   Enjoy your free time or prepare for tomorrow.
                 </p>
               </div>
@@ -185,7 +185,7 @@ export default async function Page() {
                   <p className="text-sm font-bold text-slate-900 dark:text-white">
                     {item.studentName}
                   </p>
-                  <p className="mt-1 text-[10px] font-medium text-slate-400">
+                  <p className="mt-1 text-[10px] font-medium text-slate-600 dark:text-slate-300">
                     {item.assessmentName} · {new Date(item.date).toLocaleDateString()}
                   </p>
                 </div>
@@ -248,7 +248,7 @@ export default async function Page() {
                   </p>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold text-slate-400">
+                  <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300">
                     {new Date(notice.date).toLocaleDateString('en-GB', {
                       day: '2-digit',
                       month: 'short',
@@ -260,7 +260,7 @@ export default async function Page() {
               </Link>
             ))
           ) : (
-            <p className="col-span-full py-10 text-center text-xs font-medium text-slate-400 italic">
+            <p className="col-span-full py-10 text-center text-xs font-medium text-slate-600 dark:text-slate-300 italic">
               No new updates from administration.
             </p>
           )}

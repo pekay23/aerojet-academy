@@ -93,7 +93,7 @@ export default function ProfileForm({ user }: ProfileFormProps) {
           </div>
 
           <h2 className="text-xl font-black text-slate-900 dark:text-white">{fullName}</h2>
-          <p className="mt-1 text-xs font-bold tracking-widest text-slate-400 uppercase dark:text-slate-500">
+          <p className="mt-1 text-xs font-bold tracking-widest text-slate-600 uppercase dark:text-slate-300">
             {user.role}
           </p>
 
@@ -102,7 +102,7 @@ export default function ProfileForm({ user }: ProfileFormProps) {
               <p className="text-lg font-black text-slate-900 dark:text-white">
                 {user.studentProfile?.studentId || 'N/A'}
               </p>
-              <p className="text-xs font-bold tracking-widest text-slate-400 uppercase dark:text-slate-500">
+              <p className="text-xs font-bold tracking-widest text-slate-600 uppercase dark:text-slate-300">
                 Student ID
               </p>
             </div>
@@ -132,10 +132,10 @@ export default function ProfileForm({ user }: ProfileFormProps) {
           <div className="grid gap-6">
             <div className="grid gap-6 sm:grid-cols-2">
               <div>
-                <label className="mb-2 block text-xs font-bold tracking-widest text-slate-500 uppercase dark:text-slate-400">
+                <label htmlFor="student-profile-first-name" className="mb-2 block text-xs font-bold tracking-widest text-slate-500 uppercase dark:text-slate-400">
                   First Name
                 </label>
-                <input
+                <input id="student-profile-first-name"
                   type="text"
                   disabled
                   value={user.profile?.firstName || ''}
@@ -143,10 +143,10 @@ export default function ProfileForm({ user }: ProfileFormProps) {
                 />
               </div>
               <div>
-                <label className="mb-2 block text-xs font-bold tracking-widest text-slate-500 uppercase dark:text-slate-400">
+                <label htmlFor="student-profile-middle-name" className="mb-2 block text-xs font-bold tracking-widest text-slate-500 uppercase dark:text-slate-400">
                   Middle/Other Names
                 </label>
-                <input
+                <input id="student-profile-middle-name"
                   type="text"
                   value={middleName}
                   onChange={(e) => setMiddleName(e.target.value)}
@@ -155,10 +155,10 @@ export default function ProfileForm({ user }: ProfileFormProps) {
                 />
               </div>
               <div>
-                <label className="mb-2 block text-xs font-bold tracking-widest text-slate-500 uppercase dark:text-slate-400">
+                <label htmlFor="student-profile-last-name" className="mb-2 block text-xs font-bold tracking-widest text-slate-500 uppercase dark:text-slate-400">
                   Last Name
                 </label>
-                <input
+                <input id="student-profile-last-name"
                   type="text"
                   disabled
                   value={user.profile?.lastName || ''}
@@ -166,10 +166,10 @@ export default function ProfileForm({ user }: ProfileFormProps) {
                 />
               </div>
               <div>
-                <label className="mb-2 block text-xs font-bold tracking-widest text-slate-500 uppercase dark:text-slate-400">
+                <label htmlFor="student-profile-email" className="mb-2 block text-xs font-bold tracking-widest text-slate-500 uppercase dark:text-slate-400">
                   Email Address
                 </label>
-                <input
+                <input id="student-profile-email"
                   type="text"
                   disabled
                   value={user.email}
@@ -180,10 +180,10 @@ export default function ProfileForm({ user }: ProfileFormProps) {
 
             <div className="grid gap-6 sm:grid-cols-2">
               <div>
-                <label className="mb-2 block text-xs font-bold tracking-widest text-slate-500 uppercase dark:text-slate-400">
+                <label htmlFor="student-profile-date-of-birth" className="mb-2 block text-xs font-bold tracking-widest text-slate-500 uppercase dark:text-slate-400">
                   Date of Birth
                 </label>
-                <input
+                <input id="student-profile-date-of-birth"
                   type="text"
                   disabled
                   value={formatProfileDate(user.profile?.dateOfBirth ?? null)}
@@ -191,10 +191,10 @@ export default function ProfileForm({ user }: ProfileFormProps) {
                 />
               </div>
               <div>
-                <label className="mb-2 block text-xs font-bold tracking-widest text-slate-500 uppercase dark:text-slate-400">
+                <label htmlFor="student-profile-phone" className="mb-2 block text-xs font-bold tracking-widest text-slate-500 uppercase dark:text-slate-400">
                   Phone Number
                 </label>
-                <input
+                <input id="student-profile-phone"
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
@@ -205,10 +205,10 @@ export default function ProfileForm({ user }: ProfileFormProps) {
             </div>
 
             <div>
-              <label className="mb-2 block text-xs font-bold tracking-widest text-slate-500 uppercase dark:text-slate-400">
+              <label htmlFor="student-profile-address" className="mb-2 block text-xs font-bold tracking-widest text-slate-500 uppercase dark:text-slate-400">
                 Residential Address
               </label>
-              <textarea
+              <textarea id="student-profile-address"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:border-blue-400 dark:focus:ring-blue-400"

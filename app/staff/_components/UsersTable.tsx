@@ -203,7 +203,7 @@ export default function UsersTable({ initialTotal }: { initialTotal: number }) {
     <div className="space-y-6">
       {/* Actions Bar */}
       <div className="flex items-center justify-between">
-        <p className="text-sm text-slate-400">{total.toLocaleString()} total users</p>
+        <p className="text-sm text-slate-600 dark:text-slate-300">{total.toLocaleString()} total users</p>
         <div className="flex gap-2">
           <CreateUserDialog />
           <Link

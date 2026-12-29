@@ -227,7 +227,7 @@ export default function StaffMessageThread({
             {!otherInactive && otherParticipant && (
               <Badge
                 variant="outline"
-                className="rounded-md border-slate-200 px-1.5 py-0 text-[9px] font-black tracking-widest text-slate-400 uppercase dark:border-slate-700"
+                className="rounded-md border-slate-200 px-1.5 py-0 text-[9px] font-black tracking-widest text-slate-600 uppercase dark:border-slate-700 dark:text-slate-300"
               >
                 {otherParticipant.role}
               </Badge>

@@ -93,7 +93,7 @@ export default function ExaminerDashboard({
             ) : (
               <div className="py-8 text-center">
                 <EmptyState compact title="No upcoming sittings assigned yet" />
-                <p className="mt-1 text-xs text-slate-300">
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
                   Staff will assign you once the Go/No-Go is confirmed.
                 </p>
               </div>
@@ -108,7 +108,7 @@ export default function ExaminerDashboard({
               <div className="rounded-lg bg-emerald-50 p-2 dark:bg-emerald-900/20">
                 <ClipboardCheck className="h-4 w-4 text-emerald-600" />
               </div>
-              <span className="text-[10px] font-black tracking-widest text-slate-400 uppercase">
+              <span className="text-[10px] font-black tracking-widest text-slate-600 dark:text-slate-300 uppercase">
                 Total Sittings
               </span>
             </div>
@@ -123,7 +123,7 @@ export default function ExaminerDashboard({
               <div className="rounded-lg bg-blue-50 p-2 dark:bg-blue-900/20">
                 <BookOpen className="h-4 w-4 text-blue-600" />
               </div>
-              <span className="text-[10px] font-black tracking-widest text-slate-400 uppercase">
+              <span className="text-[10px] font-black tracking-widest text-slate-600 dark:text-slate-300 uppercase">
                 Invigilation Log
               </span>
             </div>
@@ -141,7 +141,7 @@ export default function ExaminerDashboard({
         </h2>
         <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900/50">
           <table data-responsive-table="cards" className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-[10px] font-black tracking-widest text-slate-400 uppercase dark:bg-slate-800/50">
+            <thead className="bg-slate-50 text-[10px] font-black tracking-widest text-slate-600 dark:text-slate-300 uppercase dark:bg-slate-800/50">
               <tr>
                 <SortHeader
                   label="Date"
@@ -179,7 +179,7 @@ export default function ExaminerDashboard({
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {sortedSittings.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-8 text-center text-xs text-slate-400">
+                  <td colSpan={5} className="px-6 py-8 text-center text-xs text-slate-600 dark:text-slate-300">
                     No past sittings found in the record.
                   </td>
                 </tr>

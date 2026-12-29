@@ -8,7 +8,7 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invali
 
 export default defineConfig({
   testDir: '.',
-  testMatch: ['isolated.pw.ts', 'portal-routes.pw.ts'],
+  testMatch: ['isolated.pw.ts', 'portal-routes.pw.ts', 'accessibility.pw.ts'],
   workers: 1,
   retries: 0,
   timeout: staging ? 90000 : 30000,

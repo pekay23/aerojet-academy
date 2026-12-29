@@ -324,25 +324,25 @@ export default async function ExamsPage({
 
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div className="rounded-2xl border border-slate-100 bg-white p-5 dark:border-slate-800">
-                <p className="text-xs font-bold text-slate-400 uppercase">Resulted Attempts</p>
+                <p className="text-xs font-bold text-slate-600 uppercase dark:text-slate-300">Resulted Attempts</p>
                 <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
                   {completedAttempts.length}
                 </p>
               </div>
               <div className="rounded-2xl border border-slate-100 bg-white p-5 dark:border-slate-800">
-                <p className="text-xs font-bold text-slate-400 uppercase">Total Passed</p>
+                <p className="text-xs font-bold text-slate-600 uppercase dark:text-slate-300">Total Passed</p>
                 <p className="mt-1 text-2xl font-black text-emerald-600 dark:text-emerald-400">
                   {completedAttempts.filter((h) => h.passed).length}
                 </p>
               </div>
               <div className="rounded-2xl border border-slate-100 bg-white p-5 dark:border-slate-800">
-                <p className="text-xs font-bold text-slate-400 uppercase">Total Failed</p>
+                <p className="text-xs font-bold text-slate-600 uppercase dark:text-slate-300">Total Failed</p>
                 <p className="mt-1 text-2xl font-black text-red-600 dark:text-red-400">
                   {failedAttempts.length}
                 </p>
               </div>
               <div className="rounded-2xl border border-slate-100 bg-white p-5 dark:border-slate-800">
-                <p className="text-xs font-bold text-slate-400 uppercase">Success Rate</p>
+                <p className="text-xs font-bold text-slate-600 uppercase dark:text-slate-300">Success Rate</p>
                 <p className="mt-1 text-2xl font-black text-blue-800 dark:text-blue-400">
                   {completedAttempts.length > 0
                     ? Math.round(
