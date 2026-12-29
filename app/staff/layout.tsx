@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation'
 import { redirectToLogin } from '@/lib/auth/redirect-to-login'
 import { prismaUnfiltered } from '@/lib/prisma/client'
 import StaffSidebar from './_components/StaffSidebar'
+import { StaffPermissionProvider } from './_components/StaffPermissionContext'
+import { getEffectivePermissions } from '@/lib/auth/permission-registry'
 import StaffTopBar from './_components/StaffTopBar'
 import Heartbeat from '@/components/shared/Heartbeat'
 import { getWelcomeMessages } from '@/lib/welcome-messages'
@@ -70,6 +72,8 @@ export default async function StaffLayout({ children }: { children: React.ReactN
     : (user.name ?? user.email ?? '')
   const firstName = dbUser?.profile?.firstName ?? user.name?.split(' ')[0] ?? 'Admin'
   const userRole = user.role
+  const unrestricted = dbUser.role === 'ADMIN' || dbUser.role === 'SUPER_ADMIN'
+  const permissions = unrestricted ? [] : Array.from(await getEffectivePermissions(user.id, dbUser.role))
 
   return (
     <div className="flex h-screen overflow-hidden bg-slate-50 dark:bg-slate-900">
@@ -141,7 +145,11 @@ export default async function StaffLayout({ children }: { children: React.ReactN
             </a>
           </div>
         )}
-        <div className="mx-auto max-w-480 p-4 sm:p-8 lg:px-8 lg:py-6">{children}</div>
+        <div className="mx-auto max-w-480 p-4 sm:p-8 lg:px-8 lg:py-6">
+          <StaffPermissionProvider unrestricted={unrestricted} permissions={permissions}>
+            {children}
+          </StaffPermissionProvider>
+        </div>
       </main>
     </div>
   )

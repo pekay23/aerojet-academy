@@ -1,5 +1,7 @@
 'use client'
 
+import { useStaffPermission } from './StaffPermissionContext'
+
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
@@ -38,6 +40,7 @@ export default function PaymentApprovalCard({
   onApproved,
   onRejected,
 }: PaymentApprovalCardProps) {
+  const canApprove = useStaffPermission('APPROVE_PAYMENTS')
   const [loading, setLoading] = useState<'approve' | 'reject' | null>(null)
   const [rejectionReason, setRejectionReason] = useState('')
   const [showRejectForm, setShowRejectForm] = useState(false)
@@ -178,6 +181,9 @@ export default function PaymentApprovalCard({
       )}
 
       {/* Actions */}
+      {!canApprove ? (
+        <p className="px-5 pb-5 text-sm text-slate-600 dark:text-slate-300">Read-only access. Payment approval permission is required to review this payment.</p>
+      ) : (
       <div className="flex gap-2 px-5 pb-5">
         {showRejectForm ? (
           <>
@@ -225,6 +231,7 @@ export default function PaymentApprovalCard({
           </>
         )}
       </div>
+      )}
     </div>
   )
 }

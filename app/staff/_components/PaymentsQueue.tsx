@@ -1,5 +1,7 @@
 'use client'
 
+import { useStaffPermission } from './StaffPermissionContext'
+
 import { useState, useEffect, useCallback, Fragment, useMemo } from 'react'
 import {
   Search,
@@ -41,6 +43,7 @@ export default function PaymentsQueue({
   initialPendingCount: number
   initialTab?: string
 }) {
+  const canApprove = useStaffPermission('APPROVE_PAYMENTS')
   const [payments, setPayments] = useState<Payment[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -342,7 +345,7 @@ export default function PaymentsQueue({
                           )}
                         </td>
                         <td className="px-5 py-3.5">
-                          {tab === PaymentStatus.PENDING ? (
+                          {tab === PaymentStatus.PENDING && canApprove ? (
                             <div className="flex items-center gap-1.5">
                               <button
                                 onClick={() => handleApprove(p.id)}
@@ -509,7 +512,7 @@ export default function PaymentsQueue({
                   )}
 
                   {/* Actions (Pending tab) */}
-                  {tab === PaymentStatus.PENDING && (
+                  {tab === PaymentStatus.PENDING && canApprove && (
                     <div className="flex gap-2 pt-1">
                       <button
                         onClick={() => handleApprove(p.id)}

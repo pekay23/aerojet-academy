@@ -1,5 +1,7 @@
 'use client'
 
+import { useStaffPermission } from './StaffPermissionContext'
+
 import { useState } from 'react'
 import { toast } from 'sonner'
 import {
@@ -62,6 +64,8 @@ export default function ApplicantDetailDrawer({
   onApproved,
   onRejected,
 }: ApplicantDetailDrawerProps) {
+  const canApprove = useStaffPermission('APPROVE_PAYMENTS')
+  const canManageUsers = useStaffPermission('MANAGE_USERS')
   const [loading, setLoading] = useState<'approve' | 'reject' | 'resend' | null>(null)
   const [showRejectForm, setShowRejectForm] = useState(false)
   const [rejectionReason, setRejectionReason] = useState('')
@@ -264,7 +268,7 @@ export default function ApplicantDetailDrawer({
                   Resend Payment Details Email
                 </button>
               )}
-              {applicant.registrationPaid && (
+              {applicant.registrationPaid && canManageUsers && (
                 <button
                   onClick={async () => {
                     setLoading('resend')
@@ -492,7 +496,9 @@ export default function ApplicantDetailDrawer({
 
         {/* Footer Actions */}
         <div className="space-y-2 border-t border-slate-100 bg-slate-50 px-6 py-4 dark:border-slate-800 dark:bg-slate-800/50">
-          {showRejectForm ? (
+          {!canApprove ? (
+            <p className="text-sm text-slate-600 dark:text-slate-300">Read-only access. Payment approval permission is required to approve or reject applicants.</p>
+          ) : showRejectForm ? (
             <div className="flex gap-2">
               <button
                 onClick={handleReject}
