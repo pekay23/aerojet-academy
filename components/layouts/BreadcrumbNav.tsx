@@ -4,11 +4,13 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
+import { isLinkableBreadcrumb } from '@/lib/navigation/breadcrumbs'
 
 const PORTAL_LABELS: Record<string, string> = {
   student: 'Student Dashboard',
   staff: 'Staff Dashboard',
   instructor: 'Instructor Dashboard',
+  examiner: 'Examiner Dashboard',
   applicant: 'Applicant Dashboard',
 }
 
@@ -67,6 +69,7 @@ export default function BreadcrumbNav({ className }: { className?: string }) {
     >
       <Link
         href={`/${portal}`}
+        prefetch={false}
         className="shrink-0 transition-colors hover:text-slate-800 dark:hover:text-slate-100"
       >
         {portalDashboardLabel}
@@ -83,13 +86,16 @@ export default function BreadcrumbNav({ className }: { className?: string }) {
               <span className="max-w-30 truncate font-bold text-slate-800 dark:text-slate-100">
                 {label}
               </span>
-            ) : (
+            ) : isLinkableBreadcrumb(href) ? (
               <Link
                 href={href}
+                prefetch={false}
                 className="max-w-30 truncate font-medium transition-colors hover:text-slate-800 dark:hover:text-slate-100"
               >
                 {label}
               </Link>
+            ) : (
+              <span className="max-w-30 truncate font-medium">{label}</span>
             )}
           </span>
         )
