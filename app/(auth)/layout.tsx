@@ -69,7 +69,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             </Link>
             <Link
               href="/"
-              className="text-xs font-bold text-slate-400 transition-colors hover:text-slate-600"
+              className="text-xs font-bold text-slate-600 transition-colors hover:text-slate-900"
             >
               ← Back to site
             </Link>

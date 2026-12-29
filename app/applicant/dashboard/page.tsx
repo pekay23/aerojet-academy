@@ -84,7 +84,7 @@ const statusConfig: Record<
   },
   registration_approved: {
     label: 'Registration Approved',
-    color: 'text-teal-600 dark:text-teal-400',
+    color: 'text-teal-700 dark:text-teal-300',
     bg: 'bg-teal-50 border-teal-200 dark:bg-teal-900/10 dark:border-teal-800',
     icon: ShieldCheck,
     description:
@@ -319,7 +319,7 @@ export default async function ApplicantDashboardPage() {
             {appStatus === 'registration_approved' && (
               <Link
                 href={actionInfo.href}
-                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-xs font-bold tracking-widest text-white uppercase shadow-sm transition-all hover:bg-teal-700"
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-xs font-bold tracking-widest text-white uppercase shadow-sm transition-all hover:bg-teal-700"
               >
                 <actionInfo.icon className="h-4 w-4" />
                 {actionInfo.label}

@@ -122,7 +122,7 @@ export default async function StaffMessagesPage() {
       ) : (
         <div className="space-y-4">
           <div className="mb-2 flex items-center justify-between px-2">
-            <h3 className="text-sm font-black tracking-widest text-slate-400 uppercase">
+            <h3 className="text-sm font-black tracking-widest text-slate-600 uppercase dark:text-slate-300">
               Recent Conversations
             </h3>
           </div>

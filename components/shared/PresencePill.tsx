@@ -37,7 +37,7 @@ export function PresencePill({ peerId }: { peerId: string }) {
 
   if (entry.lastSeenAt) {
     return (
-      <span className="text-xs text-slate-400">Last seen {formatLastSeen(entry.lastSeenAt)}</span>
+      <span className="text-xs text-slate-600 dark:text-slate-300">Last seen {formatLastSeen(entry.lastSeenAt)}</span>
     )
   }
 

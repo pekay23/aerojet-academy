@@ -140,7 +140,7 @@ export default function MotionTabs({
                     'relative z-10 hidden text-xs leading-tight font-semibold transition-colors sm:inline sm:text-[13px]',
                     isActive
                       ? 'text-aerojet-blue dark:text-white'
-                      : 'text-slate-500 dark:text-slate-400'
+                      : 'text-slate-600 dark:text-slate-400'
                   )}
                 >
                   {tab.label}
@@ -150,7 +150,7 @@ export default function MotionTabs({
                     'relative z-10 text-xs leading-tight font-semibold transition-colors sm:hidden',
                     isActive
                       ? 'text-aerojet-blue dark:text-white'
-                      : 'text-slate-500 dark:text-slate-400'
+                      : 'text-slate-600 dark:text-slate-400'
                   )}
                 >
                   {tab.shortLabel}
@@ -162,7 +162,7 @@ export default function MotionTabs({
                   'relative z-10 text-xs leading-tight font-semibold transition-colors sm:text-[13px]',
                   isActive
                     ? 'text-aerojet-blue dark:text-white'
-                    : 'text-slate-500 dark:text-slate-400'
+                    : 'text-slate-600 dark:text-slate-400'
                 )}
               >
                 {tab.label}
