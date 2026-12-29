@@ -1,0 +1,42 @@
+// Only link to known pages. Intermediate URL segments may be route folders without a page.
+const LINKABLE_BREADCRUMBS = new Set([
+  '/applicant/application/aptitude-test',
+  '/applicant/courses',
+  '/applicant/exam-bookings',
+  '/applicant/exam-only',
+  '/examiner/results',
+  '/instructor/classes',
+  '/instructor/exams',
+  '/instructor/grading',
+  '/instructor/students',
+  '/staff/admissions',
+  '/staff/admissions/aptitude',
+  '/staff/classes',
+  '/staff/classrooms',
+  '/staff/courses',
+  '/staff/documents',
+  '/staff/enrollments',
+  '/staff/exams',
+  '/staff/exams/anticheat',
+  '/staff/exams/events',
+  '/staff/exams/internal',
+  '/staff/finance',
+  '/staff/newsroom',
+  '/staff/ojt',
+  '/staff/payments',
+  '/staff/referrals',
+  '/staff/reports',
+  '/staff/settings',
+  '/staff/students',
+  '/staff/users',
+  '/student/courses',
+  '/student/exam-bookings',
+  '/student/exams',
+  '/student/exams/internal',
+  '/student/profile',
+  '/student/wallet',
+])
+
+export function isLinkableBreadcrumb(path: string) {
+  return LINKABLE_BREADCRUMBS.has(path)
+}
