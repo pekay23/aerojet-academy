@@ -171,7 +171,7 @@
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "vitest": "4.1.4",
+    "vitest": "4.1.12",
     "wrangler": "4.176.2"
   },
   "engines": {
@@ -196,7 +196,8 @@
     "sharp": "^0.35.6",
     "deepmerge-ts": "^8.0.2",
     "find-my-way": "^9.9.0",
-    "valibot": "^1.4.2"
+    "valibot": "^1.4.2",
+    "mysql2": "3.25.0"
   },
   "patchedDependencies": {
     "pdfkit@0.21.0": "patches/pdfkit@0.21.0.patch",
