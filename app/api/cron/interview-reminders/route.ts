@@ -48,10 +48,14 @@ export async function GET(req: NextRequest) {
         if (!app.user) continue
         const firstName = app.user.profile?.firstName || 'Applicant'
         const date = slot.date.toLocaleDateString('en-GB', {
-          weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
         })
         const time = slot.startTime.toLocaleTimeString('en-GB', {
-          hour: '2-digit', minute: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
         })
         const location = slot.location || 'Aerojet Academy Campus'
 

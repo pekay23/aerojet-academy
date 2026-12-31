@@ -33,9 +33,11 @@ export default async function VerifyCertificatePage({
     <div className="min-h-screen bg-slate-50 py-12 dark:bg-slate-900">
       <div className="mx-auto max-w-2xl px-6">
         <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-center justify-center gap-2 mb-4">
+          <div className="mb-4 flex items-center justify-center gap-2">
             <Shield className="h-6 w-6 text-blue-600" />
-            <h1 className="text-2xl font-black text-slate-900 dark:text-white">Certificate Verification</h1>
+            <h1 className="text-2xl font-black text-slate-900 dark:text-white">
+              Certificate Verification
+            </h1>
           </div>
 
           <div className="mb-6 flex justify-center">
@@ -54,25 +56,37 @@ export default async function VerifyCertificatePage({
 
           <div className="space-y-4 border-t border-slate-200 pt-6 dark:border-slate-700">
             <div className="space-y-1">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Certificate ID</p>
-              <p className="font-mono text-lg font-bold text-slate-900 dark:text-white">{data.certificateId}</p>
+              <p className="text-xs font-bold tracking-wider text-slate-400 uppercase">
+                Certificate ID
+              </p>
+              <p className="font-mono text-lg font-bold text-slate-900 dark:text-white">
+                {data.certificateId}
+              </p>
             </div>
 
             <div className="space-y-1">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Student Name</p>
-              <p className="text-lg font-medium text-slate-900 dark:text-white">{data.studentName}</p>
+              <p className="text-xs font-bold tracking-wider text-slate-400 uppercase">
+                Student Name
+              </p>
+              <p className="text-lg font-medium text-slate-900 dark:text-white">
+                {data.studentName}
+              </p>
             </div>
 
             {data.studentId && (
               <div className="space-y-1">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Student Number</p>
+                <p className="text-xs font-bold tracking-wider text-slate-400 uppercase">
+                  Student Number
+                </p>
                 <p className="text-sm text-slate-600 dark:text-slate-300">{data.studentId}</p>
               </div>
             )}
 
             {data.moduleCode && (
               <div className="space-y-1">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Module Code</p>
+                <p className="text-xs font-bold tracking-wider text-slate-400 uppercase">
+                  Module Code
+                </p>
                 <p className="text-sm text-slate-600 dark:text-slate-300">{data.moduleCode}</p>
               </div>
             )}
@@ -80,23 +94,25 @@ export default async function VerifyCertificatePage({
             <div className="grid grid-cols-2 gap-4 pt-2">
               {data.score != null && (
                 <div className="space-y-1">
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Score</p>
+                  <p className="text-xs font-bold tracking-wider text-slate-400 uppercase">Score</p>
                   <p className="text-lg font-bold text-slate-900 dark:text-white">{data.score}</p>
                 </div>
               )}
               {data.percentage != null && (
                 <div className="space-y-1">
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Percentage</p>
-                  <p className="text-lg font-bold text-slate-900 dark:text-white">{data.percentage.toFixed(1)}%</p>
+                  <p className="text-xs font-bold tracking-wider text-slate-400 uppercase">
+                    Percentage
+                  </p>
+                  <p className="text-lg font-bold text-slate-900 dark:text-white">
+                    {data.percentage.toFixed(1)}%
+                  </p>
                 </div>
               )}
             </div>
 
             <div className="flex items-center justify-center gap-2 pt-4">
               <Calendar className="h-4 w-4 text-slate-400" />
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                Issued on {issuedDate}
-              </p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">Issued on {issuedDate}</p>
             </div>
           </div>
 

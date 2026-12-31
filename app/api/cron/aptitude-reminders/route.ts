@@ -40,7 +40,11 @@ export async function GET(req: NextRequest) {
       if (!app.user) continue
       const firstName = app.user.profile?.firstName || 'Applicant'
       const deadline = app.completionDeadline
-        ? app.completionDeadline.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' })
+        ? app.completionDeadline.toLocaleDateString('en-GB', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          })
         : 'as soon as possible'
 
       await sendAptitudeTestReminderEmail(app.user.email, firstName, deadline)
@@ -53,7 +57,13 @@ export async function GET(req: NextRequest) {
       timestamp: now.toISOString(),
     })
   } catch (error: unknown) {
-    console.error('[Cron] Aptitude test reminders failed:', error instanceof Error ? error : 'Unknown error')
-    return NextResponse.json({ error: error instanceof Error ? error.message : 'Unknown error' }, { status: 500 })
+    console.error(
+      '[Cron] Aptitude test reminders failed:',
+      error instanceof Error ? error : 'Unknown error'
+    )
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : 'Unknown error' },
+      { status: 500 }
+    )
   }
 }

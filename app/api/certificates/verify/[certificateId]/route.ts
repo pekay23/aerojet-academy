@@ -7,8 +7,7 @@ import { lookupCertificate } from "@/lib/certificates/verification"
  * Public verification endpoint — no auth required.
  * Checks both the Certificate table and DocumentVerification revocation/expiry.
  */
-export const GET = withErrorHandler(async (
-  _req: NextRequest, ctx?: RouteContext) => {
+export const GET = withErrorHandler(async (_req: NextRequest, ctx?: RouteContext) => {
   const { certificateId } = (await ctx!.params) as { certificateId: string }
 
   if (!certificateId) return apiError('certificateId is required', 400)

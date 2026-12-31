@@ -11,7 +11,11 @@ const rlsBatchStorage = new AsyncLocalStorage<boolean>()
 // guarantees come from the model/operation pair at runtime. Using `unknown` here forces
 // every consumer to narrow before use, which is what we want at this extension boundary.
 type TransactionArgs = unknown
-type TransactionOptions = { maxWait?: number; timeout?: number; isolationLevel?: Prisma.TransactionIsolationLevel }
+type TransactionOptions = {
+  maxWait?: number
+  timeout?: number
+  isolationLevel?: Prisma.TransactionIsolationLevel
+}
 
 // Request-scoped RLS transaction context.
 // When set, queries reuse the existing transaction instead of opening a new one per query.
@@ -172,7 +176,10 @@ export const rlsExtension = (baseClient: PrismaClient) =>
 
           const existingCtx = rlsTxStorage.getStore()
           if (existingCtx) {
-            const existingTx = existingCtx.tx as unknown as Record<string, Record<string, (a: unknown) => Promise<unknown>>>
+            const existingTx = existingCtx.tx as unknown as Record<
+              string,
+              Record<string, (a: unknown) => Promise<unknown>>
+            >
             return existingTx[modelKey][operation](sanitizedArgs)
           }
 
@@ -180,7 +187,10 @@ export const rlsExtension = (baseClient: PrismaClient) =>
             baseClient.$transaction(
               async (tx) => {
                 await applyRlsContext(tx, userId, userRole)
-                const bypassTx = tx as unknown as Record<string, Record<string, (a: unknown) => Promise<unknown>>>
+                const bypassTx = tx as unknown as Record<
+                  string,
+                  Record<string, (a: unknown) => Promise<unknown>>
+                >
                 return bypassTx[modelKey][operation](sanitizedArgs)
               },
               {

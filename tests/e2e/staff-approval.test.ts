@@ -4,14 +4,18 @@ import { getStaffCredentials, getAdminCredentials, loginAs, waitForDashboard } f
 test.describe('Staff Portal E2E', () => {
   test('staff can login and reach dashboard', async ({ page }) => {
     await loginAs(page, getStaffCredentials())
-    await expect(page.locator('nav, [role="navigation"], aside').first()).toBeVisible({ timeout: 30000 })
+    await expect(page.locator('nav, [role="navigation"], aside').first()).toBeVisible({
+      timeout: 30000,
+    })
     expect(page.url()).toContain('/staff')
     await expect(page.locator('body')).toContainText(/Dashboard|Welcome/i)
   })
 
   test('admin can login and reach dashboard', async ({ page }) => {
     await loginAs(page, getAdminCredentials())
-    await expect(page.locator('nav, [role="navigation"], aside').first()).toBeVisible({ timeout: 30000 })
+    await expect(page.locator('nav, [role="navigation"], aside').first()).toBeVisible({
+      timeout: 30000,
+    })
     expect(page.url()).toContain('/staff')
     await expect(page.locator('body')).toContainText(/Dashboard|Welcome/i)
   })
@@ -20,7 +24,9 @@ test.describe('Staff Portal E2E', () => {
     await loginAs(page, getStaffCredentials())
     await waitForDashboard(page)
     await expect(page.locator('nav, [role="navigation"], aside').first()).toBeVisible()
-    await expect(page.locator('text=/Dashboard|People|Settings/i').first()).toBeVisible({ timeout: 10000 })
+    await expect(page.locator('text=/Dashboard|People|Settings/i').first()).toBeVisible({
+      timeout: 10000,
+    })
   })
 
   test('staff can navigate to newsroom and see content', async ({ page }) => {
@@ -47,7 +53,9 @@ test.describe('Staff Portal E2E', () => {
     await loginAs(page, getStaffCredentials())
     await page.goto('/staff/users?tab=applicants')
     await expect(page.locator('body')).not.toContainText('Sign In')
-    await expect(page.locator('text=/Pending|Verified|All/i').first()).toBeVisible({ timeout: 15000 })
+    await expect(page.locator('text=/Pending|Verified|All/i').first()).toBeVisible({
+      timeout: 15000,
+    })
   })
 
   test('staff can navigate to students tab', async ({ page }) => {
@@ -66,7 +74,9 @@ test.describe('Staff Portal E2E', () => {
     await page.fill('#password', 'WrongPassword')
     await page.click('button[type="submit"]')
 
-    await expect(page.locator('body')).toContainText(/Invalid email or password/i, { timeout: 5000 })
+    await expect(page.locator('body')).toContainText(/Invalid email or password/i, {
+      timeout: 5000,
+    })
     expect(page.url()).toContain('/login')
   })
 

@@ -114,7 +114,9 @@ export async function GET(req: NextRequest) {
 
           results.remindersSent++
         } catch (err: unknown) {
-          results.errors.push(`Reminder for booking ${booking.id}: ${err instanceof Error ? err.message : String(err)}`)
+          results.errors.push(
+            `Reminder for booking ${booking.id}: ${err instanceof Error ? err.message : String(err)}`
+          )
         }
       }
     }
@@ -180,7 +182,9 @@ export async function GET(req: NextRequest) {
 
           results.forfeited++
         } catch (err: unknown) {
-          results.errors.push(`Forfeiting booking ${booking.id}: ${err instanceof Error ? err.message : String(err)}`)
+          results.errors.push(
+            `Forfeiting booking ${booking.id}: ${err instanceof Error ? err.message : String(err)}`
+          )
         }
       }
     }
@@ -193,6 +197,9 @@ export async function GET(req: NextRequest) {
     })
   } catch (error: unknown) {
     console.error('Cron payment-deadlines error:', error)
-    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : String(error) }, { status: 500 })
+    return NextResponse.json(
+      { success: false, error: error instanceof Error ? error.message : String(error) },
+      { status: 500 }
+    )
   }
 }

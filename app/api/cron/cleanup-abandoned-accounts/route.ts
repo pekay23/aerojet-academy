@@ -31,24 +31,28 @@ export async function GET(req: NextRequest) {
     })
 
     if (abandonedAccounts.length === 0) {
-      return NextResponse.json({ success: true, message: 'No abandoned accounts to clean up', deletedCount: 0 })
+      return NextResponse.json({
+        success: true,
+        message: 'No abandoned accounts to clean up',
+        deletedCount: 0,
+      })
     }
 
-    const accountIds = abandonedAccounts.map(a => a.id)
+    const accountIds = abandonedAccounts.map((a) => a.id)
 
     // Delete accounts (Prisma Cascade will handle related profiles/records automatically)
     const result = await prisma.user.deleteMany({
       where: {
-        id: { in: accountIds }
-      }
+        id: { in: accountIds },
+      },
     })
 
     console.log(`[Cron] Cleaned up ${result.count} abandoned accounts older than 7 days.`)
 
-    return NextResponse.json({ 
-      success: true, 
+    return NextResponse.json({
+      success: true,
       message: `Cleaned up ${result.count} abandoned accounts`,
-      deletedCount: result.count
+      deletedCount: result.count,
     })
   } catch (error) {
     console.error('[Cron] Error cleaning up abandoned accounts:', error)

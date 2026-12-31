@@ -103,7 +103,9 @@ export async function GET(req: NextRequest) {
 
           results.reminders7Day++
         } catch (err: unknown) {
-          results.errors.push(`7-day reminder ${membership.userId}: ${err instanceof Error ? err.message : String(err)}`)
+          results.errors.push(
+            `7-day reminder ${membership.userId}: ${err instanceof Error ? err.message : String(err)}`
+          )
         }
       })
       await Promise.all(emailPromises)
@@ -138,7 +140,9 @@ export async function GET(req: NextRequest) {
 
           results.reminders1Day++
         } catch (err: unknown) {
-          results.errors.push(`1-day reminder ${membership.userId}: ${err instanceof Error ? err.message : String(err)}`)
+          results.errors.push(
+            `1-day reminder ${membership.userId}: ${err instanceof Error ? err.message : String(err)}`
+          )
         }
       })
       await Promise.all(emailPromises)
@@ -159,6 +163,9 @@ export async function GET(req: NextRequest) {
     })
   } catch (error: unknown) {
     console.error('Cron send-reminders error:', error)
-    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : String(error) }, { status: 500 })
+    return NextResponse.json(
+      { success: false, error: error instanceof Error ? error.message : String(error) },
+      { status: 500 }
+    )
   }
 }

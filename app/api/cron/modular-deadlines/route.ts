@@ -60,7 +60,9 @@ export async function GET(req: NextRequest) {
 
       const firstName = app.user.profile?.firstName || 'Student'
       const deadline = app.completionDeadline.toLocaleDateString('en-GB', {
-        year: 'numeric', month: 'long', day: 'numeric',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
       })
 
       // Count remaining modular enrollments
@@ -72,7 +74,13 @@ export async function GET(req: NextRequest) {
       })
       const remaining = Math.max(0, totalModules - graduatedModules)
 
-      await sendModularDeadlineWarningEmail(app.user.email, firstName, threshold, deadline, remaining)
+      await sendModularDeadlineWarningEmail(
+        app.user.email,
+        firstName,
+        threshold,
+        deadline,
+        remaining
+      )
 
       // Log that we sent this warning to avoid re-sending
       await prismaUnfiltered.auditLog.create({

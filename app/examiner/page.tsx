@@ -17,7 +17,10 @@ const getExaminerDashboardSittings = (userId: string) =>
         where: { userId },
         include: {
           sittings: {
-            include: { event: true, examComponent: { include: { course: { select: { code: true, name: true } } } } },
+            include: {
+              event: true,
+              examComponent: { include: { course: { select: { code: true, name: true } } } },
+            },
             orderBy: { startTime: 'desc' },
           },
         },

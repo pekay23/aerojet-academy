@@ -15,9 +15,7 @@ import {
   formatNextCertificateNumber,
   incrementTemplateSequence,
 } from '@/lib/pdf-templates'
-import {
-  createVerificationRecord,
-} from '@/lib/document-verification'
+import { createVerificationRecord } from '@/lib/document-verification'
 
 export interface CertificateData {
   certificateId: string
@@ -51,7 +49,8 @@ export function generateCertificateNumber(): string {
 }
 
 export function getCertificateVerifyUrl(certificateId: string): string {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+  const base =
+    process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
   return `${base}/verify/${certificateId}`
 }
 
@@ -194,8 +193,11 @@ export interface CreateCertificateResult {
   issuedAt: Date
 }
 
-export async function createCertificate(params: CreateCertificateParams): Promise<CreateCertificateResult> {
-  const { sessionId, studentId, courseId, moduleCode, score, percentage, passMarkPct, issuedBy } = params
+export async function createCertificate(
+  params: CreateCertificateParams
+): Promise<CreateCertificateResult> {
+  const { sessionId, studentId, courseId, moduleCode, score, percentage, passMarkPct, issuedBy } =
+    params
 
   const existing = await prismaUnfiltered.certificate.findFirst({
     where: { sessionId },
@@ -250,8 +252,9 @@ export async function createCertificate(params: CreateCertificateParams): Promis
     }),
   ])
 
-  const studentName =
-    user?.profile ? `${user.profile.firstName} ${user.profile.lastName}` : user?.email || 'Student'
+  const studentName = user?.profile
+    ? `${user.profile.firstName} ${user.profile.lastName}`
+    : user?.email || 'Student'
 
   const courseName = session?.bank?.course?.name || session?.bank?.name || 'Internal Exam'
   const resolvedModuleCode = moduleCode || session?.bank?.moduleCode || ''
@@ -303,7 +306,10 @@ export async function createCertificate(params: CreateCertificateParams): Promis
     generatedBy: issuedBy ?? undefined,
   })
 
-  const ctx = await getRequestContext().catch(() => ({ ipAddress: undefined, userAgent: undefined }))
+  const ctx = await getRequestContext().catch(() => ({
+    ipAddress: undefined,
+    userAgent: undefined,
+  }))
   await createAuditLog({
     userId: issuedBy,
     action: AuditAction.CREATE,
