@@ -141,3 +141,13 @@ lint-source.json
 *.vsix
 .wrangler/
 .dev.vars*
+
+# generated browser test and verification screenshots
+/tests/e2e/screenshots/
+/tests/e2e/tour-screenshots/
+/tests/e2e/portal-explore-screenshots/
+
+# locally installed Kilo skills and agent state
+/.kilo/agents/
+/.kilo/skills/*/
+/.kilo/skills/README.md
