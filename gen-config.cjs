@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- CommonJS generator */
+
 const fs = require('fs');
 const path = require('path');
 
